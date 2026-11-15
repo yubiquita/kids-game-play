@@ -19,6 +19,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--c-bg);
 canvas#screen { display: block; position: fixed; left: 0; top: 0; image-rendering: pixelated; } /* 大きさは render.js が 1 ドット＝k 画素に合わせて書き換える */
 .art { image-rendering: pixelated; display: inline-block; vertical-align: middle; flex-shrink: 0; }
 #ui { position: fixed; inset: 0; pointer-events: none; line-height: 0; }
+canvas#fx { position: fixed; left: 0; top: 0; pointer-events: none; image-rendering: pixelated; } /* 擬音（fx.js）。#ui より上 */
 #ui > * { pointer-events: auto; }
 #ui > .pop, #ui > .toast, #ui > .palettebox, #ui > .hud { pointer-events: none; } /* 浮かぶ表示と、並べるだけの入れ物はタップを取らない */
 .dim { opacity: .45; }
@@ -75,12 +76,45 @@ button:disabled { opacity: .45; }
 .stack.apart { gap: calc(4 * var(--dot)); }
 .stack.apart > .art + .art { margin-bottom: 0; } /* 注文: 具材ごとに離す */
 .job .wait { margin: auto; text-align: center; }
-.job .controls { grid-column: 1 / 3; display: flex; gap: calc(2 * var(--dot)); justify-content: center; flex-wrap: wrap; }
+.job .controls { grid-column: 1 / -1; display: flex; gap: calc(2 * var(--dot)); justify-content: center; flex-wrap: wrap; }
 .job .controls .give { background: var(--c-good); }
+/* 第6弾: 台所の列（機械を買ったら出る）・注文の紙の印とめやすのバー */
+.job.withKitchen { grid-template-columns: 1fr 0.8fr 1.2fr; }
+.job .paper { display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--dot)); }
+.job .sides { display: flex; gap: calc(2 * var(--dot)); }
+.job .tipbar { width: calc(30 * var(--dot)); height: calc(3 * var(--dot)); background: var(--c-paper); box-shadow: 0 0 0 var(--dot) var(--c-ink); }
+.job .tipbar > i { display: block; height: 100%; background: var(--c-good); }
+.job .krow { display: flex; gap: calc(6 * var(--dot)); align-items: flex-end; margin-top: auto; }
+.job .kcol { display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--dot)); }
+.job .cup { position: relative; width: calc(14 * var(--dot)); height: calc(20 * var(--dot)); background: var(--c-paper);
+  box-shadow: 0 0 0 var(--dot) var(--c-ink); overflow: hidden; }
+.job .cup > * { position: absolute; left: 0; right: 0; }
+.job .cup .fill { bottom: 0; background: var(--c-accentDark); }
+.job .cup .band { bottom: 68%; height: 14%; background: #1ebc7340; }
+.job .cup .line { bottom: 75%; height: var(--dot); background: var(--c-ink); }
+.job .cup.perfect { box-shadow: 0 0 0 var(--dot) var(--c-good); }
+.job .fryrow { display: flex; align-items: flex-end; gap: calc(2 * var(--dot)); }
+.job .ready { min-width: calc(21 * var(--dot)); display: flex; justify-content: center; }
+/* 揚がった: 光ってゆれる（音を消していても分かる。速い点滅はしない） */
+.job .fryer.done { animation: fryglow 0.8s steps(4) infinite; }
+@keyframes fryglow { 0%, 100% { filter: brightness(1); transform: translateX(0); } 25% { transform: translateX(calc(-1 * var(--dot))); }
+  50% { filter: brightness(1.35); transform: translateX(0); } 75% { transform: translateX(var(--dot)); } }
+/* おみせを そだてる */
+.grow { display: flex; flex-direction: column; gap: calc(2 * var(--dot)); align-self: stretch; }
+.growrow { display: grid; grid-template-columns: auto 1fr auto; gap: calc(4 * var(--dot)); align-items: center; }
+.growrow .gname { display: flex; flex-direction: column; align-items: flex-start; gap: calc(2 * var(--dot)); }
+.growrow .ginfo { opacity: 0.7; }
+.growrow.dim { opacity: 0.5; }
+.deposit { display: flex; align-items: center; gap: calc(3 * var(--dot)); align-self: stretch; }
+.deposit > span { margin-right: auto; }
 
 /* 浮かぶ表示 */
 .pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); white-space: nowrap;
   animation: pop 1s steps(8) forwards; pointer-events: none; }
+.pop.row { display: flex; flex-wrap: wrap; justify-content: center; width: max-content; max-width: 92vw; white-space: normal;
+  gap: calc(3 * var(--dot)) calc(6 * var(--dot)); animation-fill-mode: both; }
+.pop.row > .part { animation: partIn 0.2s steps(2) both; }
+@keyframes partIn { from { opacity: 0; transform: scale(1.4); } to { opacity: 1; transform: scale(1); } }
 @keyframes pop { from { opacity: 1; transform: translate(-50%, -50%); } to { opacity: 0; transform: translate(-50%, -150%); } }
 
 .modal { position: absolute; inset: 0; background: #2e222f88; display: flex; align-items: center; justify-content: center; }
@@ -96,6 +130,16 @@ button:disabled { opacity: .45; }
 .shelf .pic { height: calc(16 * var(--dot)); display: flex; align-items: flex-end; justify-content: center; }
 .shelf .pic.tall { height: calc(24 * var(--dot)); }
 .names { display: flex; gap: calc(2 * var(--dot)); }
+.start { position: absolute; inset: 0; background: #165a4cd9; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: calc(8 * var(--dot)); cursor: pointer; }
+.start .sicons { display: flex; gap: calc(6 * var(--dot)); }
+.start .sgo { padding: calc(4 * var(--dot)) calc(8 * var(--dot)); clip-path: var(--cut); }
+.menucols { display: flex; gap: calc(4 * var(--dot)); align-items: flex-start; }
+.menubtns { display: flex; flex-direction: column; gap: calc(2 * var(--dot)); }
+.settings { display: flex; flex-direction: column; gap: calc(2 * var(--dot)); }
+.setrow { display: flex; align-items: center; gap: calc(2 * var(--dot)); }
+.setrow .setname { display: flex; align-items: center; gap: calc(2 * var(--dot)); width: calc(50 * var(--dot)); }
+.setrow button.on { background: var(--c-accent); }
 
 .rotate { position: absolute; inset: 0; background: var(--c-rotate); display: none; flex-direction: column;
   align-items: center; justify-content: center; gap: calc(6 * var(--dot)); }
@@ -167,6 +211,7 @@ button:disabled { opacity: .45; }
 <body>
 <canvas id="screen"></canvas>
 <div id="ui"></div>
+<canvas id="fx"></canvas>
 <script>
 // 数字はここに集める（設計書4節）。遊んでもらってから調整する
 (function (G) {
@@ -190,6 +235,29 @@ button:disabled { opacity: .45; }
     orderMaxLayers: 6,
     deliveriesPerLevel: 5,
     stackMax: 8,
+    // ---- 第6弾 ハンバーガー屋を そだてる（設計書 2026-11-14 の 4節）----
+    // 口座（おみせの おかね）で順に買う拡張。sale: 店員が住人に売る値段に足す数
+    shopUpgrades: {
+      burger: [
+        { id: 'juice', label: 'ジュースの きかい', cost: 60, sale: 2, info: 'ジュースも うれる' },
+        { id: 'fries', label: 'ポテトの フライヤー', cost: 100, sale: 2, info: 'ポテトも うれる' },
+        { id: 'eatIn', label: 'イートイン', cost: 160, sale: 3, info: 'いすで たべてく' },
+      ],
+    },
+    depositSteps: [10, 50],        // さいふから口座に入れるボタン（ほかに「ぜんぶ」）
+    juiceChance: 0.5,              // 注文にジュースが付く
+    friesChance: 0.5,              // 注文にポテトが付く
+    orderMaxLayersEatIn: 7,        // 店で食べる人は段が +1（ここまで）
+    cupFillTime: 2.5,              // 押しっぱなしで満タンまで（秒）
+    cupLine: 0.75,                 // コップの線
+    cupPerfect: [0.68, 0.82],      // ここで止めると「ぴったり」
+    fryTime: 5,                    // 揚がるまで（秒）
+    fryWindow: 4,                  // 揚がってから焦げるまで（メロディのあいだ）
+    tipBase: 3, tipPerLayer: 1, tipPerSide: 1, // めやすのバー: 3秒 ＋ 段×1秒 ＋ ジュース・ポテト 1秒ずつ
+    pay: { juice: 2, fries: 2, perfect: 1, fast: 2, eatIn: 2 }, // アルバイトの内訳（バーガーは段の数）
+    eatInSeats: ['chair', 'sofa'], // 店の席になる家具
+    eatInRadius: 4,                // カウンターからの距離（まっすぐ）
+    eatInTime: 10,                 // 席で食べる長さ（秒）
     autosaveInterval: 10,
     saveKey: 'kids-game-save',
 
@@ -325,6 +393,46 @@ button:disabled { opacity: .45; }
     shelfSlots: 3,
     shelfLove: 1,                  // ペットがたなを見たなかよし（見る長さは toyPlayTime）
 
+    // ---- 演出（演出の設計書）。dev/sounds.html・dev/haptics.html で聞いて・さわって数字を決める ----
+    // 設定（4節）: おんがく・こうかおん は big/small/off、ぶるぶる は true/false。その端末の localStorage に覚えさせる
+    feel: {
+      levels: { big: 1, small: 0.4, off: 0 },
+      defaults: { music: 'small', sfx: 'big', buzz: true },
+      storageKey: 'kids-game-feel',
+      maxWords: 3,                 // 擬音を同時に出す数
+      stepTiles: 2,                // 足音を鳴らす間隔（マス）
+      trophyDelay: 1.5,            // NEW のあと、トロフィーの大当たりまで（秒。知らせの文と合わせる）
+      melodyEvery: 1.6,            // フライヤーのメロディ「タタタ　タタタ」を何秒ごとにくり返すか
+      melodyFor: 4,                // メロディを鳴らす長さ（秒。第6弾では fryWindow を渡す）
+      buzzDelay: 0.3,              // 振動を音に合わせる: 音の出口の遅れ（audio.latency）に足す秒。ユーザーの実機（Android）で 0.3 がちょうどよかった（2026-11-15）
+    },
+    // 振動（navigator.vibrate の並び。ミリ秒）。big は前の振動を打ち切って出す
+    haptics: {
+      enabled: true,
+      ok: [18],                    // できた
+      big: [30, 60, 30, 60, 60],   // 大当たり
+      melody: [20, 80, 20, 80, 20, 240, 20, 80, 20, 80, 20], // タタタ　タタタ
+      minGap: 40,                  // 前の振動が終わってからこの間は、次を出さない
+    },
+    // 音（Web Audio の合成。ファイルは使わない）
+    audio: {
+      enabled: true, volume: 0.6,
+      voices: 8,                          // 同時に鳴る効果音の上限（超えたら古いものを止める）
+      keepAlive: { hz: 40, vol: 0.004 },  // 出力を休ませないための、聞こえない低い音（WALK と同じ）
+      level: {},                          // 音ごとの大きさの倍率（なければ 1）
+      sfx: {},                            // 効果音の型（部品の並び）。中身は下で足す
+    },
+    // 曲（中身は music.js の SONGS）
+    music: {
+      vol: 0.5,          // 曲全体の大きさ（効果音より小さく）
+      fade: 0.6,         // 画面が変わったとき、曲が入れかわる秒
+      lookahead: 0.15,   // 何秒先まで予約するか
+      duck: 0.3,         // フライヤーのメロディのあいだ、曲をこの大きさにする
+      span: 8,           // 続けて鳴らす音に、五音音階の何段まで使うか
+      climb: 0.7,        // 続けて鳴らしたとき 1 段上がる割合
+      resetMs: 1200,     // これだけ間があいたら、低いところから始め直す
+    },
+
     // ドット絵の描き方（ドット絵の設計書 2節）
     tilesShort: 8,                 // 画面の短い辺に見せるマスの数（めやす）
     tileCss: [36, 72],             // 1マスの CSS px の大きさの下限・上限（1マス 16 ドット × 整数の k ÷ dpr）
@@ -332,6 +440,61 @@ button:disabled { opacity: .45; }
     walkStep: 0.3,                 // 歩きのコマを1つ送る距離（マス）
     idleBob: 0.5,                  // 立ち姿のゆれの1コマの長さ（秒）
     spinFlip: 0.12,                // 芸「くるっと まわる」で向きを切り替える間隔（秒）
+  };
+
+  // ---- 効果音の型（演出の設計書 2節の表の sfx の名前）。dev/sounds.html で聞いて数字を決める ----
+  // 1つの音 = 部品の並び。tone（f の高さ）/ noise（帯を通したノイズ）/ chime（高さは鳴らすときに曲の調から vars.hz で渡す。mul はその何倍か）
+  // a: 立ち上がり、dec: 減る長さ、slide/sweep: 終わりの高さの倍率、delay: 遅れ（すべて秒）
+  const coinAt = (d) => [{ k: 'tone', f: 1568, type: 'square', vol: 0.05, dec: 0.05, delay: d }, { k: 'tone', f: 2093, type: 'square', vol: 0.05, dec: 0.22, delay: d + 0.06 }];
+  const munch = [0, 0.1, 0.22, 0.32].map((delay, i) => ({ k: 'tone', f: i % 2 ? 196 : 262, type: 'square', vol: 0.06, dec: 0.05, delay }));
+  const phrase = (muls, at) => muls.map((mul, i) => ({ k: 'chime', mul, type: 'square', vol: 0.05, dec: 0.07, delay: at + i * 0.13 }));
+  G.config.audio.sfx = {
+    // ---- いつもの（小さく） ----
+    step: [{ k: 'noise', f: 700, q: 1, vol: 0.03, dec: 0.03 }],                                     // 足音
+    place: [{ k: 'tone', f: 420, type: 'triangle', vol: 0.1, dec: 0.06, slide: 0.8 }, { k: 'noise', f: 1500, q: 2, vol: 0.04, dec: 0.02 }], // コトッ
+    erase: [{ k: 'noise', f: 500, q: 0.7, vol: 0.1, a: 0.01, dec: 0.12, sweep: 0.5 }],              // ポフ
+    layer: [{ k: 'chime', mul: 1, type: 'triangle', vol: 0.1, dec: 0.18 }],                          // 具材（段ごとに上がる）
+    unlayer: [{ k: 'chime', mul: 1, type: 'triangle', vol: 0.07, dec: 0.12, slide: 0.85 }],          // 具材をはずす
+    tap: [{ k: 'noise', f: 3000, q: 3, vol: 0.04, dec: 0.015 }, { k: 'tone', f: 1800, type: 'square', vol: 0.015, dec: 0.015 }], // カチ
+    talk: [{ k: 'chime', mul: 1, type: 'sine', vol: 0.09, dec: 0.1, slide: 1.3 }],                  // ポッ（住人ごとの高さ）
+    fryIn: [{ k: 'noise', f: 2500, q: 0.6, vol: 0.1, a: 0.005, dec: 0.25, sweep: 1.5 }],            // ジャッ
+    turn: [0, 0.09, 0.18, 0.27, 0.36].map((delay) => ({ k: 'noise', f: 1200, q: 4, vol: 0.07, dec: 0.04, delay })), // ガリガリ
+    nope: [{ k: 'tone', f: 150, type: 'square', vol: 0.05, dec: 0.07 }, { k: 'tone', f: 150, type: 'square', vol: 0.05, dec: 0.07, delay: 0.11 }], // ブブッ
+    // ---- できた（はっきり） ----
+    eat: munch,                                                                                       // モグモグ
+    feed: munch,
+    pon: [{ k: 'tone', f: 520, type: 'sine', vol: 0.2, dec: 0.12, slide: 1.9 }, { k: 'chime', mul: 2, type: 'triangle', vol: 0.08, dec: 0.3, delay: 0.06 }], // ポン
+    coin: coinAt(0),                                                                                  // チャリン（vars.count の数だけ続ける）
+    perfect: [{ k: 'chime', mul: 2, type: 'sine', vol: 0.12, dec: 0.08 }, { k: 'chime', mul: 3, type: 'sine', vol: 0.1, dec: 0.4, delay: 0.06 },
+      { k: 'noise', f: 6000, q: 1, vol: 0.03, dec: 0.2, delay: 0.06 }],                              // ピタッ（きらっ）
+    fryUp: [{ k: 'noise', f: 3500, q: 1.5, vol: 0.1, dec: 0.05 }, { k: 'noise', f: 2800, q: 1.5, vol: 0.08, dec: 0.05, delay: 0.07 },
+      { k: 'tone', f: 700, type: 'triangle', vol: 0.1, dec: 0.1, slide: 1.5, delay: 0.03 }],          // カラッ
+    pat: [{ k: 'chime', mul: 2, type: 'sine', vol: 0.07, a: 0.01, dec: 0.4 }],                        // なでる（やわらかい音階の音）
+    grab: [{ k: 'noise', f: 900, q: 2, vol: 0.15, dec: 0.06 }, { k: 'tone', f: 220, type: 'square', vol: 0.07, dec: 0.08, slide: 0.7 }], // ガシッ
+    crack: [{ k: 'noise', f: 1400, q: 3, vol: 0.12, dec: 0.03 }, { k: 'tone', f: 700, type: 'triangle', vol: 0.1, dec: 0.08, slide: 1.3 }], // パカッ
+    // フライヤーのメロディ: タタタ　タタタ（高さは曲の調。特定のお店の音に似せない）
+    fryDone: [...phrase([1, 1.25, 1.5], 0), ...phrase([1.5, 1.25, 2], 0.6)],
+    // ---- 大当たり: ジャーン（調の主音から上がって、和音を長く） ----
+    fanfare: [...[1, 1.25, 1.5].map((mul, i) => ({ k: 'chime', mul, type: 'square', vol: 0.05, dec: 0.12, delay: i * 0.09 })),
+      { k: 'chime', mul: 2, type: 'square', vol: 0.05, dec: 0.9, delay: 0.27 }, { k: 'chime', mul: 1.5, type: 'triangle', vol: 0.08, dec: 0.9, delay: 0.27 },
+      { k: 'chime', mul: 1.25, type: 'triangle', vol: 0.06, dec: 0.9, delay: 0.27 }, { k: 'chime', mul: 0.5, type: 'triangle', vol: 0.1, dec: 0.9, delay: 0.27 }],
+    // ---- しっぱい: 低く下がる2音 ----
+    fail: [{ k: 'tone', f: 330, type: 'triangle', vol: 0.12, dec: 0.15, slide: 0.8 }, { k: 'tone', f: 220, type: 'triangle', vol: 0.12, dec: 0.35, slide: 0.7, delay: 0.16 }],
+    // ---- ペットの鳴き声 ----
+    voiceDog: [0, 0.22].flatMap((delay) => [{ k: 'tone', f: 320, type: 'sawtooth', vol: 0.04, a: 0.01, dec: 0.12, slide: 0.6, delay }, { k: 'noise', f: 800, q: 2, vol: 0.05, dec: 0.08, delay }]), // ワン ワン
+    voiceCat: [{ k: 'tone', f: 700, type: 'triangle', vol: 0.09, a: 0.06, dec: 0.5, slide: 0.75 }, { k: 'tone', f: 1400, type: 'sine', vol: 0.03, a: 0.06, dec: 0.4, slide: 0.75 }], // ニャー
+    voiceRabbit: [{ k: 'noise', f: 1200, q: 3, vol: 0.08, a: 0.01, dec: 0.12, sweep: 0.6 }],         // プゥ（鼻の音）
+    voiceHamster: [{ k: 'tone', f: 2200, type: 'sine', vol: 0.07, dec: 0.05, slide: 1.3 }],          // チュッ
+    voiceMouse: [{ k: 'tone', f: 2000, type: 'sine', vol: 0.06, a: 0.01, dec: 0.3, slide: 1.15 }],   // チュー
+    voiceHedgehog: [{ k: 'noise', f: 2500, q: 0.8, vol: 0.07, a: 0.02, dec: 0.1 }, { k: 'noise', f: 2000, q: 0.8, vol: 0.05, dec: 0.06, delay: 0.15 }], // フスッ
+    voiceParakeet: [{ k: 'chime', mul: 4, type: 'sine', vol: 0.07, dec: 0.05 }, { k: 'chime', mul: 5, type: 'sine', vol: 0.07, dec: 0.06, delay: 0.1 }], // ピッピッ
+    voiceTurtle: [{ k: 'tone', f: 260, type: 'sine', vol: 0.12, dec: 0.2 }, { k: 'tone', f: 196, type: 'sine', vol: 0.1, dec: 0.3, delay: 0.4 }], // ノソッ（ゆっくりした低い木の音）
+  };
+  // のびる音（押しているあいだ・揚げているあいだ）
+  G.config.audio.loops = {
+    arm: { k: 'tone', f: 110, type: 'sawtooth', lp: 700, vol: 0.03, wobble: 7, depth: 0.3 },         // ウィーン（クレーンのアーム）
+    pour: { k: 'noise', f: 1800, q: 0.8, vol: 0.05, wobble: 9, depth: 0.35 },                       // 注ぐ音
+    fry: { k: 'noise', f: 4000, q: 0.5, vol: 0.03, wobble: 23, wobbleType: 'square', depth: 0.5 },  // ジュワー（小さく）
   };
 })(window.Game = window.Game || {});
 </script>
@@ -417,6 +580,7 @@ button:disabled { opacity: .45; }
   def('」', '..... ..... ..... ...#. ...#. ...#. .###.');
   def('ァ', '..... ..... ####. ...#. ..#.. .#... .....');
   def('ィ', '..... ..... ...#. ..#.. .##.. ..#.. .....');
+  def('ゥ', '..... ..... ..#.. ####. #..#. ..#.. .#...');
   def('ォ', '..... ..... ..#.. ####. ..#.. .##.. .....');
 
   // ひらがな
@@ -1554,6 +1718,9 @@ button:disabled { opacity: .45; }
     book: ['........', 'NNN..NNN', 'N99NN99N', 'N88N988N', 'N99N999N', 'N88N888N', 'NNNNNNNN', '........'],
     bubbles: ['..NN....', '.N9MN...', '.NMMN.N.', '..NN.N9N', '......N.', '.NN.....', 'N9MN....', '.NN.....'],
     note: ['...NNNNN', '...N...N', '...N...N', '..NN..NN', '.NNN.NNN', '.NN..NN.', '........', '........'],
+    // 設定（演出の設計書 4節）: こうかおん・ぶるぶる（おんがく は note）
+    bell: ['...N....', '..NiN...', '.NiiiN..', '.NiiiN..', '.NiiiN..', 'NiiiiiN.', 'NNNNNNN.', '...N....'],
+    buzz: ['..NNNN..', 'N.N88N.N', '.NN88NN.', 'N.N88N.N', '.NN88NN.', '..NNNN..'],
     love: ['.NN.NN..', 'NYYNYYN.', 'NY9YYYN.', '.NYYYN..', '..NYNNN.', '...NNVVN', '....NVN.', '.....N..'],
     blossom: ['...N....', '..NVN...', '.NVVVN..', 'NVViVVN.', '.NVVVN..', '..N.N...', '........', '........'],
     hug: ['..NNNN..', '.NiiiiN.', 'Ni0ii0iN', 'NiiiiiiN', 'NiNiiNiN', 'N%NNNN%N', 'N%%NN%%N', '.NN..NN.'],
@@ -1724,6 +1891,22 @@ button:disabled { opacity: .45; }
     layerCheese: ['NNNNNNNNNNNNNNNN', 'NiiiiiiiiiiiiiiN', '.NNNNiNNNNNNiNN.', '.....N......N...'],
     layerLettuce: ['.N.NN.NN.NN.NN..', 'NvNvvNvvNvvNvvN.', 'NvvvvvvvvvvvvvvN', '.NuNNuNNuNNuNNN.'],
   });
+
+  // ---- 第6弾 ハンバーガー屋を そだてる ----
+  // ミニ絵: 注文の紙のジュース・ポテト（いすは家具の chair）、焦げたポテト、カウンターにのる機械
+  const friesRows = (c) => ['..' + c + '.' + c + '..', '.' + c + c + c + c + c + '.', '.' + c + c + c + c + c + '.', 'NNNNNNN', 'NfffffN', 'Nf999fN', '.NfffN.', '..NNN..'];
+  Object.assign(S.mini, {
+    juice: ['....N..', '...N...', 'NNNNNNN', 'N9hhhhN', '.NhhhN.', '.NhhhN.', '.NNNNN.'],
+    fries: friesRows('h'),
+    friesBurnt: friesRows('o'),
+    counterJuice: ['NNNNNN', 'N8888N', 'NhhhhN', 'NhhhhN', 'NN99NN', '.N..N.', '.NNNN.'],
+    counterFryer: ['.....NN', '....N8N', 'NNNNNN.', 'N7777N.', 'NiiiiN.', 'NNNNNN.'],
+  });
+  // フライヤー（アルバイトの画面。16×12）: 空 / 揚げ中（白っぽい）/ 揚がった（こがね色）/ 焦げた（こげ茶）
+  const FRY_BODY = ['NNNNNNNNNNNNNNNN', 'N77777777777777N', 'N7iiiiiiiiiiii7N', 'N7iiiiiiiiiiii7N', 'N77777777777777N', 'NNNNNNNNNNNNNNNN', '.N7N........N7N.', '.NNN........NNN.'];
+  const FRY_TOP = ['.....x...x......', '...x.x.x.x..x...', '...x.x.x.x.xx...', '..xxxxxxxxxxx...'];
+  const fryer = (c) => (c ? FRY_TOP.map((r) => r.replace(/x/g, c)) : FRY_TOP.map(() => '................')).concat(FRY_BODY);
+  Object.assign(S.img, { fryerEmpty: fryer(null), fryerFrying: fryer('n'), fryerDone: fryer('h'), fryerBurnt: fryer('o') });
 })(window.Game = window.Game || {});
 </script>
 <script>
@@ -2205,7 +2388,8 @@ button:disabled { opacity: .45; }
 })(window.Game = window.Game || {});
 </script>
 <script>
-// アルバイトの計算: 注文づくり・合っているかの判定・お金
+// アルバイトの計算: 注文づくり・合っているかの判定・お金（第6弾で、ジュース・ポテト・店で食べる人・早さのチップ・内訳を足した）
+// 注文: { stack: 具材の並び（下から）, juice, fries, eatIn }
 (function (G) {
   const FILLINGS = ['patty', 'cheese', 'lettuce'];
 
@@ -2214,12 +2398,18 @@ button:disabled { opacity: .45; }
     return Math.min(c.orderMaxLayers, c.orderStartLayers + Math.floor(deliveries / c.deliveriesPerLevel));
   }
 
-  // 下と上はいつもパン。あいだは具をランダムに
-  function makeOrder(layers, rng) {
-    const order = ['bun'];
-    for (let i = 0; i < layers - 2; i++) order.push(FILLINGS[Math.floor(rng() * FILLINGS.length)]);
-    order.push('bun');
-    return order;
+  // 下と上はいつもパン。あいだは具をランダムに。
+  // opts: { juice: ジュースの機械がある, fries: フライヤーがある, eatIn: 店の席がとれた（段が +1）}
+  function makeOrder(layers, rng, opts = {}) {
+    const c = G.config;
+    if (opts.eatIn) layers = Math.min(c.orderMaxLayersEatIn, layers + 1);
+    const stack = ['bun'];
+    for (let i = 0; i < layers - 2; i++) stack.push(FILLINGS[Math.floor(rng() * FILLINGS.length)]);
+    stack.push('bun');
+    // 機械がないときは乱数を使わない（今までの注文の並びを変えない）
+    const juice = !!opts.juice && rng() < c.juiceChance;
+    const fries = !!opts.fries && rng() < c.friesChance;
+    return { stack, juice, fries, eatIn: !!opts.eatIn };
   }
 
   function addLayer(stack, item) {
@@ -2229,12 +2419,86 @@ button:disabled { opacity: .45; }
   }
   function removeLayer(stack) { return stack.pop(); }
 
-  function canDeliver(stack, order) {
-    return !!order && stack.length === order.length && stack.every((s, i) => s === order[i]);
+  // 渡せるか: 段が注文とぴったり＋ジュース（少しでも入っている）＋ポテト（揚がって横にある）。注文にないものがあってもよい
+  function canDeliver(stack, order, kitchen) {
+    if (!order || stack.length !== order.stack.length || !stack.every((s, i) => s === order.stack[i])) return false;
+    if (order.juice && !(kitchen && kitchen.cup > 0)) return false;
+    if (order.fries && !(kitchen && kitchen.ready > 0)) return false;
+    return true;
   }
-  const reward = (order) => order.length;
+  // めやすのバーの長さ（秒）
+  function tipTime(order) {
+    const c = G.config;
+    return c.tipBase + order.stack.length * c.tipPerLayer + (order.juice ? c.tipPerSide : 0) + (order.fries ? c.tipPerSide : 0);
+  }
+  // さいふに入るお金の内訳 [{ id, n }]。id: burger / juice / perfect / fries / fast / eatIn
+  function breakdown(order, kitchen, fast) {
+    const P = G.config.pay, parts = [{ id: 'burger', n: order.stack.length }];
+    if (order.juice) {
+      parts.push({ id: 'juice', n: P.juice });
+      if (kitchen && G.kitchen.isPerfect(kitchen)) parts.push({ id: 'perfect', n: P.perfect });
+    }
+    if (order.fries) parts.push({ id: 'fries', n: P.fries });
+    if (fast) parts.push({ id: 'fast', n: P.fast });
+    if (order.eatIn) parts.push({ id: 'eatIn', n: P.eatIn });
+    return parts;
+  }
+  const sum = (parts) => parts.reduce((a, p) => a + p.n, 0);
 
-  G.burgerJob = { FILLINGS, layersFor, makeOrder, addLayer, removeLayer, canDeliver, reward };
+  G.burgerJob = { FILLINGS, layersFor, makeOrder, addLayer, removeLayer, canDeliver, tipTime, breakdown, sum };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// アルバイトの台所（第6弾 2節）: ジュースのコップと、ポテトのフライヤー。計算だけ（ゲームの時間 dt で進む。テストで早送りできる）。
+// 状態は s.job.kitchen（セーブしない。アルバイトを開き直したら初め）
+//   cup: 0〜1（コップの量）、pouring: そそいでいるか
+//   fryer: 'empty' → 'frying'（fryTime 秒）→ 'done'（揚がった。fryWindow 秒メロディ）→ 'burnt'（焦げた）。fryT: その状態になってからの秒
+//   ready: 横に置いてある揚がったポテト（0 か 1）
+(function (G) {
+  const C = () => G.config;
+
+  const create = () => ({ cup: 0, pouring: false, fryer: 'empty', fryT: 0, ready: 0 });
+
+  // そそぐ（押しているあいだ on）。満タンなら止まる
+  function setPour(k, on) { k.pouring = !!on && k.cup < 1; return k.pouring; }
+  function emptyCup(k) { k.cup = 0; k.pouring = false; }
+  const isPerfect = (k) => k.cup >= C().cupPerfect[0] && k.cup <= C().cupPerfect[1];
+
+  // いれる: フライヤーが空で、横にポテトがないとき
+  function fryIn(k) {
+    if (k.fryer !== 'empty' || k.ready > 0) return false;
+    k.fryer = 'frying'; k.fryT = 0;
+    return true;
+  }
+  // あげる: 揚がっているあいだだけ。横に 1 つ置く
+  function fryUp(k) {
+    if (k.fryer !== 'done') return false;
+    k.fryer = 'empty'; k.fryT = 0; k.ready = 1;
+    return true;
+  }
+  // すてる: 焦げたポテト
+  function dump(k) {
+    if (k.fryer !== 'burnt') return false;
+    k.fryer = 'empty'; k.fryT = 0;
+    return true;
+  }
+
+  // dt 秒進める。この dt で起きた出来事（'fryDone' 揚がった / 'burnt' 焦げた）の配列を返す
+  function tick(k, dt) {
+    const c = C(), ev = [];
+    if (k.pouring) {
+      k.cup = Math.min(1, k.cup + dt / c.cupFillTime);
+      if (k.cup >= 1) k.pouring = false; // 満タンで自動で止まる（こぼれない）
+    }
+    if (k.fryer === 'frying' || k.fryer === 'done') {
+      k.fryT += dt;
+      if (k.fryer === 'frying' && k.fryT >= c.fryTime) { k.fryer = 'done'; k.fryT -= c.fryTime; ev.push('fryDone'); }
+      if (k.fryer === 'done' && k.fryT >= c.fryWindow) { k.fryer = 'burnt'; k.fryT = 0; ev.push('burnt'); }
+    }
+    return ev;
+  }
+
+  G.kitchen = { create, setPour, emptyCup, isPerfect, fryIn, fryUp, dump, tick };
 })(window.Game = window.Game || {});
 </script>
 <script>
@@ -2298,6 +2562,84 @@ button:disabled { opacity: .45; }
 })(window.Game = window.Game || {});
 </script>
 <script>
+// お店を そだてる（第6弾 1節）: お店の種類ごとの口座（おみせの おかね）と、順に買う拡張。
+// 口座は種類で1つ（全カウンター共通。カウンターを全部消しても残る）。拡張の一覧は config.shopUpgrades[種類]
+(function (G) {
+  const list = (type) => G.config.shopUpgrades[type] || [];
+
+  function account(s, type) {
+    if (!s.accounts) s.accounts = {};
+    if (!s.accounts[type]) s.accounts[type] = { money: 0, upgrades: 0 };
+    return s.accounts[type];
+  }
+  const level = (s, type) => account(s, type).upgrades;
+  // その拡張を買ったか
+  function has(s, type, id) {
+    const i = list(type).findIndex((u) => u.id === id);
+    return i >= 0 && level(s, type) > i;
+  }
+  const done = (s, type) => level(s, type) >= list(type).length;
+
+  // 店員が住人に売る値段: 5 ＋ 買った拡張の sale（イートインの sale は、店で食べる人のときだけ）
+  function salePrice(s, eatIn) {
+    let n = G.config.burgerPrice;
+    list('burger').forEach((u, i) => {
+      if (level(s, 'burger') <= i) return;
+      if (u.id !== 'eatIn' || eatIn) n += u.sale;
+    });
+    return n;
+  }
+  function addSale(s, type, n) { account(s, type).money += n; }
+
+  // 次を買えるか: null（買える）/ 'money'（口座が足りない）/ 'done'（3つそろった）
+  function canBuy(s, type) {
+    if (done(s, type)) return 'done';
+    return account(s, type).money < list(type)[level(s, type)].cost ? 'money' : null;
+  }
+  // 次の拡張を買う（順番に。口座から払う）
+  function buy(s, type) {
+    const why = canBuy(s, type);
+    if (why) return { ok: false, why };
+    const a = account(s, type), u = list(type)[a.upgrades];
+    a.money -= u.cost;
+    a.upgrades++;
+    return { ok: true, upgrade: u };
+  }
+  // さいふから口座に入れる（拡張を早く買うため。そろったあとは使い道がないので入れない）。n はさいふにある分まで
+  function deposit(s, type, n) {
+    if (done(s, type)) return { ok: false, why: 'done' };
+    n = Math.min(Math.floor(n), s.player.money);
+    if (!(n > 0)) return { ok: false, why: 'money' };
+    s.player.money -= n;
+    account(s, type).money += n;
+    return { ok: true, n };
+  }
+  // 3つそろったら、口座をさいふに全部移す
+  function withdraw(s, type) {
+    const a = account(s, type);
+    if (!done(s, type)) return { ok: false, why: 'order' };
+    if (a.money <= 0) return { ok: false, why: 'empty' };
+    const n = a.money;
+    s.player.money += n;
+    a.money = 0;
+    return { ok: true, n };
+  }
+
+  // 読み込んだとき: 数を数字に、upgrades を 0〜一覧の長さに収める
+  function restore(s) {
+    if (!s.accounts || typeof s.accounts !== 'object') s.accounts = {};
+    for (const type of Object.keys(G.config.shopUpgrades)) {
+      const a = s.accounts[type] && typeof s.accounts[type] === 'object' ? s.accounts[type] : {};
+      const money = Number.isFinite(a.money) ? Math.max(0, Math.floor(a.money)) : 0;
+      const up = Number.isFinite(a.upgrades) ? Math.max(0, Math.min(list(type).length, Math.floor(a.upgrades))) : 0;
+      s.accounts[type] = { money, upgrades: up };
+    }
+  }
+
+  G.shopGrowth = { list, account, level, has, done, salePrice, addSale, canBuy, buy, deposit, withdraw, restore };
+})(window.Game = window.Game || {});
+</script>
+<script>
 // ハンバーガー屋: カウンター1つがお店1軒。店員・行列・売り買い・アルバイト
 (function (G) {
   const W = () => G.world;
@@ -2329,13 +2671,22 @@ button:disabled { opacity: .45; }
   }
 
   function update(s, dt) {
+    // アルバイトの台所を進める（揚がった・焦げたを知らせる）
+    if (s.job.active && s.job.kitchen) for (const type of G.kitchen.tick(s.job.kitchen, dt)) G.state.emit({ type });
     for (const k of Object.keys(s.shops)) {
       const shop = s.shops[k], f = front(s, k);
       if (!f) { shop.serveTimer = 0; continue; }
       if (s.job.active && s.job.counter === k) {
         if (s.job.customerId !== f.id) {
           s.job.customerId = f.id;
-          s.job.order = G.burgerJob.makeOrder(G.burgerJob.layersFor(s.job.deliveries), G.rng);
+          const SG = G.shopGrowth;
+          // 店の席が空いていれば、このお客さんは店で食べる人。席をとっておく
+          const seat = SG.has(s, 'burger', 'eatIn') ? G.eatIn.freeSeat(s, f) : null;
+          if (seat) f.useKey = seat.key;
+          s.job.order = G.burgerJob.makeOrder(G.burgerJob.layersFor(s.job.deliveries), G.rng,
+            { juice: SG.has(s, 'burger', 'juice'), fries: SG.has(s, 'burger', 'fries'), eatIn: !!seat });
+          s.job.order.seat = seat ? seat.key : null;
+          s.job.orderAt = s.time;
           s.job.stack = [];
         }
         continue;
@@ -2343,7 +2694,12 @@ button:disabled { opacity: .45; }
       shop.serveTimer += dt;
       if (shop.serveTimer >= G.config.clerkServeTime) {
         shop.serveTimer = 0;
-        G.residents.served(s, f);
+        // イートインを買っていて、行ける空いた席があれば、店で食べる人（値段が上がる）
+        const seat = G.shopGrowth.has(s, 'burger', 'eatIn') ? G.eatIn.freeSeat(s, f) : null;
+        const n = G.shopGrowth.salePrice(s, !!seat);
+        G.shopGrowth.addSale(s, 'burger', n); // 店員の売上は口座へ
+        G.residents.served(s, f, seat && seat.key);
+        G.state.emit({ type: 'sale', key: k, n }); // 店員が売れた（チャリン・+n）
       }
     }
   }
@@ -2358,6 +2714,7 @@ button:disabled { opacity: .45; }
     const c = G.config;
     if (s.player.money < c.burgerPrice) return { ok: false, why: 'money' };
     s.player.money -= c.burgerPrice;
+    G.shopGrowth.addSale(s, 'burger', c.burgerPrice); // 自分が買ったぶんも口座へ（値段は5のまま）
     G.player.eat(s.player);
     return { ok: true };
   }
@@ -2368,27 +2725,36 @@ button:disabled { opacity: .45; }
     if (s.player.hand >= c.handMax) return { ok: false, why: 'hand' };
     if (s.player.money < c.burgerPrice) return { ok: false, why: 'money' };
     s.player.money -= c.burgerPrice;
+    G.shopGrowth.addSale(s, 'burger', c.burgerPrice);
     s.player.hand++;
     return { ok: true };
   }
 
   function startJob(s, k) {
-    Object.assign(s.job, { active: true, counter: k, customerId: null, order: null, stack: [] });
+    Object.assign(s.job, { active: true, counter: k, customerId: null, order: null, orderAt: null, stack: [], kitchen: G.kitchen.create() });
   }
   function endJob(s) {
-    Object.assign(s.job, { active: false, counter: null, customerId: null, order: null, stack: [] });
+    // とっておいた席をはなす（まだ渡していないお客さん）
+    const r = s.job.order && s.job.order.seat && s.residents.find((o) => o.id === s.job.customerId);
+    if (r && r.useKey === s.job.order.seat) r.useKey = null;
+    Object.assign(s.job, { active: false, counter: null, customerId: null, order: null, orderAt: null, stack: [], kitchen: null });
   }
 
   function deliver(s) {
     const j = s.job;
-    if (!G.burgerJob.canDeliver(j.stack, j.order)) return { ok: false };
-    const reward = G.burgerJob.reward(j.order);
+    const B = G.burgerJob, k = j.kitchen;
+    if (!B.canDeliver(j.stack, j.order, k)) return { ok: false };
+    const fast = j.orderAt != null && s.time - j.orderAt <= B.tipTime(j.order);
+    const parts = B.breakdown(j.order, k, fast), reward = B.sum(parts);
     s.player.money += reward;
+    // 使ったジュース・ポテトはなくなる。注文にないものは手元に残る
+    if (j.order.juice) G.kitchen.emptyCup(k);
+    if (j.order.fries) k.ready = 0;
     j.deliveries++;
     const r = s.residents.find(r => r.id === j.customerId);
-    if (r) G.residents.served(s, r);
-    Object.assign(j, { customerId: null, order: null, stack: [] });
-    return { ok: true, reward };
+    if (r) G.residents.served(s, r, j.order.seat); // 席がなくなっていても、店で食べるぶんのお金は払う（家に帰る）
+    Object.assign(j, { customerId: null, order: null, orderAt: null, stack: [] });
+    return { ok: true, reward, parts, fast };
   }
 
   G.shop = { reconcile, spotsFor, front, update, nearCounter, buy, buyToGo, startJob, endJob, deliver };
@@ -3027,7 +3393,7 @@ button:disabled { opacity: .45; }
     const gp = s.gachaPlay;
     if (gp && gp.phase === 'turning') {
       gp.t += dt;
-      if (gp.t >= C().gachaTurnTime) gp.phase = 'capsule';
+      if (gp.t >= C().gachaTurnTime) { gp.phase = 'capsule'; G.state.emit({ type: 'gachaOut' }); } // カプセルが出た（ポン）
     }
     pickUp(s);
   }
@@ -3056,10 +3422,59 @@ button:disabled { opacity: .45; }
 })(window.Game = window.Game || {});
 </script>
 <script>
+// イートイン（第6弾 3節）: 店の席さがしと、席のとっておき。
+// 店の席 = ハンバーガー屋のカウンターのどれかから eatInRadius マス以内（まっすぐの距離）にある、いす・ソファ。
+// 席をとっておく・座るのは、家具を使う住人と同じ r.useKey で数える（家具を使いに来た住人と取り合わない）
+(function (G) {
+  const W = () => G.world, C = () => G.config;
+  const tileOf = (r) => ({ x: Math.round(r.x), y: Math.round(r.y) });
+
+  // 店の席の一覧 [{ x, y, key, kind }]
+  function seats(s) {
+    const R = C().eatInRadius, out = [], seen = new Set();
+    for (const c of W().findAll(s.world, 'counter')) {
+      for (let y = c.y - R; y <= c.y + R; y++) for (let x = c.x - R; x <= c.x + R; x++) {
+        if (Math.hypot(x - c.x, y - c.y) > R) continue;
+        const o = W().objAt(s.world, x, y), k = W().key(x, y);
+        if (!o || !C().eatInSeats.includes(o.type) || seen.has(k)) continue;
+        seen.add(k);
+        out.push({ x, y, key: k, kind: o.type });
+      }
+    }
+    return out;
+  }
+  // k のマスが、今も店の席か
+  const isSeat = (s, k) => !!k && seats(s).some((p) => p.key === k);
+
+  // r から席 k のとなりまでの道（行けなければ null）
+  function pathTo(s, r, k) {
+    const { x, y } = W().parseKey(k);
+    const goals = new Set(W().passableNeighbors(s.world, x, y).map((p) => W().key(p.x, p.y)));
+    return goals.size ? G.pathfind.find(s.world, tileOf(r), goals) : null;
+  }
+
+  // r が行ける空いた席（いちばん近いもの）{ key, path }。なければ null。
+  // 座っている・とっておかれている（だれかの useKey）席は空いていない
+  function freeSeat(s, r) {
+    const taken = new Set(s.residents.filter((o) => o !== r && o.useKey).map((o) => o.useKey));
+    let best = null;
+    for (const p of seats(s)) {
+      if (taken.has(p.key)) continue;
+      const path = pathTo(s, r, p.key);
+      if (path && (!best || path.length < best.path.length)) best = { key: p.key, path };
+    }
+    return best;
+  }
+
+  G.eatIn = { seats, isSeat, pathTo, freeSeat };
+})(window.Game = window.Game || {});
+</script>
+<script>
 // 住人: ベッドを置くと引っ越してくる。家とハンバーガー屋を行き来する
 // 状態: arriving → home → toShop → queued → returning → home … / ベッドが消えたら leaving
 //       家にいるとき、ときどき home → toFurniture → using → returning（家の近くの家具を使う）
 //       ときどき home → toMachine → playingMachine → returning（クレーン台かガシャ台で遊ぶ）
+//       イートイン（第6弾）: 買えたときに店の席があれば toSeat → eatingIn（席で食べる）→ returning
 //       クレーン: 景品を取ると gift にして、はなすとくれる / ガシャ: フィギュアが figures に入り、カプセルを落とす
 (function (G) {
   const W = () => G.world, P = () => G.pathfind;
@@ -3070,6 +3485,8 @@ button:disabled { opacity: .45; }
     normal: ['いいまちだね', 'きょうも いいてんき！', 'このまち すきだよ'],
     hungry: ['おなかすいた〜', 'ハンバーガー たべたいな'],
     ate: ['ハンバーガー おいしかった！', 'おなか いっぱい！'],
+    // 拡張を買ったあとだけ「ate」に足すセリフ（第6弾）
+    ateWith: { juice: 'ジュース つめたい！', fries: 'ポテト カリカリ！', eatIn: 'おみせで たべると おいしいね' },
     noShop: ['ハンバーガーやさんが あればなあ'],
     cantReach: ['おみせに いけないよ〜'],
     full: ['おみせ こんでるね。あとで いこう'],
@@ -3291,12 +3708,29 @@ button:disabled { opacity: .45; }
     return true;
   }
 
-  // 買えた（店員から、またはアルバイトの自分から）
-  function served(s, r) {
+  // 買えた（店員から、またはアルバイトの自分から）。seat: 店の席のマスの名前（イートイン）。行ければ席へ、なければ家へ
+  function served(s, r, seat) {
     r.mood = 'ate';
     r.lastServed = s.time;
     r.hungerTimer = G.config.residentHungerInterval * (0.8 + 0.4 * G.rng());
-    goHome(s, r);
+    const path = seat && G.eatIn.isSeat(s, seat) ? G.eatIn.pathTo(s, r, seat) : null;
+    if (!path) { goHome(s, r); return false; }
+    standUp(r);
+    r.shopKey = null; r.spot = null;
+    r.useKey = seat;
+    r.path = path;
+    r.goal = path.length ? path[path.length - 1] : tileOf(r);
+    r.state = 'toSeat';
+    return true;
+  }
+  // 席に着いた: 上に乗って食べる
+  function sitToEat(s, r) {
+    r.useFrom = tileOf(r);
+    const { x, y } = W().parseKey(r.useKey);
+    r.x = x; r.y = y;
+    r.state = 'eatingIn';
+    r.useUntil = s.time + G.config.eatInTime;
+    G.state.emit({ type: 'eatIn', x, y });
   }
 
   // アルバイト中は、おなかに関係なく1人ずつ順番に来る
@@ -3389,6 +3823,17 @@ button:disabled { opacity: .45; }
           } else if (s.time >= r.machineUntil) finishMachine(s, r);
           break;
         }
+        case 'toSeat':
+        case 'eatingIn': {
+          // 席が消された・行けなくなったら、そのまま家へ（値段は売った時点で決まっている）
+          if (!G.eatIn.isSeat(s, r.useKey)) { goHome(s, r); break; }
+          if (r.state === 'toSeat') {
+            const st = walk(s, r, dt);
+            if (st === 'arrived') sitToEat(s, r);
+            else if (st === 'blocked') goHome(s, r);
+          } else if (s.time >= r.useUntil) goHome(s, r);
+          break;
+        }
         case 'toShop': {
           const st = walk(s, r, dt);
           if (st === 'arrived') { r.state = 'queued'; r.queuedAt = s.time; }
@@ -3432,6 +3877,10 @@ button:disabled { opacity: .45; }
     if (r.wish) return { text: `${G.furniture.kindOf(r.wish).label}が ほしいな` };
     if (r.mood === 'normal' && !G.wishes.pick(s, r, () => 0)) return { text: oneOf(LINES.allSet) };
     if (r.mood === 'normal' && r.happiness >= 3) return { text: oneOf(LINES.happy) };
+    if (r.mood === 'ate') {
+      const more = Object.keys(LINES.ateWith).filter((id) => G.shopGrowth.has(s, 'burger', id)).map((id) => LINES.ateWith[id]);
+      return { text: oneOf(LINES.ate.concat(more)) };
+    }
     return { text: oneOf(LINES[r.mood] || LINES.normal) };
   }
 
@@ -3448,7 +3897,7 @@ button:disabled { opacity: .45; }
     delete r.craneTimer; delete r.craneKey; delete r.craneUntil;
     r.figures = Array.isArray(r.figures) ? r.figures.filter(id => G.gachaLogic.kindOf(id) && !G.gachaLogic.kindOf(id).trophy) : [];
     r.figures = r.figures.slice(-G.config.residentFigureMax);
-    if (['toFurniture', 'using', 'toCrane', 'playingCrane', 'toMachine', 'playingMachine'].indexOf(r.state) >= 0) warpHome(s, r);
+    if (['toFurniture', 'using', 'toCrane', 'playingCrane', 'toMachine', 'playingMachine', 'toSeat', 'eatingIn'].indexOf(r.state) >= 0) warpHome(s, r);
     r.useKey = null; r.useFrom = null; r.useUntil = 0; r.machineKey = null; r.machineUntil = 0;
     return r;
   }
@@ -3760,10 +4209,372 @@ button:disabled { opacity: .45; }
 })(window.Game = window.Game || {});
 </script>
 <script>
+// 曲と音の高さ（計算だけ。音は鳴らさない。演出の設計書 3節）
+// HOPPE WALK の music.js から写したもの（degree・inKey・picker・楽譜の書き方）。曲は画面ごとに1曲（混ぜない）。
+// 高さのある効果音（具材を重ねる・鳴き声・ポッ・フライヤーのメロディ）は、いま流れている曲の調の五音音階から選ぶ。
+// 五音音階はどう重ねても濁らない。7音の調（クレーンの mixo）の曲でも、効果音はその主音の長調の五音（7音の中に入っている）。
+//
+// 楽譜（SONGS）: 1 文字 = grid 分音符（8 = 8分、16 = 16分）。空白は読みやすさのためだけ
+//   lead の数字は調の音階の段（0 = 主音）、'-' はのばす、'.' は休み
+//   chords は 1 小節ごとの低音の段。bass は 1 小節の中の低音の型（R = その段、O = その 3 段上、'.' は休み）
+//   inst: 旋律の楽器。WALK の flute/drop/steel/wood/box と、DIVE の pulse/square/triangle（audio.js が音色を作る）。
+//         配列なら、旋律を1回くり返すごとに次の楽器に替える
+//   perc: 打楽器の型（文字列か、重ねる文字列の配列）。WALK の h/H/b/t/d/j と、DIVE の k（キック）s（スネア）x（ハイハット）
+//   oct: 旋律を何半音ずらすか、echo: 3 つあとに小さく繰り返す、arp: 和音を細かく鳴らす（DIVE）、bell: 2 小節ごとの高い鈴
+(function (G) {
+
+  const SCALES = { major: [0, 2, 4, 7, 9], minor: [0, 3, 5, 7, 10], mixo: [0, 2, 4, 5, 7, 9, 10] };
+  const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  // 調 key（{ root, scale }）の d 段目（0 から。負もよい）の音（MIDI の番号）
+  function degree(key, d) {
+    const sc = SCALES[key.scale], n = sc.length, o = Math.floor(d / n), i = ((d % n) + n) % n;
+    return key.root + sc[i] + 12 * o;
+  }
+  // 効果音に使う五音の調（短調なら短調の五音、ほかは長調の五音）
+  const penta = (key) => ({ root: key.root, scale: key.scale === 'minor' ? 'minor' : 'major' });
+  // その調の五音の音か
+  function inKey(key, midi) {
+    const k = penta(key), pc = (((midi - k.root) % 12) + 12) % 12;
+    return SCALES[k.scale].includes(pc);
+  }
+
+  // 続けて鳴らす音を選ぶもの。rnd: [0,1) を返す関数（テストで差し替える）。t はミリ秒
+  function picker(cfg = G.config, rnd = Math.random) {
+    const M = cfg.music;
+    let step = 0, lastT = -Infinity;
+    function next(key, t) {
+      if (t - lastT > M.resetMs) step = Math.floor(rnd() * 2);
+      else if (rnd() < M.climb) step = step + 1 >= M.span ? Math.max(0, M.span - 4) : step + 1;
+      else step = Math.max(0, Math.min(M.span - 1, step + [-2, -1, 1, 2][Math.floor(rnd() * 4)]));
+      lastT = t;
+      return degree(penta(key), step);
+    }
+    return { next, get step() { return step; } };
+  }
+
+  // 具材の段 n（1 から）の音: 1 段めが主音、段ごとに五音音階を 1 つ上がる
+  const layerNote = (key, n) => degree(penta(key), Math.max(0, n - 1));
+  // 住人ごとの「ポッ」の高さ: id から五音音階の 2〜6 段め
+  const voiceNote = (key, id) => degree(penta(key), 2 + (((id | 0) % 5) + 5) % 5);
+
+  const SONGS = {
+    // まち: 木琴とオルゴールが1回ずつ交代する。4拍子・ゆったり。何十分流しても疲れないように、音は少なく
+    town: {
+      key: { root: 72, scale: 'major' }, tempo: 96, grid: 8, inst: ['box', 'wood'], oct: 0, leadVol: 0.1, bell: true,
+      bassWave: 'sine', bassVol: 0.09,
+      lead: '0-2-4-5- 4-2-3... 2-3-4-2- 1------- 0-2-4-7- 5-4-5... 4-2-1-2- 0-------',
+      chords: [0, 4, 1, 3, 0, 4, 3, 0], bass: 'R...O...', perc: 'b...t.t.',
+    },
+    // アルバイト: DIVE の pulse。長調・速め・明るい
+    job: {
+      key: { root: 72, scale: 'major' }, tempo: 150, grid: 16, inst: 'pulse', oct: 0, leadVol: 0.06,
+      bassWave: 'triangle', bassVol: 0.09,
+      lead: '0.2.4.5.4.2.0... 1.3.5.6.5.3.1... 4.4.5.4.2.2.3.2. 0.1.2.3.4---....',
+      chords: [0, 1, 3, 0], bass: 'R.R.O.R.R.R.O.R.',
+      perc: ['k...k...k...k...', '....s.......s...', 'x.x.x.x.x.x.x.x.'],
+    },
+    // クレーン: DIVE の square とアルペジオ。少しとぼけた調子（ミクソリディア）
+    crane: {
+      key: { root: 67, scale: 'mixo' }, tempo: 128, grid: 16, inst: 'square', oct: 12, leadVol: 0.045, arp: true,
+      bassWave: 'triangle', bassVol: 0.09,
+      lead: '0...2.4.6...4.2. 3...5.7.6...5.3. 4.5.4.3.2.3.4... 0.......0.1.2...',
+      chords: [0, 3, 4, 0], bass: 'R.....O.R.......',
+      perc: ['k.....k.k.......', '....s.......s.s.', 'x.x.x.x.x.x.x.x.'],
+    },
+    // ガシャ: DIVE の triangle。わくわくする短いくり返し
+    gacha: {
+      key: { root: 74, scale: 'major' }, tempo: 112, grid: 16, inst: 'triangle', oct: 0, leadVol: 0.09, echo: true,
+      bassWave: 'triangle', bassVol: 0.08,
+      lead: '0.2.4.7.5.4.2.4. 5.4.2.1.0...4...',
+      chords: [0, 3], bass: 'R...R...O...R...',
+      perc: ['k.......k.......', '........s.......', '..x...x...x...x.'],
+    },
+  };
+  for (const S of Object.values(SONGS)) {
+    S.bar = S.grid === 16 ? 16 : 8;
+    S.leadP = S.lead.replace(/ /g, '');
+    S.bassP = S.bass.replace(/ /g, '');
+    S.percP = [].concat(S.perc || []).map((p) => p.replace(/ /g, ''));
+    S.insts = [].concat(S.inst);
+  }
+
+  // 画面（app.mode）→ 曲の名前
+  const MODE_SONG = { walk: 'town', build: 'town', job: 'job', crane: 'crane', stock: 'crane', gacha: 'gacha' };
+  const songFor = (mode) => MODE_SONG[mode] || 'town';
+
+  G.music = { SCALES, midiHz, degree, penta, inKey, picker, layerNote, voiceNote, SONGS, songFor };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// 振動。navigator.vibrate に、config.haptics の型（ミリ秒の並び）を渡すだけ。強さは選べない（Web の制約）。
+// 前の振動が終わってから minGap ミリ秒は、次を出さない（重なると手ざわりがつぶれる）。big だけは打ち切って出す。
+// ない端末・オフのときは何もしない。vibrate と now を差し替えられるので、単体テストでも動く
+// HOPPE WALK の haptics.js をそのまま写したもの（打ち切って出す型を rare から big に）
+(function (G) {
+  function create(cfg, vibrate, now) {
+    if (vibrate === undefined) vibrate = typeof navigator !== 'undefined' && navigator.vibrate ? navigator.vibrate.bind(navigator) : null;
+    if (!now) now = () => performance.now();
+    let end = -Infinity; // 前の振動が終わる時刻
+
+    // kind: 'ok' | 'big' | 'melody'。出したら true
+    function play(kind) {
+      const H = cfg.haptics, p = H[kind];
+      if (!H.enabled || !vibrate || !Array.isArray(p) || !p.length) return false;
+      const t = now();
+      if (kind !== 'big' && t < end + H.minGap) return false;
+      try { vibrate(p); } catch (e) { return false; }
+      end = t + p.reduce((a, b) => a + b, 0);
+      return true;
+    }
+    function setEnabled(on) {
+      cfg.haptics.enabled = !!on;
+      if (!on && vibrate) { try { vibrate(0); } catch (e) { /* 止められなくてもよい */ } end = -Infinity; }
+    }
+
+    return { play, setEnabled, available: () => !!vibrate };
+  }
+
+  G.haptics = { create };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// 演出の表（演出の設計書 1〜2節・4節）: どの出来事を、どの段で、どの音・擬音・振動で出すか。
+// ゲームの側は G.feel.play('deliver', 場所) を1行呼ぶだけ。うるさければ、この表の1行を直す。
+// 前半は計算だけ（表・段の決まり・設定の読み書き。Node でテストできる）。後半の create は画面の側（音・擬音・振動をまとめる）
+(function (G) {
+  // 段: quiet（いつもの）/ done（できた）/ big（大当たり）/ fail（しっぱい）
+  // 1行: { tier, sfx（config.audio.sfx の名前。なければ行の名前）, word（擬音。カタカナ）, size（S/M/L）,
+  //        by: 'town'（住人・店員がしたこと。振動しない）, loop（押しているあいだ のびる音）, melody（フライヤーのメロディ）, pitch（高さを曲の調から選ぶ） }
+  const TABLE = {
+    // ---- いつもの（小さな音のみ） ----
+    step:     { tier: 'quiet' },
+    place:    { tier: 'quiet' },
+    erase:    { tier: 'quiet' },
+    layer:    { tier: 'quiet', pitch: 'layer' },
+    unlayer:  { tier: 'quiet', pitch: 'layer' },
+    tap:      { tier: 'quiet' },
+    talk:     { tier: 'quiet', pitch: 'voice' },
+    arm:      { tier: 'quiet', loop: true },
+    pour:     { tier: 'quiet', loop: true },
+    fry:      { tier: 'quiet', loop: true },
+    fryIn:    { tier: 'quiet' },
+    turn:     { tier: 'quiet' },
+    nope:     { tier: 'quiet' },
+    // ---- できた（はっきりした音・擬音 S/M・短い振動） ----
+    eat:      { tier: 'done', word: 'モグモグ', size: 'S' },
+    toGo:     { tier: 'done', sfx: 'pon', word: 'ポン', size: 'S' },
+    stash:    { tier: 'done', sfx: 'pon', word: 'ポン', size: 'S' },
+    takeOut:  { tier: 'done', sfx: 'pon', word: 'ポン', size: 'S' },
+    pickup:   { tier: 'done', sfx: 'pon', word: 'ポン', size: 'S' },
+    deliver:  { tier: 'done', sfx: 'coin', word: 'チャリン', size: 'S' },
+    perfect:  { tier: 'done', word: 'ピタッ', size: 'M' },
+    fryUp:    { tier: 'done', word: 'カラッ', size: 'S' },
+    pat:      { tier: 'done', size: 'S', pet: true },
+    feed:     { tier: 'done', word: 'モグモグ', size: 'S', pet: true },
+    buy:      { tier: 'done', sfx: 'coin', word: 'チャリン', size: 'S' },
+    grab:     { tier: 'done', word: 'ガシッ', size: 'M' },
+    capsule:  { tier: 'done', sfx: 'pon', word: 'ポン', size: 'M' },
+    crack:    { tier: 'done', word: 'パカッ', size: 'M' },
+    give:     { tier: 'done', sfx: 'coin', word: 'チャリン', size: 'M' },
+    stocked:  { tier: 'done', sfx: 'coin', word: 'チャリン', size: 'M' },
+    sale:     { tier: 'done', sfx: 'coin', word: 'チャリン', size: 'S', by: 'town' },
+    eatIn:    { tier: 'done', sfx: 'eat', word: 'モグモグ', size: 'S', by: 'town' },
+    fryDone:  { tier: 'done', melody: true, pitch: 'melody' },
+    // ---- 大当たり（ファンファーレ・擬音 L・長めの振動） ----
+    newFigure: { tier: 'big', word: 'ジャーン' },
+    trophy:    { tier: 'big', word: 'ヤッタ' },
+    newPrize:  { tier: 'big', word: 'ゲット' },
+    gift:      { tier: 'big', word: 'ゲット' },
+    newPet:    { tier: 'big', word: 'ヨロシク', pet: true },
+    trick:     { tier: 'big', word: 'ヤッタ', pet: true },
+    friend:    { tier: 'big', word: 'ヤッタ', pet: true },
+    upgrade:   { tier: 'big', word: 'ジャーン' },
+    withdraw:  { tier: 'big', word: 'ジャーン' },
+    // ---- しっぱい（低い音・擬音 S・振動なし） ----
+    burnt:    { tier: 'fail', word: 'プスッ', size: 'S' },
+    miss:     { tier: 'fail', word: 'スカッ', size: 'S' },
+  };
+
+  // ペットの鳴き声（pat の擬音と、pet: true の行でいっしょに鳴る声）
+  const PET_VOICE = {
+    dog:      { word: 'ワン', sfx: 'voiceDog' },
+    cat:      { word: 'ニャー', sfx: 'voiceCat' },
+    rabbit:   { word: 'プゥ', sfx: 'voiceRabbit' },
+    hamster:  { word: 'チュッ', sfx: 'voiceHamster' },
+    mouse:    { word: 'チュー', sfx: 'voiceMouse' },
+    hedgehog: { word: 'フスッ', sfx: 'voiceHedgehog' },
+    parakeet: { word: 'ピッピッ', sfx: 'voiceParakeet' },
+    turtle:   { word: 'ノソッ', sfx: 'voiceTurtle' },
+  };
+
+  // 擬音の色（Resurrect 64）
+  const COLOR = { done: '#f9c22b', big: '#f79617', fail: '#9babb2' }; // うすい色は、肌色の画面でまぎれる
+  // 段ごとの、ふだんの音（表の行に sfx がないとき。大当たりはファンファーレ、しっぱいは低い音）
+  const TIER_SFX = { big: 'fanfare', fail: 'fail' };
+
+  // 表に段の決まりを当てはめる（表を書きまちがえても、ここで守られる）。名前がなければ null
+  // vars: { kind（ペットの種類）, fast（アルバイトで早く渡した） }
+  function rule(name, vars = {}) {
+    const row = TABLE[name];
+    if (!row) return null;
+    const voice = row.pet ? PET_VOICE[vars.kind] || null : null;
+    const r = { name, tier: row.tier, sfx: row.sfx || TIER_SFX[row.tier] || name, voice: voice ? voice.sfx : null,
+      word: row.word || (name === 'pat' && voice ? voice.word : null), size: row.size || 'S',
+      color: COLOR[row.tier] || null, buzz: null, loop: !!row.loop, melody: !!row.melody, pitch: row.pitch || null, by: row.by || 'self' };
+    if (name === 'deliver' && vars.fast) { r.word = 'ハヤイ！'; r.size = 'M'; }
+    if (name === 'sale' && vars.n) r.word = `+${vars.n}`; // 店員の売上は、いくら口座に入ったかを出す
+    if (r.tier === 'quiet') { r.word = null; }
+    if (r.tier === 'done') { if (r.size === 'L') r.size = 'M'; r.buzz = r.melody ? 'melody' : 'ok'; }
+    if (r.tier === 'big') { r.size = 'L'; r.buzz = 'big'; }
+    if (r.tier === 'fail') { r.size = 'S'; }
+    if (r.by === 'town') r.buzz = null;
+    if (!r.word) r.color = null;
+    return r;
+  }
+
+  // ---- 設定（4節）。その端末の localStorage に、セーブとは別の名前で覚えさせる ----
+  const LEVELS = ['big', 'small', 'off'];
+  function clean(v) {
+    const d = G.config.feel.defaults, o = v && typeof v === 'object' ? v : {};
+    return {
+      music: LEVELS.includes(o.music) ? o.music : d.music,
+      sfx: LEVELS.includes(o.sfx) ? o.sfx : d.sfx,
+      buzz: typeof o.buzz === 'boolean' ? o.buzz : d.buzz,
+    };
+  }
+  // 読めない・壊れている・storage が投げる → 最初の設定
+  function loadSettings(storage) {
+    try { return clean(JSON.parse(storage.getItem(G.config.feel.storageKey))); } catch (e) { return clean(null); }
+  }
+  function saveSettings(storage, v) {
+    try { storage.setItem(G.config.feel.storageKey, JSON.stringify(clean(v))); return true; } catch (e) { return false; }
+  }
+  const volumeOf = (level) => { const L = G.config.feel.levels; return L[level] == null ? L.big : L[level]; };
+
+  // ---- 画面の側: 音（audio）・擬音（fx）・振動（haptics）をまとめる。start(app) のあとで動く ----
+  // start する前（Node のテストなど）は、play などを呼んでも何もしない
+  let rt = null;
+  function start(app, opt = {}) {
+    const cfg = G.config, M = G.music;
+    let storage = opt.storage;
+    if (storage === undefined) { try { storage = window.localStorage; } catch (e) { storage = null; } }
+    let set = storage ? loadSettings(storage) : clean(null);
+    const audio = G.audio ? G.audio.create(cfg) : null;
+    const hap = G.haptics.create(cfg);
+    let n = 0, melodyT = null, melodyEnd = null;
+    const log = [];
+
+    // 振動は音に合わせて遅らせる（音は端末の中で遅れて出るので、すぐ振動すると先に感じる）
+    function buzz(kind) {
+      const wait = Math.max(0, (audio ? audio.latency() : 0) + cfg.feel.buzzDelay) * 1000;
+      if (wait < 5) hap.play(kind); else setTimeout(() => hap.play(kind), wait);
+    }
+
+    function apply() {
+      if (audio) audio.setLevels(volumeOf(set.music), volumeOf(set.sfx));
+      hap.setEnabled(set.buzz);
+    }
+    apply();
+
+    // 場所 → 画面の点（CSS px）。null: まん中、文字列: その DOM の要素（セレクタ）、要素、{ x, y }: まちのマス（頭の上）
+    function point(at) {
+      const W = typeof innerWidth === 'number' ? innerWidth : 800, H = typeof innerHeight === 'number' ? innerHeight : 400;
+      let e = at;
+      if (typeof at === 'string') e = document.querySelector(at);
+      if (e && e.getBoundingClientRect) {
+        const r = e.getBoundingClientRect();
+        if (r.width || r.height) return { x: r.left + r.width / 2, y: r.top }; // 部品の上のふち（部品を隠しすぎない）
+        return { x: W / 2, y: H * 0.4 };
+      }
+      if (at && typeof at.x === 'number') { const p = G.render.toScreen(app, at.x, at.y); return { x: p.x, y: p.y - app.T * 0.9 }; }
+      return { x: W / 2, y: H * 0.4 };
+    }
+    // 高さのある音の高さ（Hz）。いま流れている曲の調から
+    function hz(r, vars) {
+      const key = audio ? audio.currentKey() : M.SONGS.town.key;
+      if (r.pitch === 'layer') return M.midiHz(M.layerNote(key, vars.n || 1));
+      if (r.pitch === 'voice') return M.midiHz(M.voiceNote(key, vars.id || 0));
+      return M.midiHz(M.degree(M.penta(key), 0));
+    }
+
+    // name: 表の名前、at: 場所、vars: { n（具材の段）, id（住人）, kind（ペット）, fast, count（コインの数）}
+    function play(name, at, vars = {}) {
+      const r = rule(name, vars);
+      if (!r) return;
+      n++;
+      log.push({ name, tier: r.tier, word: r.word, size: r.word ? r.size : null, buzz: r.buzz });
+      if (log.length > 200) log.shift();
+      if (r.loop) { if (audio) audio.loop(name, true); return; }
+      if (r.melody) { melody(vars.for); return; }
+      if (audio) {
+        const h = hz(r, vars);
+        for (let i = 0; i < Math.max(1, vars.count || 1); i++) audio.play(r.sfx, { hz: h, delay: i * 0.18 });
+        if (r.voice) audio.play(r.voice, { delay: 0.12 });
+      }
+      if (r.word && G.fx) { const p = point(at); G.fx.word(r.word, r.color, p.x, p.y, r.size); }
+      if (r.buzz) buzz(r.buzz);
+    }
+    // フライヤーのメロディ: melodyEvery 秒ごとに「タタタ　タタタ」と振動を、melodyFor 秒（第6弾では fryWindow）くり返す。曲は小さくする
+    function melody(forSec) {
+      stopMelody();
+      const F = cfg.feel, until = Date.now() + (forSec || F.melodyFor) * 1000;
+      const once = () => {
+        if (Date.now() >= until) { stopMelody(); return; }
+        if (audio) audio.play('fryDone', { hz: hz({ pitch: 'melody' }, {}) });
+        buzz('melody');
+      };
+      if (audio) audio.duck(true);
+      once();
+      melodyT = setInterval(once, F.melodyEvery * 1000);
+      melodyEnd = until;
+    }
+    function stopMelody() {
+      if (melodyT) { clearInterval(melodyT); melodyT = null; melodyEnd = null; if (audio) audio.duck(false); }
+    }
+    function stop(name) {
+      if (name === 'fryDone') stopMelody();
+      else if (audio) audio.loop(name, false);
+    }
+
+    function setSetting(k, v) {
+      set = clean(Object.assign({}, set, { [k]: v }));
+      if (storage) saveSettings(storage, set);
+      apply();
+      if (k === 'sfx') play('tap');
+      if (k === 'buzz' && v) buzz('ok');
+    }
+
+    rt = {
+      play, stop, setSetting, log,
+      melody, melodyOn: () => !!melodyEnd,
+      settings: () => Object.assign({}, set),
+      canBuzz: () => hap.available(),
+      count: () => n,
+      music: (mode) => { if (audio) audio.music(M.songFor(mode)); },
+      unlock: () => (audio ? audio.unlock() : Promise.resolve()),
+      tick: () => { if (audio) audio.tick(); },
+      setHidden: (h) => { if (audio) audio.setHidden(h); if (h) { stopMelody(); for (const k of ['arm', 'pour', 'fry']) stop(k); } },
+      audio, haptics: hap,
+    };
+    return rt;
+  }
+  // start の前は何もしない呼び口（ゲームの側はいつでも G.feel.play を呼んでよい）
+  const call = (k, d) => (...a) => (rt ? rt[k](...a) : d);
+  const api = {
+    start, play: call('play'), stop: call('stop'), music: call('music'), unlock: call('unlock'), tick: call('tick'),
+    setHidden: call('setHidden'), setSetting: call('setSetting'), settings: call('settings', clean(null)),
+    canBuzz: call('canBuzz', false), count: call('count', 0), log: () => (rt ? rt.log : []),
+  };
+
+  G.feel = Object.assign(G.feel || {}, { TABLE, PET_VOICE, COLOR, LEVELS, rule, loadSettings, saveSettings, volumeOf, clean }, api);
+})(window.Game = window.Game || {});
+</script>
+<script>
 // ゲーム全体の状態（セーブするのはこれ全部）と、1コマ進める処理
 (function (G) {
   G.rng = G.rng || Math.random;
-  const VERSION = 6;
+  const VERSION = 7;
 
   function create() {
     const c = G.config;
@@ -3779,7 +4590,8 @@ button:disabled { opacity: .45; }
       shops: {},
       cranes: {}, cranePlay: null,
       gachas: {}, gachaPlay: null, figures: {}, streak: { pet: 0, town: 0, food: 0 }, shelves: {}, capsules: [],
-      job: { active: false, counter: null, deliveries: 0, customerId: null, order: null, stack: [] },
+      accounts: { burger: { money: 0, upgrades: 0 } }, // お店の口座（第6弾）
+      job: { active: false, counter: null, deliveries: 0, customerId: null, order: null, orderAt: null, stack: [], kitchen: null },
     };
   }
 
@@ -3849,6 +4661,10 @@ button:disabled { opacity: .45; }
       if (Array.isArray(s.residents)) for (const r of s.residents) if (r) r.look = G.looks.fromEmoji(r.look, r.id);
       s.version = 6;
     }
+    if (s && s.version === 6 && s.player) {
+      s.accounts = { burger: { money: 0, upgrades: 0 } }; // お店の口座（第6弾）
+      s.version = 7;
+    }
     return s;
   }
 
@@ -3873,9 +4689,10 @@ button:disabled { opacity: .45; }
     G.crane.restore(s); // 台のない記録・知らない景品を取り除く。遊んでいる途中は終わり
     G.figures.restore(s); // 知らないフィギュア・おかしい数・たなのないマスの記録を取り除く
     G.gacha.restore(s); // 台のない記録・通れないマスのカプセルを取り除く。まわしている途中は終わり
+    G.shopGrowth.restore(s); // 口座の数をそろえる
     for (const r of s.residents) G.residents.restore(s, r);
     s.job.active = false; // 開き直したらアルバイトは終わっている
-    s.job.customerId = null; s.job.order = null; s.job.stack = [];
+    s.job.customerId = null; s.job.order = null; s.job.orderAt = null; s.job.stack = []; s.job.kitchen = null; // 台所も初めから
     return s;
   }
 
@@ -3964,6 +4781,421 @@ button:disabled { opacity: .45; }
 
   Object.assign(input, { init, dir, reset, RADIUS });
   G.input = input;
+})(window.Game = window.Game || {});
+</script>
+<script>
+// Web Audio の合成音（演出の設計書 3節・6節）。ファイルは使わない。最初にさわるまでは鳴らせない（ブラウザの制約）。
+// 音の出口（AudioContext）はページを開いたときに作っておき、最初の操作では「再開」だけをする（作るところから始めると、鳴り出すまでが遅い）。
+// タッチでは、指を離したときに初めて再開が許される。だから main は指を置いたとき・離したときの両方で unlock を呼ぶ
+// HOPPE WALK の audio.js から写したもの（init / unlock / keepAlive / env / tone / noise / chime / play / voices / 曲の予約再生 / inst / hit）に、
+// HOPPE DIVE の audio.js のチップチューン（pulse の波形・square/triangle の旋律・ドラム k/s/x・アルペジオ）を足した。
+// 曲は画面ごとに1曲で、music(name) で fade 秒かけて入れかえる。のびる音（loop）・曲を小さくする（duck）・設定の大きさ（setLevels）も足した
+(function (G) {
+  function create(cfg) {
+    let ac = null, master = null, sfxBus = null, musicBus = null, duckBus = null, noiseBuf = null, pulseWave = null, hidden = false;
+    let live = []; // 鳴っている効果音 { g, end }
+    let sfxVol = 1, musicVol = 1, current = null;
+    const songs = {}; // 曲ごとに { g, nextT, n, want }
+    const loops = {}; // のびる音 { stop }
+    // 再開が済むまでは鳴らさない（ためておくと、再開したときにまとめて鳴ってしまう）
+    const enabled = () => cfg.audio.enabled && ac && !hidden && ac.state === 'running';
+
+    function init() {
+      const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+      if (ac || !AC) return;
+      try {
+        ac = new AC({ latencyHint: 'interactive' });
+        const comp = ac.createDynamicsCompressor();
+        comp.threshold.value = -14; comp.ratio.value = 6;
+        master = ac.createGain();
+        master.gain.value = cfg.audio.volume;
+        master.connect(comp).connect(ac.destination);
+        sfxBus = ac.createGain(); sfxBus.gain.value = sfxVol; sfxBus.connect(master);
+        musicBus = ac.createGain(); musicBus.gain.value = cfg.music.vol * musicVol; musicBus.connect(master);
+        duckBus = ac.createGain(); duckBus.gain.value = 1; duckBus.connect(musicBus);
+        noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        // 出力を起こしたままにする、聞こえない低い音。無音が続くと端末やイヤホンが出力を休ませ、
+        // 次の音の頭（0.1 秒ほど）が欠けて、短い音が丸ごと消えるため
+        const K = cfg.audio.keepAlive;
+        if (K && K.vol > 0) { const o = ac.createOscillator(), v = ac.createGain(); o.frequency.value = K.hz; v.gain.value = K.vol; o.connect(v).connect(ac.destination); o.start(); }
+      } catch (e) { ac = null; }
+    }
+    function unlock() {
+      init();
+      return ac && !hidden && ac.state !== 'running' ? ac.resume().catch(() => {}) : Promise.resolve();
+    }
+    init();
+
+    // ---- 効果音の部品 ----
+    function env(node, t, a, peak, dec) {
+      node.gain.setValueAtTime(0.0001, t);
+      node.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a);
+      node.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
+    }
+    function tone(t, { f = 440, type = 'square', vol = 0.15, a = 0.003, dec = 0.1, slide = 0 }, dest) {
+      const o = ac.createOscillator(), v = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f * slide), t + a + dec);
+      env(v, t, a, vol, dec);
+      o.connect(v).connect(dest);
+      o.start(t); o.stop(t + a + dec + 0.05);
+      return t + a + dec + 0.05;
+    }
+    function noiseSrc(t, dur) {
+      const src = ac.createBufferSource(); src.buffer = noiseBuf;
+      src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+      return src;
+    }
+    // a: 立ち上がりの秒（長くすると、ふわっと入る音になる）
+    function noise(t, { vol = 0.2, a = 0.002, dec = 0.15, f = 2000, q = 1, type = 'bandpass', sweep = 0 }, dest) {
+      const flt = ac.createBiquadFilter(); flt.type = type; flt.frequency.setValueAtTime(f, t); flt.Q.value = q;
+      if (sweep) flt.frequency.exponentialRampToValueAtTime(Math.max(30, f * sweep), t + a + dec);
+      const v = ac.createGain(); env(v, t, a, vol, dec);
+      noiseSrc(t, a + dec).connect(flt).connect(v).connect(dest);
+      return t + a + dec + 0.05;
+    }
+    // 音の高さがある音。vars.hz（なければ p.f）の mul 倍
+    function chime(t, p, vars, dest) {
+      const f = (vars.hz || p.f || 523) * (p.mul || 1);
+      return tone(t, { f, type: p.type || 'triangle', vol: p.vol, a: p.a || 0.003, dec: p.dec || 0.3, slide: p.slide || 0 }, dest);
+    }
+    const PART = { tone: (t, p, vars, d) => tone(t, p, d), noise: (t, p, vars, d) => noise(t, p, d), chime };
+
+    // 効果音 1 つ（config.audio.sfx[name] の部品を順に鳴らす）。vars: 高さ（hz）・遅れ（delay）・大きさ（gain）など、その場で変わるもの
+    function play(name, vars = {}) {
+      if (!enabled() || sfxVol <= 0) return;
+      const layers = cfg.audio.sfx[name];
+      if (!layers) return;
+      const now = ac.currentTime;
+      live = live.filter((v) => v.end > now);
+      while (live.length >= cfg.audio.voices) {
+        const v = live.shift();
+        v.g.gain.cancelScheduledValues(now); v.g.gain.setTargetAtTime(0, now, 0.01);
+      }
+      const out = ac.createGain();
+      out.gain.value = (cfg.audio.level[name] == null ? 1 : cfg.audio.level[name]) * (vars.gain == null ? 1 : vars.gain);
+      out.connect(sfxBus);
+      let end = now;
+      for (const p of layers) end = Math.max(end, PART[p.k](now + (p.delay || 0) + (vars.delay || 0), p, vars, out));
+      live.push({ g: out, end });
+    }
+
+    // のびる音（config.audio.loops[name]）: on で鳴らしはじめ、off でゆっくり消す。
+    // { k: 'tone'|'noise', f, type, q, vol, lp（tone の高い音を削る）, wobble（ゆれの速さ）, wobbleType, depth（ゆれの深さ 0〜1） }
+    function loop(name, on) {
+      const L = cfg.audio.loops && cfg.audio.loops[name];
+      if (!on) { if (loops[name]) { loops[name].stop(); delete loops[name]; } return; }
+      if (!L || loops[name] || !enabled() || sfxVol <= 0) return;
+      const now = ac.currentTime, v = ac.createGain(), nodes = [];
+      v.gain.setValueAtTime(0.0001, now); v.gain.linearRampToValueAtTime(L.vol, now + 0.05);
+      let head;
+      if (L.k === 'noise') {
+        const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+        const flt = ac.createBiquadFilter(); flt.type = L.type || 'bandpass'; flt.frequency.value = L.f; flt.Q.value = L.q || 1;
+        src.connect(flt); head = flt; nodes.push(src); src.start(now);
+      } else {
+        const o = ac.createOscillator(); o.type = L.type || 'sawtooth'; o.frequency.value = L.f;
+        const flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = L.lp || 2000;
+        o.connect(flt); head = flt; nodes.push(o); o.start(now);
+      }
+      const amp = ac.createGain(); amp.gain.value = 1;
+      if (L.wobble) {
+        const lfo = ac.createOscillator(), depth = ac.createGain();
+        lfo.type = L.wobbleType || 'sine'; lfo.frequency.value = L.wobble; depth.gain.value = L.depth == null ? 0.4 : L.depth;
+        lfo.connect(depth).connect(amp.gain); nodes.push(lfo); lfo.start(now);
+      }
+      head.connect(amp).connect(v).connect(sfxBus);
+      loops[name] = {
+        stop() {
+          const t = ac.currentTime;
+          v.gain.cancelScheduledValues(t); v.gain.setValueAtTime(v.gain.value, t); v.gain.linearRampToValueAtTime(0.0001, t + 0.15);
+          for (const n of nodes) n.stop(t + 0.2);
+        },
+      };
+    }
+
+    // ---- 曲（music.js の SONGS） ----
+    // 正弦波などの短い音（WALK の voice。すぐに減っていく）
+    function voice(type, freq, t, dur, vol, dest) {
+      const o = ac.createOscillator(), v = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      v.gain.setValueAtTime(0.0001, t);
+      v.gain.linearRampToValueAtTime(vol, t + 0.012);
+      v.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.05, dur));
+      o.connect(v).connect(dest);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    // チップチューンの音（DIVE の voice。同じ大きさでのばして、終わりに切る）。type: pulse（25% の幅）/ square / triangle
+    function chip(type, freq, t, dur, vol, dest) {
+      const o = ac.createOscillator(), v = ac.createGain();
+      if (type === 'pulse') {
+        if (!pulseWave) { const n = 32, re = new Float32Array(n), im = new Float32Array(n); for (let k = 1; k < n; k++) im[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * 0.25); pulseWave = ac.createPeriodicWave(re, im); }
+        o.setPeriodicWave(pulseWave);
+      } else o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      v.gain.setValueAtTime(vol, t);
+      v.gain.setValueAtTime(vol, t + dur * 0.7);
+      v.gain.linearRampToValueAtTime(0.0001, t + dur);
+      o.connect(v).connect(dest);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+    // 正弦波の部分音を 1 つ（楽器の音色づくり用）
+    function partial(f, t, a, dec, vol, dest, type = 'sine', from = 0) {
+      const o = ac.createOscillator(), v = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(from || f, t);
+      if (from) o.frequency.exponentialRampToValueAtTime(f, t + 0.04);
+      v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(vol, t + a);
+      v.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
+      o.connect(v).connect(dest); o.start(t); o.stop(t + a + dec + 0.05);
+    }
+    // 旋律の楽器
+    function inst(kind, f, t, dur, vol, dest) {
+      switch (kind) {
+        case 'flute': {
+          const o = ac.createOscillator(), v = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+          lfo.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.012, t + 0.25);
+          lfo.connect(lg).connect(o.frequency);
+          v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(vol, t + 0.07);
+          v.gain.setValueAtTime(vol, t + Math.max(0.08, dur - 0.12)); v.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.1);
+          o.connect(v).connect(dest); o.start(t); o.stop(t + dur + 0.15); lfo.start(t); lfo.stop(t + dur + 0.15);
+          break;
+        }
+        case 'drop': partial(f, t, 0.004, 0.32, vol, dest, 'sine', f * 1.6); partial(f * 2, t, 0.004, 0.08, vol * 0.25, dest); break;
+        case 'steel': partial(f, t, 0.004, 0.55, vol, dest); partial(f * 2, t, 0.004, 0.35, vol * 0.6, dest); partial(f * 3.01, t, 0.003, 0.18, vol * 0.3, dest); break;
+        case 'wood': partial(f, t, 0.003, 0.28, vol, dest); partial(f * 3.9, t, 0.002, 0.05, vol * 0.35, dest); break;
+        case 'box': partial(f, t, 0.005, Math.max(0.6, dur), vol, dest); partial(f * 3, t, 0.003, 0.25, vol * 0.12, dest); break;
+        case 'pulse': case 'square': case 'triangle': chip(kind, f, t, dur, vol, dest); break;
+        default: voice(kind, f, t, dur, vol, dest);
+      }
+    }
+    // 打楽器: WALK の h/H/b/t/d/j と、DIVE の k（キック）/ s（スネア）/ x（ハイハット）
+    function hit(c, t, dest) {
+      const nz = (vol, dec, f, q, type) => {
+        const src = noiseSrc(t, dec), flt = ac.createBiquadFilter(), v = ac.createGain();
+        flt.type = type; flt.frequency.value = f; flt.Q.value = q;
+        v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(vol, t + 0.004); v.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+        src.connect(flt).connect(v).connect(dest);
+      };
+      switch (c) {
+        case 'h': nz(0.035, 0.05, 7000, 0.8, 'highpass'); break;
+        case 'H': nz(0.06, 0.08, 6000, 0.8, 'highpass'); break;
+        case 'b': partial(55, t, 0.003, 0.16, 0.22, dest, 'sine', 120); break;
+        case 't': partial(820, t, 0.002, 0.06, 0.09, dest); partial(1640, t, 0.002, 0.03, 0.03, dest); break;
+        case 'd': partial(900, t, 0.003, 0.15, 0.05, dest, 'sine', 2000); break;
+        case 'j': for (let i = 0; i < 4; i++) partial(2600 + i * 230, t + i * 0.06, 0.003, 0.3, 0.015, dest); break;
+        case 'k': {
+          const o = ac.createOscillator(), v = ac.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+          v.gain.setValueAtTime(0.3, t); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+          o.connect(v).connect(dest); o.start(t); o.stop(t + 0.16);
+          break;
+        }
+        case 's': nz(0.14, 0.1, 1800, 1, 'bandpass'); break;
+        case 'x': nz(0.05, 0.03, 7000, 0.8, 'highpass'); break;
+      }
+    }
+    // 楽譜の n 番目の 1 文字を、時刻 t に予約する
+    function songStep(S, n, t, dest) {
+      const M = G.music, key = S.key, sd = 60 / S.tempo / (S.grid / 4), L = S.leadP, k = n % L.length, tok = L[k], B = S.bar;
+      const kind = S.insts[Math.floor(n / L.length) % S.insts.length]; // 旋律を1回くり返すごとに楽器を替える
+      if (tok >= '0' && tok <= '9') {
+        let hold = 1;
+        while (L[(k + hold) % L.length] === '-') hold++;
+        const f = M.midiHz(M.degree(key, +tok) + S.oct), dur = S.grid === 16 ? hold * sd * 0.95 : Math.max(sd * 1.6, hold * sd * 0.95);
+        inst(kind, f, t, dur, S.leadVol, dest);
+        if (S.echo) inst(kind, f, t + sd * 3, dur * 0.8, S.leadVol * 0.3, dest);
+      } else if (tok === '-' && kind === 'wood') {
+        // 木琴はのばせないので、のばす所は小さく打ち直す（トレモロ）
+        let j = k; while (j > 0 && L[j] === '-') j--;
+        if (L[j] >= '0' && L[j] <= '9') inst('wood', M.midiHz(M.degree(key, +L[j]) + S.oct), t, sd, S.leadVol * 0.45, dest);
+      }
+      const bar = Math.floor(k / B) % S.chords.length, s = k % B, root = S.chords[bar], b = S.bassP[s];
+      const fifth = M.SCALES[key.scale].length === 7 ? 4 : 3; // O: 根音の 5 度上
+      if (b === 'R' || b === 'O') voice(S.bassWave, M.midiHz(M.degree(key, root + (b === 'O' ? fifth : 0)) - 24), t, sd * (S.grid === 16 ? 1.6 : 2.2), S.bassVol, dest);
+      if (S.bell && s === 0 && bar % 2 === 0) voice('sine', M.midiHz(M.degree(key, root + 5) + 12), t + sd, sd * 5, 0.025, dest);
+      if (S.arp && s % 2 === 1) {
+        const steps = M.SCALES[key.scale].length === 7 ? [0, 2, 4, 7] : [0, 2, 3, 5];
+        chip('square', M.midiHz(M.degree(key, root + steps[(s >> 1) % 4]) + 12), t, sd * 0.8, 0.02, dest);
+      }
+      for (const p of S.percP) hit(p[n % p.length], t, dest);
+    }
+
+    // 曲を替える（name: SONGS の名前。null で止める）。前の曲は fade 秒で小さくなって止まる。新しい曲は頭から
+    function music(name) {
+      current = name;
+      if (!ac) return;
+      const now = ac.currentTime, tc = cfg.music.fade / 3;
+      for (const [k, sg] of Object.entries(songs)) {
+        if (k === name) continue;
+        if (sg.want > 0) { sg.want = 0; sg.g.gain.setTargetAtTime(0, now, tc); }
+      }
+      if (name == null || !G.music.SONGS[name]) return;
+      let sg = songs[name];
+      if (!sg) {
+        const g = ac.createGain(); g.gain.value = 0.0001; g.connect(duckBus);
+        sg = songs[name] = { g, nextT: now + 0.05, n: 0, want: 0 };
+      }
+      if (sg.want !== 1) { sg.want = 1; sg.g.gain.setTargetAtTime(1, now, tc); }
+    }
+    // 毎コマ: 少し先までの音を予約する。止まった曲は片づける
+    function tick() {
+      if (!enabled()) return;
+      const now = ac.currentTime, ahead = now + cfg.music.lookahead;
+      for (const [k, sg] of Object.entries(songs)) {
+        if (sg.want <= 0 && sg.g.gain.value < 0.003) { sg.g.disconnect(); delete songs[k]; continue; }
+        const S = G.music.SONGS[k], sd = 60 / S.tempo / (S.grid / 4);
+        if (sg.nextT < now - 0.2) sg.nextT = now + 0.02; // 止まっていたら追いつかずに今から
+        while (sg.nextT < ahead) { if (musicVol > 0) songStep(S, sg.n, sg.nextT, sg.g); sg.n++; sg.nextT += sd; }
+      }
+    }
+    // フライヤーのメロディのあいだ、曲を小さくする
+    function duck(on) {
+      if (!ac) return;
+      const now = ac.currentTime;
+      duckBus.gain.cancelScheduledValues(now);
+      duckBus.gain.setTargetAtTime(on ? cfg.music.duck : 1, now, 0.08);
+    }
+    // 設定の大きさ（0〜1）。曲を「なし」にしたら、予約もやめる
+    function setLevels(m, s) {
+      musicVol = m; sfxVol = s;
+      if (!ac) return;
+      const now = ac.currentTime;
+      musicBus.gain.setTargetAtTime(cfg.music.vol * m, now, 0.05);
+      sfxBus.gain.setTargetAtTime(s, now, 0.02);
+      if (s <= 0) for (const k of Object.keys(loops)) loop(k, false);
+    }
+
+    return {
+      unlock, play, loop, music, tick, duck, setLevels,
+      // 音が実際に耳に届くまでの遅れ（秒）。Android はここが大きい。分からないブラウザでは 0
+      latency: () => (ac ? (ac.baseLatency || 0) + (ac.outputLatency || 0) : 0),
+      currentKey: () => (G.music.SONGS[current] || G.music.SONGS.town).key,
+      song: () => current,
+      playing: () => Object.fromEntries(Object.entries(songs).map(([k, sg]) => [k, sg.want])),
+      setHidden(h) { hidden = h; if (!ac) return; if (h) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); },
+      running: () => !!ac && ac.state === 'running',
+    };
+  }
+
+  G.audio = { create };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// 擬音（マンガの描き文字。演出の設計書 5節）。画面いちばん上の、さわれない Canvas（#fx）に描く。
+// HOPPE BRIDGE の fx.js（HOPPE WALK が写したもの）の擬音の部分を写した。大きさは 3 段階: S（2 倍）/ M（3 倍）/ L（4 倍、トゲトゲのフキダシ付きで震える）。
+// 1 文字ずつハンコのように押されて出て（1 段大きく出てから落ち着く）、斜め上へ並ぶ。消えるときは、上へすっと消える。速い点滅は使わない。
+// 文字は kids-game のドット文字（bake.glyph）。ドットの大きさは画面の上の表示（#ui）と同じ（app.uiK）。場所は CSS px で受け取る
+(function (G) {
+  const B = () => G.bake;
+  const INK = '#2e222f';
+  const TIER = {
+    S: { scale: 2, life: 0.6, stagger: 0.03, slant: 1 },
+    M: { scale: 3, life: 0.8, stagger: 0.04, slant: 1 },
+    L: { scale: 4, life: 1.2, stagger: 0.05, slant: 1, burst: true, tremble: 0.3 },
+  };
+  const ADV = 6, GH = 7; // 1 文字の送りと高さ（ドット）
+
+  let cv = null, g = null, dot = 1, pops = [], seq = 0;
+  const charCache = {}, burstCache = {};
+
+  function init(canvas) { cv = canvas; g = cv.getContext('2d'); }
+  // 画面の大きさが変わったら（render.resize のあと）。1 ドット = uiK 画素
+  function resize(app) {
+    if (!cv) return;
+    const k = app.uiK || 1, dpr = app.dpr || 1;
+    cv.width = Math.ceil((app.W * dpr) / k); cv.height = Math.ceil((app.H * dpr) / k);
+    cv.style.width = (cv.width * k) / dpr + 'px'; cv.style.height = (cv.height * k) / dpr + 'px';
+    dot = k / dpr;
+    g.imageSmoothingEnabled = false;
+  }
+
+  // 1 文字の絵（塗りと、黒い縁）。sc 倍。縁は M・L で 2 ドット（明るい草の上でも読めるように。S は字がつぶれるので 1）
+  function charImg(ch, color, sc) {
+    const k = ch + color + sc;
+    if (charCache[k]) return charCache[k];
+    const src = B().glyph(ch, color), o = sc >= 3 ? 2 : 1;
+    const W = ADV * sc + 2 * o, H = GH * sc + 2 * o, fill = B().mk(W, H), fg = fill.getContext('2d');
+    fg.imageSmoothingEnabled = false;
+    fg.drawImage(src, o, o, ADV * sc, GH * sc);
+    const sil = B().mk(W, H), sg = sil.getContext('2d');
+    sg.drawImage(fill, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = INK; sg.fillRect(0, 0, W, H);
+    const line = B().mk(W, H), lg = line.getContext('2d');
+    for (let dy = -o; dy <= o; dy++) for (let dx = -o; dx <= o; dx++) lg.drawImage(sil, dx, dy);
+    return (charCache[k] = { line, fill, o });
+  }
+  // トゲトゲのフキダシ（L）
+  function burst(w, h) {
+    const k = w + 'x' + h;
+    if (burstCache[k]) return burstCache[k];
+    const c = B().mk(w, h), bg = c.getContext('2d');
+    const cx = w / 2, cy = h / 2, spikes = 14;
+    const R = (a) => 0.72 + 0.28 * Math.abs(((a / (2 * Math.PI)) * spikes) % 1 * 2 - 1);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const dx = (x + 0.5 - cx) / cx, dy = (y + 0.5 - cy) / cy;
+      const d = Math.hypot(dx, dy), r = R(Math.atan2(dy, dx) + Math.PI);
+      if (d >= r) continue;
+      bg.fillStyle = d > r - 0.12 ? INK : '#ffffff';
+      bg.fillRect(x, y, 1, 1);
+    }
+    return (burstCache[k] = c);
+  }
+
+  // (x, y)（CSS px）を真ん中にして出す。画面からはみ出さないように寄せる。同時に maxWords まで（古いものから消す）
+  function word(str, color, x, y, tier = 'S') {
+    if (!cv || !str) return;
+    const T = TIER[tier] || TIER.S;
+    const chars = [...str];
+    const w = chars.length * ADV * T.scale + 2 * T.scale, h = GH * T.scale + 2 + (chars.length - 1) * T.slant * T.scale;
+    const m = T.burst ? Math.round(w * 0.15) + 9 : 1;
+    const px = x / dot, py = y / dot;
+    const left = Math.max(m, Math.min(cv.width - w - m, Math.round(px - w / 2)));
+    const top = Math.max(m, Math.min(cv.height - h - m, Math.round(py - h / 2)));
+    // フキダシは楕円なので、四すみの字がはみ出さないように字より大きく
+    const bw = Math.round(w * 1.3) + 16, bh = Math.round(h * 1.6) + 14;
+    pops.push({ str, chars, color, T, tier, x: left, y: top, w, h, t: 0, bg: T.burst ? burst(bw, bh) : null, bx: Math.round((bw - w) / 2), by: Math.round((bh - h) / 2) });
+    while (pops.length > G.config.feel.maxWords) pops.shift();
+  }
+
+  function update(dt) {
+    for (const p of pops) p.t += dt;
+    pops = pops.filter((p) => p.t < p.T.life);
+    seq++;
+  }
+
+  function draw() {
+    if (!g) return;
+    g.clearRect(0, 0, cv.width, cv.height);
+    for (const p of pops) {
+      const T = p.T;
+      let ox = 0, oy = 0;
+      // 震え: 1 ドットずつ、ゆっくり（毎コマ動かすと、ぶれてぼやけて見える）
+      if (T.tremble && p.t < T.tremble) { ox = (seq >> 3) % 2 ? 1 : -1; oy = ((seq >> 3) % 3) - 1; }
+      const out = Math.max(0, (p.t - (T.life - 0.15)) / 0.15);
+      g.globalAlpha = 1 - out; oy -= Math.round(out * 2);
+      if (p.bg) g.drawImage(p.bg, p.x - p.bx + ox, p.y - p.by + oy);
+      for (const layer of ['line', 'fill']) {
+        p.chars.forEach((ch, i) => {
+          const local = p.t - i * T.stagger;
+          if (local < 0) return;
+          const sc = T.scale + (local < 0.06 ? 1 : 0);
+          const n = p.chars.length - 1 - i;
+          const cx = p.x + i * ADV * T.scale + ox, cy = p.y + n * T.slant * T.scale + oy;
+          const d = ((sc - T.scale) * GH) / 2;
+          const img = charImg(ch, p.color, sc);
+          g.drawImage(img[layer], cx - d - img.o, cy - d - img.o);
+        });
+      }
+      g.globalAlpha = 1;
+    }
+  }
+
+  // 出ている擬音（通しテスト用）
+  const words = () => pops.map((p) => ({ word: p.str, size: p.tier }));
+
+  G.fx = { TIER, init, resize, word, update, draw, words };
 })(window.Game = window.Game || {});
 </script>
 <script>
@@ -4070,6 +5302,14 @@ button:disabled { opacity: .45; }
       (s.shelves[key] || []).forEach((id, i) => { if (id && L[i]) drawFigure(g, id, left + L[i][0], top + L[i][1]); });
       return;
     }
+    if (o.type === 'counter') {
+      // 買った機械をカウンターの板の上にのせる（ジュースは左、フライヤーは右。第6弾）
+      const c = art.sprite('counter'), left = sx - (c.width >> 1), top = bottom - c.height, SG = G.shopGrowth;
+      put(g, c, sx, bottom);
+      if (SG.has(s, 'burger', 'juice')) { const m = art.mini('counterJuice'); g.drawImage(m, left + 1, top + 5 - m.height); }
+      if (SG.has(s, 'burger', 'fries')) { const m = art.mini('counterFryer'); g.drawImage(m, left + c.width - 1 - m.width, top + 5 - m.height); }
+      return;
+    }
     const tvOn = o.type === 'tv' && app.tvGlow && app.tvGlow.key === key && s.time < app.tvGlow.until; // テレビは光っている間だけ、ついている絵
     put(g, art.sprite(o.type, { frame: tvOn ? 1 : 0 }), sx, bottom);
   }
@@ -4102,6 +5342,7 @@ button:disabled { opacity: .45; }
       const { x, y } = G.world.parseKey(r.useKey), o = G.world.objAt(s.world, x, y);
       if (o && S().furniture[o.type]) mark = S().furniture[o.type].reactMini;
     }
+    if (r.state === 'eatingIn') mark = 'burger'; // 店の席で食べている（第6弾）
     if (r.state === 'playingMachine') {
       const { x, y } = G.world.parseKey(r.machineKey), o = G.world.objAt(s.world, x, y);
       if (o) mark = o.type;
@@ -4237,13 +5478,12 @@ button:disabled { opacity: .45; }
 })(window.Game = window.Game || {});
 </script>
 <script>
-// 画面の上に重ねる表示（DOM）: 上の表示・ボタン・つくるパレット・アルバイト画面・メニュー・ペットやさん・かぐやさん
-// ・クレーンゲームの画面・ならべるの画面・ガシャの画面・かざる・あげる・ずかん
+// 画面の上に重ねる表示（DOM）の部品: 絵入りの文字・ミニ絵・要素づくり・ボタン・出す/かくす・箱（モーダル）・差分の書きかえ。
+// ui.js（まち・パレット・メニュー・クレーン・ガシャ）と uiJob.js（アルバイト・そだてる）が使う。
 // 絵と文字は、すべて art.img / art.text（ドット絵）で出す。DOM に普通の文字は置かない（ドット絵の設計書 4節）
 (function (G) {
-  const S = () => G.sprites, A = () => G.art;
-  let root, els = {}, last = {}, app, tab = 'parts'; // tab: パレットの列 'parts' | 'furniture' | 'gacha'
-  const figLabel = (id) => G.gachaLogic.kindOf(id).label;
+  const A = () => G.art;
+  const root = () => document.getElementById('ui');
 
   // 絵入りの文字（'{coin} 120' のように書くと、ミニ絵が入る）
   const T = (str, opt) => A().text(str, opt);
@@ -4272,9 +5512,191 @@ button:disabled { opacity: .45; }
   function btn(label, fn, attrs = {}) {
     const b = h('button', attrs);
     fill(b, ...[].concat(label));
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (!b.disabled) fn(); });
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (b.disabled) return;
+      const n = G.feel.count();
+      fn();
+      if (G.feel.count() === n) G.feel.play('tap'); // ほかの音が出た操作では「カチ」を重ねない
+    });
     return b;
   }
+  // 押しているあいだのボタン（クレーンの「→」・ジュースの「そそぐ」）。on(true) で押した、on(false) で離した
+  function holdBtn(label, on, attrs = {}) {
+    const b = h('button', attrs);
+    fill(b, ...[].concat(label));
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (b.disabled) return;
+      try { b.setPointerCapture(e.pointerId); } catch (_) { /* 取れなくても動く */ }
+      on(true);
+    });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => on(false));
+    return b;
+  }
+  const show = (el, on) => { el.style.display = on ? '' : 'none'; };
+
+  // 画面の上に重ねる箱。戻り値の close で閉じる
+  function modal(...kids) {
+    const box = h('div', { class: 'box panel' }, ...kids);
+    const m = h('div', { class: 'modal' }, box);
+    root().append(m);
+    return { box, close: () => m.remove() };
+  }
+
+  // 値が変わったときだけ書きかえる（毎コマ呼んでよい）。呼ぶ側ごとに1つ作る
+  function differ() {
+    const last = {};
+    return (name, value, fn) => { if (last[name] !== value) { last[name] = value; fn(value); } };
+  }
+
+  G.uiKit = { T, mini, sprite, fig, h, fill, btn, holdBtn, show, modal, differ, root };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// アルバイトの画面と「おみせを そだてる」の画面（第6弾 1〜2節）。部品は uiKit.js
+// アルバイト: 左に注文の紙（具材・ジュース/ポテト/いすの印・めやすのバー）、まん中に作っているハンバーガー、
+// 右に台所（コップと「そそぐ」「やりなおす」、フライヤーと「いれる/あげる/すてる」・横のポテト）。下に具材とわたす・おわる
+(function (G) {
+  const K = () => G.uiKit, S = () => G.sprites, A = () => G.art;
+  let app, els = {}, set;
+
+  // ハンバーガーの段: 下から積む（0 が下のパン、いちばん上のパンは上のパン）
+  const LAYER = { patty: 'layerPatty', cheese: 'layerCheese', lettuce: 'layerLettuce' };
+  const stackImgs = (list) => list.map((id, i) => K().sprite(id === 'bun' ? (i === 0 ? 'layerBunBottom' : 'layerBunTop') : LAYER[id], 2));
+
+  function build(a) {
+    app = a;
+    set = K().differ();
+    const { h, btn, holdBtn, mini } = K();
+    const J = S().ingredients;
+    els.order = h('div', { class: 'stack apart', 'data-t': 'order' }); // 注文は具材ごとにすき間を空けて、数えやすく
+    els.sides = h('div', { class: 'sides', 'data-t': 'sides' });
+    els.tip = h('div', { class: 'tipbar', 'data-t': 'tipbar' }, h('i'));
+    els.customer = h('div', { class: 'customer' });
+    els.mine = h('div', { class: 'stack', 'data-t': 'mine' });
+    els.wait = h('div', { class: 'wait' });
+    els.give = btn('{hand} わたす', () => app.deliver(), { class: 'give', 'data-t': 'give' });
+    // 台所: コップ（量・線・ぴったりの帯）と、フライヤー
+    els.cupFill = h('i', { class: 'fill' });
+    els.cup = h('div', { class: 'cup', 'data-t': 'cup' }, h('b', { class: 'band' }), els.cupFill, h('u', { class: 'line' }));
+    els.pour = holdBtn('そそぐ', (on) => app.pour(on), { 'data-t': 'pour' });
+    els.empty = btn('やりなおす', () => app.emptyCup(), { 'data-t': 'emptycup' });
+    els.juice = h('div', { class: 'kcol' }, els.cup, els.pour, els.empty);
+    els.fryer = h('div', { class: 'fryer', 'data-t': 'fryer' });
+    els.ready = h('div', { class: 'ready', 'data-t': 'ready' });
+    els.fry = btn('', () => app.fryAct(), { 'data-t': 'fry' });
+    els.fries = h('div', { class: 'kcol' }, h('div', { class: 'fryrow' }, els.fryer, els.ready), els.fry);
+    els.kitchen = h('div', { class: 'col kitchen' }, h('div', { class: 'title', 'data-t': 'kitchentitle' }, 'だいどころ'), h('div', { class: 'krow' }, els.juice, els.fries));
+    const controls = h('div', { class: 'controls' });
+    for (const id of G.burgerJob.FILLINGS.concat(['bun']).reverse())
+      controls.append(btn(mini(id, 2), () => app.addLayer(id), { 'data-ing': id, 'aria-label': J[id].label }));
+    controls.append(btn('{back} 1つ とる', () => app.removeLayer(), { 'data-t': 'undo' }), els.give,
+      btn('おわる', () => app.endJob(), { class: 'end', 'data-t': 'endjob' }));
+    els.job = h('div', { class: 'job panel' },
+      h('div', { class: 'col' }, h('div', { class: 'title' }, 'ちゅうもん'), els.wait,
+        h('div', { class: 'orderrow' }, h('div', { class: 'paper' }, els.customer, els.sides, els.tip), els.order)),
+      h('div', { class: 'col' }, h('div', { class: 'title' }, 'つくってる ハンバーガー'), els.mine),
+      els.kitchen,
+      controls);
+    K().root().append(els.job);
+    return els.job;
+  }
+
+  // フライヤーの状態 → 絵とボタン
+  const FRYER = { empty: 'fryerEmpty', frying: 'fryerFrying', done: 'fryerDone', burnt: 'fryerBurnt' };
+  function fryButton(k) {
+    if (k.fryer === 'done') return ['{fries} あげる', false, 'up'];
+    if (k.fryer === 'burnt') return ['すてる', false, 'dump'];
+    if (k.fryer === 'frying') return ['あげてる…', true, 'wait'];
+    return ['いれる', k.ready > 0, 'in']; // 横にポテトがあると入れられない
+  }
+
+  function update(s) {
+    const { fill, show, mini } = K();
+    const j = s.job, k = j.kitchen, cust = s.residents.find((r) => r.id === j.customerId), SG = G.shopGrowth;
+    const waitMsg = j.order ? '' : (s.residents.length ? 'おきゃくさんを まってるよ…' : 'ベッドを おくと\nおきゃくさんが くるよ');
+    set('wait', waitMsg, (v) => { fill(els.wait, ...(v ? [v] : [])); show(els.wait, !!v); });
+    set('order', j.order ? j.order.stack.join() : '', () => { els.order.replaceChildren(...(j.order ? stackImgs(j.order.stack) : [])); });
+    // 注文の紙の印: ジュース・ポテト・いす（店で食べる）
+    const sides = j.order ? ['juice', 'fries', 'eatIn'].filter((id) => j.order[id]) : [];
+    set('sides', sides.join(), () => {
+      els.sides.replaceChildren(...sides.map((id) => mini(id === 'eatIn' ? 'chair' : id, 2)));
+      show(els.sides, sides.length > 0);
+    });
+    // めやすのバー: 注文が出たときから減る。なくなったら消える（チップがないだけ）
+    const left = j.order && j.orderAt != null ? Math.max(0, 1 - (s.time - j.orderAt) / G.burgerJob.tipTime(j.order)) : 0;
+    set('tip', Math.ceil(left * 40), (v) => { els.tip.firstChild.style.width = (v / 40 * 100) + '%'; show(els.tip, v > 0); });
+    set('cust', cust ? cust.id + cust.name : '', () => fill(els.customer, ...(cust ? [A().personImg(cust.look, { scale: 2 }), cust.name] : [])));
+    set('mine', j.stack.join(), () => { els.mine.replaceChildren(...stackImgs(j.stack)); });
+    set('give', G.burgerJob.canDeliver(j.stack, j.order, k), (v) => { els.give.disabled = !v; });
+    // 台所（買った機械だけ出す）
+    const hasJ = SG.has(s, 'burger', 'juice'), hasF = SG.has(s, 'burger', 'fries');
+    set('kitchen', `${hasJ},${hasF}`, () => {
+      show(els.kitchen, hasJ || hasF); show(els.juice, hasJ); show(els.fries, hasF);
+      els.job.classList.toggle('withKitchen', hasJ || hasF);
+    });
+    if (!k) return;
+    set('cup', Math.round(k.cup * 100), (v) => { els.cupFill.style.height = v + '%'; });
+    set('cupPerfect', G.kitchen.isPerfect(k), (v) => els.cup.classList.toggle('perfect', v));
+    set('cupFull', k.cup >= 1, (v) => { els.pour.disabled = v; });
+    set('cupEmpty', k.cup <= 0, (v) => { els.empty.disabled = v; });
+    set('fryer', k.fryer, (v) => {
+      els.fryer.replaceChildren(K().sprite(FRYER[v], 3));
+      els.fryer.className = 'fryer ' + v; // done: 光ってゆれる（音を消していても分かる）
+    });
+    set('ready', k.ready, (v) => els.ready.replaceChildren(...(v ? [mini('fries', 3)] : [])));
+    const [label, off] = fryButton(k);
+    set('fryBtn', label + off, () => { fill(els.fry, label); els.fry.disabled = off; });
+  }
+
+  // ---- おみせを そだてる（1節） ----
+  function openGrow() {
+    const { h, btn, fill, modal, mini } = K();
+    const title = h('div', { class: 'title', 'data-t': 'grow-title' });
+    // さいふから いれる: 10・50・ぜんぶ（さいふにない分のボタンは押せない）
+    const steps = G.config.depositSteps.map((n) => [btn(`+${n}`, () => { app.deposit(n); refresh(); }, { 'data-deposit': n }), n]);
+    const all = btn('ぜんぶ', () => { app.deposit(app.s.player.money); refresh(); }, { 'data-deposit': 'all' });
+    const wallet = h('span');
+    const dep = h('div', { class: 'deposit', 'data-t': 'deposit' }, wallet, ...steps.map(([b]) => b), all);
+    const rows = h('div', { class: 'grow' });
+    const out = btn('{coin} さいふに うつす', () => { app.withdraw(); refresh(); }, { 'data-t': 'withdraw' });
+    const ICON = { juice: 'juice', fries: 'fries', eatIn: 'chair' };
+    function refresh() {
+      const s = app.s, SG = G.shopGrowth, a = SG.account(s, 'burger'), lv = a.upgrades;
+      fill(title, `おみせの おかね　{coin} ${a.money}`);
+      rows.replaceChildren(...SG.list('burger').map((u, i) => {
+        const owned = i < lv, next = i === lv;
+        const b = btn(owned ? '{check} はいってる' : `{coin} ${u.cost}`, () => { app.growBuy(); refresh(); }, { 'data-grow': u.id });
+        b.disabled = owned || !next || a.money < u.cost; // 順番に買う。口座が足りないものは押せない
+        return h('div', { class: 'growrow' + (owned || next ? '' : ' dim') },
+          mini(ICON[u.id], 3), h('span', { class: 'gname' }, u.label, h('span', { class: 'ginfo' }, u.info)), b);
+      }));
+      const done = SG.done(s, 'burger');
+      fill(wallet, `さいふから いれる　{coin} ${s.player.money}`);
+      for (const [b, n] of steps) b.disabled = s.player.money < n;
+      all.disabled = s.player.money <= 0;
+      dep.style.display = done ? 'none' : '';
+      out.style.display = done ? '' : 'none';
+      out.disabled = a.money <= 0;
+    }
+    const { close } = modal(h('div', { class: 'shead' }, title, btn('とじる', () => close(), { 'data-t': 'closegrow' })), rows, dep, out);
+    refresh();
+  }
+
+  G.uiJob = { build, update, openGrow, stackImgs };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// 画面の上に重ねる表示（DOM）: 上の表示・ボタン・つくるパレット・アルバイト画面・メニュー・ペットやさん・かぐやさん
+// ・クレーンゲームの画面・ならべるの画面・ガシャの画面・かざる・あげる・ずかん
+// 絵と文字は、すべて art.img / art.text（ドット絵）で出す。DOM に普通の文字は置かない（ドット絵の設計書 4節）
+(function (G) {
+  const S = () => G.sprites, A = () => G.art;
+  let root, els = {}, last = {}, app, tab = 'parts'; // tab: パレットの列 'parts' | 'furniture' | 'gacha'
+  const figLabel = (id) => G.gachaLogic.kindOf(id).label;
+
+  const { T, mini, sprite, fig, h, fill, btn, show, modal } = G.uiKit; // 部品は uiKit.js
 
   // つくるパレットの部品: アイコン（ミニ絵の2倍）と名前。名前はパレットの上の行に出す
   const TOOLS = [
@@ -4306,6 +5728,7 @@ button:disabled { opacity: .45; }
     els.talk = btn('{chat} はなす', () => app.talk(), { 'data-t': 'talk' });
     els.buy = btn('', () => app.buy(), { 'data-t': 'buy' });
     els.work = btn('{clerkBurger} アルバイト', () => app.startJob(), { 'data-t': 'work' });
+    els.grow = btn('{coin} おみせを そだてる', () => G.uiJob.openGrow(), { 'data-t': 'grow' });
     els.petShop = btn('{paw} かう', () => openShelf(), { 'data-t': 'petshop' });
     els.pat = btn('{hand} なでる', () => app.pat(), { 'data-t': 'pat' });
     els.feed = btn('{food} えさ', () => app.feed(), { 'data-t': 'feed' });
@@ -4321,7 +5744,7 @@ button:disabled { opacity: .45; }
     els.giveFig = btn('{gift} あげる', () => openGive(), { 'data-t': 'give-fig' });
     els.gachaSpin = btn('{capsule} まわす', () => app.gachaOpen(), { 'data-t': 'gachaspin' });
     els.decorate = btn('{frame} かざる', () => openDecorate(), { 'data-t': 'decorate' });
-    els.actions.append(els.talk, els.giveFig, els.buy, els.toGo, els.work, els.eat, els.petShop, els.pat, els.feed, els.follow,
+    els.actions.append(els.talk, els.giveFig, els.buy, els.toGo, els.work, els.grow, els.eat, els.petShop, els.pat, els.feed, els.follow,
       els.furnShop, els.furnAct, els.stash, els.takeOut, els.cranePlay, els.craneStock, els.gachaSpin, els.decorate);
     root.append(els.actions);
 
@@ -4331,7 +5754,7 @@ button:disabled { opacity: .45; }
     root.append(els.paletteBox);
     buildPalette();
 
-    buildJob();
+    els.job = G.uiJob.build(app); // アルバイトの画面は uiJob.js
     buildCrane();
     buildStock();
     buildGacha();
@@ -4383,31 +5806,6 @@ button:disabled { opacity: .45; }
     if (!app.s.unlocked.length) { toast('かぐやさんで かうと おけるよ'); return; }
     tab = 'furniture';
     buildPalette();
-  }
-
-  // ハンバーガーの段: 下から積む（0 が下のパン、いちばん上のパンは上のパン）
-  const LAYER = { patty: 'layerPatty', cheese: 'layerCheese', lettuce: 'layerLettuce' };
-  function stackImgs(list) {
-    return list.map((id, i) => sprite(id === 'bun' ? (i === 0 ? 'layerBunBottom' : 'layerBunTop') : LAYER[id], 2));
-  }
-
-  function buildJob() {
-    const J = S().ingredients;
-    els.order = h('div', { class: 'stack apart', 'data-t': 'order' }); // 注文は具材ごとにすき間を空けて、数えやすく
-    els.customer = h('div', { class: 'customer' });
-    els.mine = h('div', { class: 'stack', 'data-t': 'mine' });
-    els.wait = h('div', { class: 'wait' });
-    els.give = btn('{hand} わたす', () => app.deliver(), { class: 'give', 'data-t': 'give' });
-    const controls = h('div', { class: 'controls' });
-    for (const id of G.burgerJob.FILLINGS.concat(['bun']).reverse())
-      controls.append(btn(mini(id, 2), () => app.addLayer(id), { 'data-ing': id, 'aria-label': J[id].label }));
-    controls.append(btn('{back} 1つ とる', () => app.removeLayer(), { 'data-t': 'undo' }), els.give,
-      btn('おわる', () => app.endJob(), { class: 'end', 'data-t': 'endjob' }));
-    els.job = h('div', { class: 'job panel' },
-      h('div', { class: 'col' }, h('div', { class: 'title' }, 'ちゅうもん'), els.wait, h('div', { class: 'orderrow' }, els.customer, els.order)),
-      h('div', { class: 'col' }, h('div', { class: 'title' }, 'つくってる ハンバーガー'), els.mine),
-      controls);
-    root.append(els.job);
   }
 
   // クレーンの画面: 6列（左はしが取り出し口、そのあと場所0〜4）。アームは armX から位置を決める。つめと景品は2倍
@@ -4617,7 +6015,6 @@ button:disabled { opacity: .45; }
 
   // 変わったときだけ DOM を書き換える
   function set(name, value, fn) { if (last[name] !== value) { last[name] = value; fn(value); } }
-  const show = (el, on) => { el.style.display = on ? '' : 'none'; };
 
   function update() {
     const s = app.s, p = s.player, mode = app.mode;
@@ -4657,7 +6054,7 @@ button:disabled { opacity: .45; }
     if (mode === 'walk') {
       const near = G.residents.near(s), counter = G.shop.nearCounter(s);
       set('near', !!near, (v) => show(els.talk, v));
-      set('counter', !!counter, (v) => { show(els.buy, v); show(els.work, v); show(els.toGo, v); });
+      set('counter', !!counter, (v) => { show(els.buy, v); show(els.work, v); show(els.toGo, v); show(els.grow, v); });
       set('price', G.config.burgerPrice, (v) => {
         fill(els.buy, `{burger} かう　{coin} ${v}`);
         fill(els.toGo, `{toGo} もちかえる　{coin} ${v}`);
@@ -4692,15 +6089,7 @@ button:disabled { opacity: .45; }
     if (mode === 'stock' && s.cranePlay && s.cranePlay.mode === 'stock') updateStock(s);
     if (mode === 'gacha' && s.gachaPlay) updateGacha(s);
 
-    if (mode === 'job') {
-      const j = s.job, cust = s.residents.find((r) => r.id === j.customerId);
-      const waitMsg = j.order ? '' : (s.residents.length ? 'おきゃくさんを まってるよ…' : 'ベッドを おくと\nおきゃくさんが くるよ');
-      set('wait', waitMsg, (v) => { fill(els.wait, ...(v ? [v] : [])); show(els.wait, !!v); });
-      set('order', j.order ? j.order.join() : '', () => { els.order.replaceChildren(...(j.order ? stackImgs(j.order) : [])); });
-      set('cust', cust ? cust.id + cust.name : '', () => fill(els.customer, ...(cust ? [A().personImg(cust.look, { scale: 2 }), cust.name] : [])));
-      set('mine', j.stack.join(), () => { els.mine.replaceChildren(...stackImgs(j.stack)); });
-      set('give', G.burgerJob.canDeliver(j.stack, j.order), (v) => { els.give.disabled = !v; });
-    }
+    if (mode === 'job') G.uiJob.update(s);
 
     if (app.toastUntil && performance.now() > app.toastUntil) { app.toastUntil = 0; show(els.toast, false); }
   }
@@ -4713,18 +6102,41 @@ button:disabled { opacity: .45; }
   }
 
   // 浮かんで消える表示（2倍、白い字に濃い縁）
+  // 内訳を横1列に、左から1つずつ出す（アルバイトで渡したとき。第6弾 4節）。出そろったら上へ消える
+  function popRow(items) {
+    const step = 0.25, e = h('div', { class: 'pop row' }, ...items.map((t, i) => {
+      const p = h('span', { class: 'part' }, T(t, { color: A().PAPER, outline: A().INK, scale: 2 }));
+      p.style.animationDelay = `${i * step}s`;
+      return p;
+    }));
+    e.style.animationDelay = `${items.length * step + 0.4}s`;
+    root.append(e);
+    setTimeout(() => e.remove(), (items.length * step + 1.4) * 1000);
+  }
+
   function pop(text) {
     const e = h('div', { class: 'pop' }, T(text, { color: A().PAPER, outline: A().INK, scale: 2 }));
     root.append(e);
     setTimeout(() => e.remove(), 1000);
   }
 
-  // 画面の上に重ねる箱。戻り値の close で閉じる
-  function modal(...kids) {
-    const box = h('div', { class: 'box panel' }, ...kids);
-    const m = h('div', { class: 'modal' }, box);
-    root.append(m);
-    return { box, close: () => m.remove() };
+
+  // 設定の3行（演出の設計書 4節）: おんがく・こうかおん（おおきい・ちいさい・なし）、ぶるぶる（あり・なし）
+  function settingRows() {
+    const LV = [['big', 'おおきい'], ['small', 'ちいさい'], ['off', 'なし']], YN = [[true, 'あり'], [false, 'なし']];
+    const rows = [['music', 'note', 'おんがく', LV], ['sfx', 'bell', 'こうかおん', LV]];
+    if (G.feel.canBuzz()) rows.push(['buzz', 'buzz', 'ぶるぶる', YN]);
+    const box = h('div', { class: 'settings' });
+    for (const [k, icon, label, opts] of rows) {
+      const bs = opts.map(([v, l]) => {
+        const b = btn(l, () => { G.feel.setSetting(k, v); mark(); }, { 'data-set': `${k}:${v}` });
+        return [b, v];
+      });
+      const mark = () => { const cur = G.feel.settings()[k]; for (const [b, v] of bs) b.classList.toggle('on', v === cur); };
+      mark();
+      box.append(h('div', { class: 'setrow' }, h('span', { class: 'setname' }, mini(icon, 2), T(label)), ...bs.map(([b]) => b)));
+    }
+    return box;
   }
 
   function openMenu() {
@@ -4732,11 +6144,12 @@ button:disabled { opacity: .45; }
     const fs = app.canFullscreen
       ? [btn(app.isFullscreen() ? '{full} ぜんがめんを やめる' : '{full} ぜんがめんに する', () => { close(); app.toggleFullscreen(); }, { 'data-t': 'fullscreen' })]
       : [];
-    const { close } = modal(...fs,
+    // 横持ちの低い画面に入るように、左に音の設定、右にほかのボタンを並べる
+    const { close } = modal(h('div', { class: 'menucols' }, settingRows(), h('div', { class: 'menubtns' }, ...fs,
       btn('{book} ずかん', () => { close(); openZukan(); }, { 'data-t': 'zukan' }),
       btn('{save} セーブを ファイルに かきだす', () => { close(); app.exportSave(); }),
       btn('{load} ファイルから よみこむ', () => file.click()),
-      btn('とじる', () => close()), file);
+      btn('とじる', () => close()))), file);
     file.addEventListener('change', async () => {
       const f = file.files[0]; if (!f) return;
       close();
@@ -4802,7 +6215,21 @@ button:disabled { opacity: .45; }
       btn('やめる', () => close(), { 'data-t': 'cancelname' }));
   }
 
-  G.ui = { init, update, toast, pop };
+  // スタート画面: さわって指を離したときに、音を出せるようにする（Android は指を離したときにしか音を許さない。
+  // 歩いているあいだは指を離さないので、これがないと曲が始まらない）。done はそのあとに呼ぶ
+  function showStart(done) {
+    const e = h('div', { class: 'start', 'data-t': 'start', 'aria-label': 'タップして はじめる' },
+      h('div', { class: 'stitle' }, T('けんちくけいゲーム', { scale: 4, color: A().PAPER, outline: A().INK })),
+      h('div', { class: 'sicons' }, mini('burger', 4), mini('paw', 4), mini('sofa', 4), mini('crane', 4), mini('capsule', 4)),
+      h('div', { class: 'sgo panel' }, T('タップして はじめる', { scale: 2 })));
+    let gone = false;
+    const go = () => { if (gone) return; gone = true; e.remove(); done(); };
+    e.addEventListener('pointerup', go);
+    e.addEventListener('click', go);
+    root.append(e);
+  }
+
+  G.ui = { init, update, toast, pop, popRow, showStart };
 })(window.Game = window.Game || {});
 </script>
 <script>
@@ -4820,12 +6247,15 @@ button:disabled { opacity: .45; }
     empty: 'からっぽだよ。ならべて あげよう',
   };
   const coin = () => '{coin}';
+  const feel = (name, at, vars) => G.feel.play(name, at, vars); // 音・擬音・振動（演出の設計書 2節の表）
+  const me = () => app.s.player;
+  const at = (k) => G.world.parseKey(k); // マスの名前 → { x, y }
   const prizeLabel = (id) => G.furniture.kindOf(id).label;
 
   const loaded = G.save.load(localStorage);
   const app = {
     s: loaded.state, mode: 'walk', tool: 'floor', cam: { x: 0, y: 0 },
-    canvas: document.getElementById('screen'), toastUntil: 0, saveTimer: 0, wasHungry: false,
+    canvas: document.getElementById('screen'), toastUntil: 0, saveTimer: 0, wasHungry: false, walked: 0, armOn: false,
     tvGlow: null, // テレビが光っている { key, until }（セーブしない）
   };
   app.ctx = app.canvas.getContext('2d');
@@ -4836,6 +6266,7 @@ button:disabled { opacity: .45; }
   function setMode(m) {
     app.mode = m;
     G.input.reset();
+    G.feel.music(m);
     persist();
   }
 
@@ -4852,7 +6283,8 @@ button:disabled { opacity: .45; }
       : app.tool === 'crane' ? G.crane.build(s, t.x, t.y)
         : gacha ? G.gacha.build(s, t.x, t.y, app.tool)
           : G.world.place(s.world, t.x, t.y, app.tool, G.state.occupied(s));
-    if (!res.ok && MSG[res.why]) G.ui.toast(MSG[res.why]);
+    if (!res.ok && MSG[res.why]) { G.ui.toast(MSG[res.why]); feel('nope'); }
+    if (res.ok && !res.same) feel(app.tool === 'erase' ? 'erase' : 'place', t);
     if (app.tool === 'crane' && res.ok && !res.same) G.ui.pop(`-${G.config.craneCost} ${coin()}`);
     if (gacha && res.ok && !res.same) G.ui.pop(`-${G.config.gachaCost} ${coin()}`);
     // 台を消した・上書きしたら、建てたお金がもどる
@@ -4864,10 +6296,12 @@ button:disabled { opacity: .45; }
     const r = G.residents.near(app.s);
     if (!r) return;
     const res = G.residents.talk(app.s, r);
+    feel('talk', r, { id: r.id });
     let text = `${r.name}「${res.text}」`;
     if (res.gift) {
       text += res.gift.isNew ? ` ${prizeLabel(res.gift.id)}が おけるように なったよ！` : ' また もらった！';
       G.ui.pop(`{${res.gift.id}}`);
+      if (res.gift.isNew) feel('gift', r);
     }
     G.ui.toast(text, 3000);
     if (res.reward) G.ui.pop(`+${res.reward} ${coin()}`);
@@ -4875,8 +6309,8 @@ button:disabled { opacity: .45; }
 
   app.buy = () => {
     const res = G.shop.buy(app.s);
-    if (res.ok) { G.ui.pop('{yum} もぐもぐ'); app.wasHungry = false; }
-    else G.ui.toast(MSG[res.why]);
+    if (res.ok) { G.ui.pop('{yum} もぐもぐ'); app.wasHungry = false; feel('eat', me()); }
+    else { G.ui.toast(MSG[res.why]); feel('nope'); }
   };
 
   app.startJob = () => {
@@ -4885,43 +6319,97 @@ button:disabled { opacity: .45; }
     G.shop.startJob(app.s, k);
     setMode('job');
   };
-  app.endJob = () => { G.shop.endJob(app.s); setMode('walk'); };
-  app.addLayer = (id) => { if (app.s.job.order) G.burgerJob.addLayer(app.s.job.stack, id); };
-  app.removeLayer = () => { G.burgerJob.removeLayer(app.s.job.stack); };
+  // 台所の音を止める（アルバイトを終えた・カウンターがなくなった）
+  const quietKitchen = () => { for (const n of ['fryDone', 'fry', 'pour']) G.feel.stop(n); app.pourOn = false; };
+  app.endJob = () => { G.shop.endJob(app.s); quietKitchen(); setMode('walk'); };
+  app.addLayer = (id) => {
+    if (!app.s.job.order) return;
+    G.burgerJob.addLayer(app.s.job.stack, id);
+    feel('layer', '[data-t=mine]', { n: app.s.job.stack.length });
+  };
+  app.removeLayer = () => {
+    const n = app.s.job.stack.length;
+    G.burgerJob.removeLayer(app.s.job.stack);
+    if (n) feel('unlayer', '[data-t=mine]', { n });
+  };
   app.deliver = () => {
     const res = G.shop.deliver(app.s);
-    if (res.ok) G.ui.pop(`+${res.reward} ${coin()}`);
+    if (!res.ok) { feel('nope'); return; }
+    // 内訳を1つずつ出す（第6弾 4節）
+    G.ui.popRow(res.parts.map((p) => `+${p.n} ${PART[p.id]}`));
+    feel('deliver', '[data-t=give]', { count: res.parts.length, fast: res.fast });
+  };
+  const PART = { burger: '{burger}', juice: '{juice}', perfect: 'ぴったり', fries: '{fries}', fast: 'はやい', eatIn: '{chair}' };
+
+  // 台所（第6弾 2節）: そそぐ（押しているあいだ）・やりなおす・フライヤー（いれる/あげる/すてる）
+  const kitchen = () => app.s.job.kitchen;
+  app.pour = (on) => {
+    const k = kitchen();
+    if (!k) return;
+    const was = k.pouring;
+    G.kitchen.setPour(k, on);
+    if (k.pouring && !app.pourOn) { app.pourOn = true; feel('pour'); }
+    if (!on && was) { G.feel.stop('pour'); app.pourOn = false; if (G.kitchen.isPerfect(k)) feel('perfect', '[data-t=kitchentitle]'); } // コップを隠さないように
+  };
+  app.emptyCup = () => { const k = kitchen(); if (k) G.kitchen.emptyCup(k); };
+  app.fryAct = () => {
+    const k = kitchen();
+    if (!k) return;
+    if (k.fryer === 'done') { G.kitchen.fryUp(k); G.feel.stop('fryDone'); feel('fryUp', '[data-t=fryer]'); }
+    else if (k.fryer === 'burnt') G.kitchen.dump(k);
+    else if (G.kitchen.fryIn(k)) { feel('fryIn', '[data-t=fryer]'); feel('fry'); }
+  };
+
+  // おみせを そだてる（第6弾 1節）
+  app.growBuy = () => {
+    const res = G.shopGrowth.buy(app.s, 'burger');
+    if (!res.ok) { feel('nope'); return; }
+    G.ui.toast(`${res.upgrade.label}が はいったよ！`, 3000);
+    feel('upgrade');
+  };
+  app.deposit = (n) => {
+    const res = G.shopGrowth.deposit(app.s, 'burger', n);
+    if (!res.ok) { feel('nope'); return; }
+    feel('buy', '[data-t=deposit]');
+  };
+  app.withdraw = () => {
+    const res = G.shopGrowth.withdraw(app.s, 'burger');
+    if (!res.ok) { feel('nope'); return; }
+    G.ui.pop(`+${res.n} ${coin()}`);
+    feel('withdraw');
   };
 
   // ペット
   app.buyPet = (kind, name) => {
     const res = G.petShop.buyPet(app.s, kind, name);
-    if (res.ok) { G.ui.pop(`{${kind}}`); G.ui.toast(`${name}が なかまに なったよ！`); }
-    else G.ui.toast(MSG[res.why]);
+    if (res.ok) { G.ui.pop(`{${kind}}`); G.ui.toast(`${name}が なかまに なったよ！`); feel('newPet', null, { kind }); }
+    else { G.ui.toast(MSG[res.why]); feel('nope'); }
   };
   app.buyFood = () => {
     const res = G.petShop.buyFood(app.s);
-    if (res.ok) G.ui.pop('+1 {food}');
-    else G.ui.toast(MSG[res.why]);
+    if (res.ok) { G.ui.pop('+1 {food}'); feel('buy', '[data-t=buyfood]'); }
+    else { G.ui.toast(MSG[res.why]); feel('nope'); }
   };
   // なかよしが増えたときのお知らせ
   function celebrate(pet, res) {
     const labels = G.sprites.trickLabels;
-    if (res.newTricks.length) G.ui.toast(`${pet.name}は「${labels[res.newTricks[0]]}」を おぼえたよ！`, 3000);
-    else if (res.heartUp) G.ui.toast(`${pet.name}と なかよしに なったよ！`, 3000);
+    if (res.newTricks.length) { G.ui.toast(`${pet.name}は「${labels[res.newTricks[0]]}」を おぼえたよ！`, 3000); feel('trick', pet, { kind: pet.kind }); }
+    else if (res.heartUp) { G.ui.toast(`${pet.name}と なかよしに なったよ！`, 3000); feel('friend', pet, { kind: pet.kind }); }
   }
   app.pat = () => {
     const pet = G.pets.near(app.s);
     if (!pet) return;
     G.ui.pop('{heart}');
+    feel('pat', pet, { kind: pet.kind });
     celebrate(pet, G.pets.pat(app.s, pet));
   };
   app.feed = () => {
     const pet = G.pets.near(app.s);
     if (!pet) return;
     const res = G.pets.feed(app.s, pet);
-    if (!res.ok) { G.ui.toast(MSG[res.why]); return; }
+    if (!res.ok) { G.ui.toast(MSG[res.why]); feel('nope'); return; }
     G.ui.pop('{yum}');
+    feel('feed', pet, { kind: pet.kind });
     celebrate(pet, res);
   };
   app.toggleFollow = () => {
@@ -4934,16 +6422,16 @@ button:disabled { opacity: .45; }
   // かぐやさん・家具・冷蔵庫
   app.buyFurniture = (id) => {
     const res = G.furnitureShop.buy(app.s, id);
-    if (res.ok) { G.ui.pop(`{${id}}`); G.ui.toast(`${res.kind.label}が おけるように なったよ！`); }
-    else G.ui.toast(MSG[res.why]);
+    if (res.ok) { G.ui.pop(`{${id}}`); G.ui.toast(`${res.kind.label}が おけるように なったよ！`); feel('buy', `[data-furn=${id}]`); }
+    else { G.ui.toast(MSG[res.why]); feel('nope'); }
   };
   app.toGo = () => {
     const res = G.shop.buyToGo(app.s);
-    if (res.ok) G.ui.pop('+1 {burger}');
-    else G.ui.toast(MSG[res.why]);
+    if (res.ok) { G.ui.pop('+1 {burger}'); feel('toGo', me()); }
+    else { G.ui.toast(MSG[res.why]); feel('nope'); }
   };
   app.eatHand = () => {
-    if (G.furniture.eatHand(app.s).ok) { G.ui.pop('{yum} もぐもぐ'); app.wasHungry = false; }
+    if (G.furniture.eatHand(app.s).ok) { G.ui.pop('{yum} もぐもぐ'); app.wasHungry = false; feel('eat', me()); }
   };
   app.furnitureAct = () => {
     const f = G.furniture.near(app.s);
@@ -4953,13 +6441,13 @@ button:disabled { opacity: .45; }
   };
   app.stash = () => {
     const res = G.furniture.stash(app.s);
-    if (res.ok) G.ui.pop(`{fridge} +${res.n}`);
-    else if (MSG[res.why]) G.ui.toast(MSG[res.why]);
+    if (res.ok) { G.ui.pop(`{fridge} +${res.n}`); feel('stash', me()); }
+    else if (MSG[res.why]) { G.ui.toast(MSG[res.why]); feel('nope'); }
   };
   app.takeOut = () => {
     const res = G.furniture.takeOut(app.s);
-    if (res.ok) G.ui.pop(`+${res.n} {burger}`);
-    else if (MSG[res.why]) G.ui.toast(MSG[res.why]);
+    if (res.ok) { G.ui.pop(`+${res.n} {burger}`); feel('takeOut', me()); }
+    else if (MSG[res.why]) { G.ui.toast(MSG[res.why]); feel('nope'); }
   };
 
   // ゲームセンター
@@ -4968,6 +6456,7 @@ button:disabled { opacity: .45; }
       const r = G.crane.playerOf(app.s, k);
       G.ui.toast(`${r ? r.name : 'だれか'}が あそんでるよ。まってね`);
     } else if (MSG[why]) G.ui.toast(MSG[why]);
+    feel('nope');
   }
   app.cranePlay = () => {
     const k = G.crane.near(app.s);
@@ -4990,7 +6479,9 @@ button:disabled { opacity: .45; }
   };
   app.stockPick = (id) => {
     const res = G.crane.stockPick(app.s, id);
-    if (res.finished) { G.ui.pop(`+${res.reward} ${coin()}`); G.ui.toast('ありがとう！ きれいに ならんだね'); setMode('walk'); }
+    if (!res.ok) feel('nope');
+    else if (res.finished) { G.ui.pop(`+${res.reward} ${coin()}`); G.ui.toast('ありがとう！ きれいに ならんだね'); feel('stocked'); setMode('walk'); }
+    else feel('place', `[data-prize=${id}]`);
     return res;
   };
   app.stockQuit = () => { G.crane.cancelStock(app.s); setMode('walk'); };
@@ -5002,20 +6493,23 @@ button:disabled { opacity: .45; }
     if (!k) return;
     const res = G.gacha.open(app.s, k);
     if (!res.ok) {
-      if (res.why === 'busy') { const r = G.gacha.playerOf(app.s, k); G.ui.toast(`${r ? r.name : 'だれか'}が まわしてるよ。まってね`); }
+      if (res.why === 'busy') { const r = G.gacha.playerOf(app.s, k); G.ui.toast(`${r ? r.name : 'だれか'}が まわしてるよ。まってね`); feel('nope'); }
       return;
     }
     setMode('gacha');
   };
   app.gachaTurn = () => {
     const res = G.gacha.turn(app.s);
-    if (!res.ok && MSG[res.why]) G.ui.toast(MSG[res.why]);
+    if (res.ok) feel('turn');
+    else if (MSG[res.why]) { G.ui.toast(MSG[res.why]); feel('nope'); }
   };
   // 出たものを知らせる
   function gachaResult(r) {
     if (!r) return;
     G.ui.toast(r.isNew ? `${figLabel(r.id)}が でた！` : `${figLabel(r.id)}が でた！ あげられるよ`, 3000);
-    if (r.trophy) setTimeout(() => G.ui.toast(`そろった！ ${figLabel(r.trophy)}が もらえたよ！`, 3500), 1500);
+    feel(r.isNew ? 'newFigure' : 'crack', '.gacha .title'); // 出たものを隠さないように、タイトルの所に
+    const later = G.config.feel.trophyDelay * 1000;
+    if (r.trophy) setTimeout(() => { G.ui.toast(`そろった！ ${figLabel(r.trophy)}が もらえたよ！`, 3500); feel('trophy', '.gacha .title'); }, later);
   }
   app.gachaCrack = () => gachaResult(G.gacha.crack(app.s));
   app.gachaClose = () => { gachaResult(G.gacha.close(app.s)); setMode('walk'); };
@@ -5025,16 +6519,24 @@ button:disabled { opacity: .45; }
     if (!res.ok) return;
     G.ui.toast(`${r.name}「わあ、${figLabel(id)}！ ありがとう」`, 3000);
     G.ui.pop(`+${res.reward} ${coin()}`);
+    feel('give', r);
   };
 
   // 動きの中で起きたことを知らせる（クレーンの結果・ペットのなかよし・カプセル）
   function notify(e) {
     if (e.type === 'love') celebrate(e.pet, e.res);
-    if (e.type === 'capsule') G.ui.pop(`+${e.reward} ${coin()}`);
+    if (e.type === 'capsule') { G.ui.pop(`+${e.reward} ${coin()}`); feel('pickup', me()); }
+    if (e.type === 'sale') feel('sale', at(e.key), { n: e.n });
+    if (e.type === 'gachaOut') feel('capsule', '[data-t=gachacap]');
+    if (e.type === 'eatIn') feel('eatIn', { x: e.x, y: e.y });
+    // フライヤー: 揚がったらメロディ（fryWindow のあいだ）、焦げたら止める
+    if (e.type === 'fryDone') { G.feel.stop('fry'); feel('fryDone', '[data-t=fryer]', { for: G.config.fryWindow }); }
+    if (e.type === 'burnt') { G.feel.stop('fryDone'); feel('burnt', '[data-t=fryer]'); }
     if (e.type !== 'crane') return;
-    if (!e.caught) { G.ui.toast('あとちょっと！'); return; }
+    if (!e.caught) { G.ui.toast('あとちょっと！'); feel('miss', '.crane .title'); return; }
     const label = prizeLabel(e.id);
     G.ui.pop(`{${e.id}}`);
+    feel(e.isNew ? 'newPrize' : 'grab', '.crane .title'); // 取れた景品を隠さないように、タイトルの所に
     G.ui.toast(e.isNew ? `${label}が とれた！ ${label}が おけるように なったよ！` : `${label}が とれた！ また とれた！`, 3000);
   }
 
@@ -5058,15 +6560,21 @@ button:disabled { opacity: .45; }
   function update(dt) {
     const s = app.s;
     if (app.mode === 'walk') {
-      const d = G.input.dir();
+      const d = G.input.dir(), x0 = s.player.x, y0 = s.player.y;
       G.player.move(s.player, s.world, d.vx, d.vy, dt);
+      app.walked += Math.hypot(s.player.x - x0, s.player.y - y0);
+      if (app.walked >= G.config.feel.stepTiles) { app.walked = 0; feel('step'); }
       if (s.player.hunger <= 0 && !app.wasHungry) { app.wasHungry = true; G.ui.toast('おなかが ぺこぺこ… ハンバーガーを たべよう'); }
     }
     G.state.tick(s, dt);
-    if (app.mode === 'job' && !s.job.active) setMode('walk'); // カウンターが消えたなど
+    if (app.mode === 'job' && !s.job.active) { quietKitchen(); setMode('walk'); } // カウンターが消えたなど
+    if (app.pourOn && !(s.job.kitchen && s.job.kitchen.pouring)) { app.pourOn = false; G.feel.stop('pour'); } // 満タンで止まった
     if ((app.mode === 'crane' || app.mode === 'stock') && !s.cranePlay) setMode('walk'); // 遊び終わった・台が消えた
     if (app.mode === 'gacha' && !s.gachaPlay) setMode('walk'); // 台が消えた
     for (const e of G.state.drain()) notify(e);
+    // クレーンのアームが動いているあいだ、のびる音
+    const cp = s.cranePlay, arm = !!(cp && cp.phase === 'moving' && cp.holding);
+    if (arm !== app.armOn) { app.armOn = arm; if (arm) feel('arm'); else G.feel.stop('arm'); }
     if (app.mode !== 'build') {
       app.cam.x += (s.player.x - app.cam.x) * Math.min(1, dt * 8);
       app.cam.y += (s.player.y - app.cam.y) * Math.min(1, dt * 8);
@@ -5080,8 +6588,11 @@ button:disabled { opacity: .45; }
     const dt = Math.min(0.1, (now - prev) / 1000);
     prev = now;
     update(dt);
+    G.fx.update(dt);
     G.render.draw(app);
     G.ui.update();
+    G.fx.draw();
+    G.feel.tick();
     requestAnimationFrame(frame);
   }
 
@@ -5103,20 +6614,32 @@ button:disabled { opacity: .45; }
   };
   document.addEventListener('pointerdown', () => { if (app.autoFullscreen) app.goFullscreen(); }, true);
 
-  G.render.resize(app);
-  addEventListener('resize', () => G.render.resize(app));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+  G.fx.init(document.getElementById('fx'));
+  const resize = () => { G.render.resize(app); G.fx.resize(app); };
+  resize();
+  addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); G.feel.setHidden(document.hidden); });
+  // 音は、さわったときに初めて出せる（タッチでは指を離したときに許されるので、両方で呼ぶ）
+  for (const ev of ['pointerdown', 'pointerup', 'keydown']) addEventListener(ev, () => G.feel.unlock(), true);
   addEventListener('pagehide', persist);
+  G.feel.start(app);
+  G.feel.music(app.mode);
   G.input.init(app);
   G.ui.init(app);
-  if (loaded.status === 'recovered') G.ui.toast('セーブが よめなかったので、あたらしく はじめたよ', 4000);
+  // スタート画面。指を離したときに音の出口を開き、曲を始める
+  G.ui.showStart(() => {
+    G.feel.unlock();
+    if (loaded.status === 'recovered') G.ui.toast('セーブが よめなかったので、あたらしく はじめたよ', 4000);
+  });
   requestAnimationFrame(frame);
 
   // 通しテスト用
   G.debug = {
     app,
-    step(sec) { for (let t = 0; t < sec; t += 0.05) update(0.05); G.render.draw(app); G.ui.update(); },
+    step(sec) { for (let t = 0; t < sec; t += 0.05) { update(0.05); G.fx.update(0.05); } G.render.draw(app); G.ui.update(); G.fx.draw(); },
     tileToScreen: (x, y) => G.render.toScreen(app, x, y),
+    feel: () => G.feel.log().slice(),
+    words: () => G.fx.words(),
   };
 })(window.Game = window.Game || {});
 </script>

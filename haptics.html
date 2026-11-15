@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>けんちくけいゲーム 振動の試し</title>
+<style>
+body { margin: 0; padding: 12px; background: #2e222f; color: #c7dcd0; font: 15px/1.5 system-ui, sans-serif; }
+h1 { font-size: 17px; margin: 0 0 4px; color: #fff; }
+p { margin: 4px 0 12px; font-size: 13px; }
+section { background: #3e3546; border-radius: 10px; padding: 10px; margin: 0 0 12px; }
+h2 { font-size: 16px; margin: 0 0 6px; color: #fbff86; }
+.play { display: inline-block; min-width: 72px; margin: 6px 6px 0 0; padding: 12px 14px; border: 0; border-radius: 8px; background: #f79617; color: #2e222f; font: bold 16px system-ui; }
+.play:active { background: #fbff86; }
+.small { padding: 8px 10px; font-size: 14px; background: #9babb2; }
+input[type=text], input[type=number] { width: 100%; box-sizing: border-box; padding: 10px; font: 16px monospace; background: #2e222f; color: #fff; border: 0; border-radius: 8px; }
+.pad { height: 120px; border-radius: 10px; background: #694f62; margin-top: 6px; touch-action: none; display: flex; align-items: center; justify-content: center; color: #fdcbb0; font-weight: bold; user-select: none; -webkit-user-select: none; }
+.row { display: grid; grid-template-columns: 1fr 90px; gap: 6px; align-items: center; margin: 4px 0; font-size: 13px; }
+textarea { width: 100%; height: 120px; box-sizing: border-box; font: 12px monospace; background: #2e222f; color: #c7dcd0; border: 0; border-radius: 8px; padding: 8px; }
+#ok { font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>けんちくけいゲーム 振動の試し</h1>
+<p>振動は「震える・止まる」を交互に並べたミリ秒の数です（例: <code>20, 80, 20</code> は 20 ミリ秒震えて、80 止まって、20 震える）。強さは選べないので、短い震えの並べ方で強弱を出します。決まったら、いちばん下の「いまの数字」をコピーして送ってください。</p>
+<p id="ok"></p>
+<div id="list"></div>
+<section>
+  <h2>つぎの振動まで、あける間</h2>
+  <p>前の振動が終わってから、この間（ミリ秒）は次を出しません（大当たりだけは打ち切って出します）。連打したときに、つぶれて一続きにならないように。</p>
+  <div class="row"><span>minGap</span><input type="number" id="gap"></div>
+  <div class="pad" id="mash">ここを れんだ（できた）</div>
+</section>
+<section>
+  <h2>いまの数字</h2>
+  <button class="play small" id="copy">コピー</button>
+  <textarea id="out" readonly></textarea>
+</section>
+<script>
+// 数字はここに集める（設計書4節）。遊んでもらってから調整する
+(function (G) {
+  G.config = {
+    mapW: 40,
+    mapH: 40,
+    ownBed: { x: 20, y: 20 },     // 最初からある自分のベッド
+    startMoney: 10,
+    burgerPrice: 5,
+    hungerMax: 100,
+    tilesPerHunger: 5,             // 何マス歩くとおなかが1減るか
+    burgerHeal: 40,
+    hungrySpeedRate: 0.5,          // おなか0のときの速さの倍率
+    playerSpeed: 4,                // マス/秒
+    residentSpeed: 2.5,
+    residentHungerInterval: 120,   // 住人がおなかすく間隔（秒）
+    retryInterval: 8,              // お店に行けなかったときの再挑戦（秒）
+    queueMax: 3,
+    clerkServeTime: 3,             // 店員が1人に売る時間（秒）
+    orderStartLayers: 3,
+    orderMaxLayers: 6,
+    deliveriesPerLevel: 5,
+    stackMax: 8,
+    // ---- 第6弾 ハンバーガー屋を そだてる（設計書 2026-11-14 の 4節）----
+    // 口座（おみせの おかね）で順に買う拡張。sale: 店員が住人に売る値段に足す数
+    shopUpgrades: {
+      burger: [
+        { id: 'juice', label: 'ジュースの きかい', cost: 60, sale: 2, info: 'ジュースも うれる' },
+        { id: 'fries', label: 'ポテトの フライヤー', cost: 100, sale: 2, info: 'ポテトも うれる' },
+        { id: 'eatIn', label: 'イートイン', cost: 160, sale: 3, info: 'いすで たべてく' },
+      ],
+    },
+    depositSteps: [10, 50],        // さいふから口座に入れるボタン（ほかに「ぜんぶ」）
+    juiceChance: 0.5,              // 注文にジュースが付く
+    friesChance: 0.5,              // 注文にポテトが付く
+    orderMaxLayersEatIn: 7,        // 店で食べる人は段が +1（ここまで）
+    cupFillTime: 2.5,              // 押しっぱなしで満タンまで（秒）
+    cupLine: 0.75,                 // コップの線
+    cupPerfect: [0.68, 0.82],      // ここで止めると「ぴったり」
+    fryTime: 5,                    // 揚がるまで（秒）
+    fryWindow: 4,                  // 揚がってから焦げるまで（メロディのあいだ）
+    tipBase: 3, tipPerLayer: 1, tipPerSide: 1, // めやすのバー: 3秒 ＋ 段×1秒 ＋ ジュース・ポテト 1秒ずつ
+    pay: { juice: 2, fries: 2, perfect: 1, fast: 2, eatIn: 2 }, // アルバイトの内訳（バーガーは段の数）
+    eatInSeats: ['chair', 'sofa'], // 店の席になる家具
+    eatInRadius: 4,                // カウンターからの距離（まっすぐ）
+    eatInTime: 10,                 // 席で食べる長さ（秒）
+    autosaveInterval: 10,
+    saveKey: 'kids-game-save',
+
+    // ペット（第2弾の設計書2節）
+    foodPrice: 2,
+    petMax: 12,
+    petHungerMax: 100,
+    petHungerEvery: 6,             // 何秒でおなかが1減るか
+    petLovePat: 1,
+    petLoveFeed: 3,
+    petPatCooldown: 3,             // 同じペットをなでて増えるのは何秒に1回か
+    heartAt: [5, 15, 30, 50, 80],  // ハート1〜5になる「なかよし」
+    tricks: [{ id: 'spin', hearts: 2 }, { id: 'jump', hearts: 4 }],
+    trickTime: 1,                  // 芸の長さ（秒）
+    petFollowNear: 1.5,            // ついてくるとき、これより近ければ止まる（マス）
+    petCatchUpDist: 3,             // これより離れたら速く歩いて追いつく
+    petCatchUpRate: 2,
+    petRepath: 0.5,                // ついてくるときに道を引き直す間隔（秒）
+    petHomeRadius: 4,              // おうちにいるとき、ベッドからどこまで歩くか（マス）
+    petIdleMin: 2,
+    petIdleMax: 5,
+    petSpeeds: { normal: 3, hop: 3, scurry: 3.5, float: 3, slow: 1.5 },
+    petKinds: [
+      { id: 'dog',      label: 'いぬ',       price: 20, move: 'normal' },
+      { id: 'cat',      label: 'ねこ',       price: 20, move: 'normal' },
+      { id: 'rabbit',   label: 'うさぎ',     price: 15, move: 'hop' },
+      { id: 'hamster',  label: 'ハムスター', price: 10, move: 'scurry' },
+      { id: 'hedgehog', label: 'ハリネズミ', price: 10, move: 'scurry' },
+      { id: 'mouse',    label: 'ネズミ',     price: 10, move: 'scurry' },
+      { id: 'parakeet', label: 'インコ',     price: 15, move: 'float' },
+      { id: 'turtle',   label: 'かめ',       price: 15, move: 'slow' },
+    ],
+
+    // かぐやさん（第3弾の設計書2〜3節）。action: 自分のボタンの文字 / use: 住人が使う / sit: 上に乗って使う
+    furnitureKinds: [
+      { id: 'chair',  label: 'いす',       price: 5,  action: 'すわる',     use: true,  sit: true },
+      { id: 'desk',   label: 'つくえ',     price: 5,  action: 'べんきょう', use: true,  sit: false },
+      { id: 'sofa',   label: 'ソファ',     price: 10, action: 'ごろごろ',   use: true,  sit: true },
+      { id: 'shelf',  label: 'ほんだな',   price: 10, action: 'よむ',       use: true,  sit: false },
+      { id: 'tv',     label: 'テレビ',     price: 15, action: 'つける',     use: true,  sit: false },
+      { id: 'bath',   label: 'おふろ',     price: 15, action: 'はいる',     use: true,  sit: true },
+      { id: 'piano',  label: 'ピアノ',     price: 20, action: 'ひく',       use: true,  sit: false },
+      { id: 'plush',  label: 'ぬいぐるみ', price: 5,  action: 'だっこ',     use: true,  sit: false },
+      { id: 'flower', label: 'はな',       price: 3,  action: 'におう',     use: false, sit: false },
+      { id: 'fridge', label: 'れいぞうこ', price: 15, action: null,         use: false, sit: false },
+      // ゲームセンターの景品（第4弾の設計書3節）。prize: かぐやさんで売らない / petToy: ペットのおもちゃ / tries: かならず取れる回数
+      { id: 'bigBear',     label: 'おおきいくま', action: 'だっこ',   use: true,  sit: false, prize: true, tries: 6 },
+      { id: 'robot',       label: 'ロボット',     action: 'うごかす', use: true,  sit: false, prize: true, tries: 6 },
+      { id: 'gameConsole', label: 'ゲームき',     action: 'あそぶ',   use: true,  sit: false, prize: true, tries: 5 },
+      { id: 'mirrorBall',  label: 'ミラーボール', action: 'まわす',   use: true,  sit: false, prize: true, tries: 5 },
+      { id: 'dino',        label: 'きょうりゅう', action: 'がおー',   use: true,  sit: false, prize: true, tries: 4 },
+      { id: 'ball',        label: 'ボール',       action: 'ころがす', use: false, sit: false, prize: true, petToy: true, tries: 3 },
+      { id: 'yarn',        label: 'けいとだま',   action: 'ころがす', use: false, sit: false, prize: true, petToy: true, tries: 3 },
+      { id: 'frisbee',     label: 'フリスビー',   action: 'なげる',   use: false, sit: false, prize: true, petToy: true, tries: 3 },
+    ],
+    handMax: 3,                    // 手もちのハンバーガー
+    fridgeMax: 99,                 // 冷蔵庫（全部で共通）
+    homeRadius: 4,                 // 住人のベッドからの範囲（まっすぐの距離）
+    furnitureUseMin: 20,           // 家具を使いに行く間隔（秒）
+    furnitureUseMax: 40,
+    furnitureUseTime: 8,           // 家具を使う長さ（秒）
+    wishFirstMin: 50,              // 引っ越してから最初の「ほしい」まで（秒）
+    wishFirstMax: 70,
+    wishNextMin: 150,              // お礼のあと次の「ほしい」まで（秒）
+    wishNextMax: 210,
+    wishReward: 5,
+    happinessMax: 5,
+    tvGlowTime: 3,                 // テレビが光る長さ（秒）
+
+    // ゲームセンター（第4弾の設計書3節）。場所 i の x は i（0〜4）、取り出し口は -1
+    craneCost: 100,                // 台を建てる（消すと全額もどる）
+    cranePlayPrice: 5,
+    craneSlots: 5,
+    craneStockMax: 3,
+    craneCatchBase: 0.25,          // つかめる幅（場所1つぶんを1）
+    craneCatchStep: 0.15,          // メーター1つごとに広がる幅
+    craneArmSpeed: 1.5,            // 場所/秒
+    craneDropTime: 1.2,            // アームが下りて上がるまで（秒）
+    craneResultTime: 1.2,          // 結果を見せる長さ（秒）
+    craneRefillInterval: 90,       // 自動の補充（秒に1つ）
+    craneStockPay: 2,              // ならべる: 置いた数×2コイン
+    craneVisitMin: 60,             // 住人が遊びに行く間隔（秒）
+    craneVisitMax: 120,
+    cranePlayTime: 10,             // 住人が遊ぶ長さ（秒）
+    craneResidentWin: 0.25,        // 住人が景品を取る
+    toyMin: 20,                    // ペットがおもちゃで遊びに行く間隔（秒）
+    toyMax: 40,
+    toyPlayTime: 5,
+    toyLove: 1,
+
+    // ガシャポン（第5弾の設計書3節）。台ごとに1シリーズ。trophy: そろえるともらえる
+    gachaSeries: [
+      { id: 'pet',  machine: 'gachaPet',  label: 'ペットガシャ',     trophy: 'trophyPet' },
+      { id: 'town', machine: 'gachaTown', label: 'まちのひとガシャ', trophy: 'trophyTown' },
+      { id: 'food', machine: 'gachaFood', label: 'たべものガシャ',   trophy: 'trophyFood' },
+    ],
+    // pet: 同じ種類のペット（見に来る）/ trophy: ガシャからは出ない
+    figureKinds: [
+      { id: 'figDog',            series: 'pet',  label: 'いぬ',       pet: 'dog' },
+      { id: 'figCat',            series: 'pet',  label: 'ねこ',       pet: 'cat' },
+      { id: 'figRabbit',         series: 'pet',  label: 'うさぎ',     pet: 'rabbit' },
+      { id: 'figHamster',        series: 'pet',  label: 'ハムスター', pet: 'hamster' },
+      { id: 'figHedgehog',       series: 'pet',  label: 'ハリネズミ', pet: 'hedgehog' },
+      { id: 'figMouse',          series: 'pet',  label: 'ネズミ',     pet: 'mouse' },
+      { id: 'figParakeet',       series: 'pet',  label: 'インコ',     pet: 'parakeet' },
+      { id: 'figTurtle',         series: 'pet',  label: 'かめ',       pet: 'turtle' },
+      { id: 'figBurgerClerk',    series: 'town', label: 'ハンバーガーやさん' },
+      { id: 'figPetClerk',       series: 'town', label: 'ペットやさん' },
+      { id: 'figFurnitureClerk', series: 'town', label: 'かぐやさん' },
+      { id: 'figGrandma',        series: 'town', label: 'おばあちゃん' },
+      { id: 'figGrandpa',        series: 'town', label: 'おじいちゃん' },
+      { id: 'figKid',            series: 'town', label: 'こども' },
+      { id: 'figBurger',         series: 'food', label: 'ハンバーガー' },
+      { id: 'figBun',            series: 'food', label: 'パン' },
+      { id: 'figPatty',          series: 'food', label: 'おにく' },
+      { id: 'figCheese',         series: 'food', label: 'チーズ' },
+      { id: 'figLettuce',        series: 'food', label: 'レタス' },
+      { id: 'figBone',           series: 'food', label: 'ほね' },
+      { id: 'trophyPet',         series: 'pet',  label: 'ペットの トロフィー',     trophy: true },
+      { id: 'trophyTown',        series: 'town', label: 'まちのひとの トロフィー', trophy: true },
+      { id: 'trophyFood',        series: 'food', label: 'たべものの トロフィー',   trophy: true },
+    ],
+    gachaCost: 20,                 // 台を建てる（消すと全額もどる）
+    gachaPlayPrice: 3,
+    gachaPityAt: 2,                // 続けてダブった回数がこれ以上なら、必ず NEW
+    gachaTurnTime: 0.8,            // ハンドルが回ってカプセルが出るまで（秒）
+    giftReward: 2,                 // あげたときのお礼
+    capsuleReward: 2,              // カプセルを拾う
+    capsuleMax: 8,                 // まちに落ちているカプセル
+    capsuleRange: 2,               // 台からどこまでに落ちるか（ななめも1と数える）
+    gachaPlayTime: 5,              // 住人がガシャで遊ぶ長さ（秒）
+    residentFigureMax: 30,
+    shelfSlots: 3,
+    shelfLove: 1,                  // ペットがたなを見たなかよし（見る長さは toyPlayTime）
+
+    // ---- 演出（演出の設計書）。dev/sounds.html・dev/haptics.html で聞いて・さわって数字を決める ----
+    // 設定（4節）: おんがく・こうかおん は big/small/off、ぶるぶる は true/false。その端末の localStorage に覚えさせる
+    feel: {
+      levels: { big: 1, small: 0.4, off: 0 },
+      defaults: { music: 'small', sfx: 'big', buzz: true },
+      storageKey: 'kids-game-feel',
+      maxWords: 3,                 // 擬音を同時に出す数
+      stepTiles: 2,                // 足音を鳴らす間隔（マス）
+      trophyDelay: 1.5,            // NEW のあと、トロフィーの大当たりまで（秒。知らせの文と合わせる）
+      melodyEvery: 1.6,            // フライヤーのメロディ「タタタ　タタタ」を何秒ごとにくり返すか
+      melodyFor: 4,                // メロディを鳴らす長さ（秒。第6弾では fryWindow を渡す）
+      buzzDelay: 0.3,              // 振動を音に合わせる: 音の出口の遅れ（audio.latency）に足す秒。ユーザーの実機（Android）で 0.3 がちょうどよかった（2026-11-15）
+    },
+    // 振動（navigator.vibrate の並び。ミリ秒）。big は前の振動を打ち切って出す
+    haptics: {
+      enabled: true,
+      ok: [18],                    // できた
+      big: [30, 60, 30, 60, 60],   // 大当たり
+      melody: [20, 80, 20, 80, 20, 240, 20, 80, 20, 80, 20], // タタタ　タタタ
+      minGap: 40,                  // 前の振動が終わってからこの間は、次を出さない
+    },
+    // 音（Web Audio の合成。ファイルは使わない）
+    audio: {
+      enabled: true, volume: 0.6,
+      voices: 8,                          // 同時に鳴る効果音の上限（超えたら古いものを止める）
+      keepAlive: { hz: 40, vol: 0.004 },  // 出力を休ませないための、聞こえない低い音（WALK と同じ）
+      level: {},                          // 音ごとの大きさの倍率（なければ 1）
+      sfx: {},                            // 効果音の型（部品の並び）。中身は下で足す
+    },
+    // 曲（中身は music.js の SONGS）
+    music: {
+      vol: 0.5,          // 曲全体の大きさ（効果音より小さく）
+      fade: 0.6,         // 画面が変わったとき、曲が入れかわる秒
+      lookahead: 0.15,   // 何秒先まで予約するか
+      duck: 0.3,         // フライヤーのメロディのあいだ、曲をこの大きさにする
+      span: 8,           // 続けて鳴らす音に、五音音階の何段まで使うか
+      climb: 0.7,        // 続けて鳴らしたとき 1 段上がる割合
+      resetMs: 1200,     // これだけ間があいたら、低いところから始め直す
+    },
+
+    // ドット絵の描き方（ドット絵の設計書 2節）
+    tilesShort: 8,                 // 画面の短い辺に見せるマスの数（めやす）
+    tileCss: [36, 72],             // 1マスの CSS px の大きさの下限・上限（1マス 16 ドット × 整数の k ÷ dpr）
+    uiDotsShort: 130,             // 画面の上の表示（DOM）のドット: 短い辺に、少なくともこのドット数が入る大きさ（Canvas のドットより小さくなることがある）
+    walkStep: 0.3,                 // 歩きのコマを1つ送る距離（マス）
+    idleBob: 0.5,                  // 立ち姿のゆれの1コマの長さ（秒）
+    spinFlip: 0.12,                // 芸「くるっと まわる」で向きを切り替える間隔（秒）
+  };
+
+  // ---- 効果音の型（演出の設計書 2節の表の sfx の名前）。dev/sounds.html で聞いて数字を決める ----
+  // 1つの音 = 部品の並び。tone（f の高さ）/ noise（帯を通したノイズ）/ chime（高さは鳴らすときに曲の調から vars.hz で渡す。mul はその何倍か）
+  // a: 立ち上がり、dec: 減る長さ、slide/sweep: 終わりの高さの倍率、delay: 遅れ（すべて秒）
+  const coinAt = (d) => [{ k: 'tone', f: 1568, type: 'square', vol: 0.05, dec: 0.05, delay: d }, { k: 'tone', f: 2093, type: 'square', vol: 0.05, dec: 0.22, delay: d + 0.06 }];
+  const munch = [0, 0.1, 0.22, 0.32].map((delay, i) => ({ k: 'tone', f: i % 2 ? 196 : 262, type: 'square', vol: 0.06, dec: 0.05, delay }));
+  const phrase = (muls, at) => muls.map((mul, i) => ({ k: 'chime', mul, type: 'square', vol: 0.05, dec: 0.07, delay: at + i * 0.13 }));
+  G.config.audio.sfx = {
+    // ---- いつもの（小さく） ----
+    step: [{ k: 'noise', f: 700, q: 1, vol: 0.03, dec: 0.03 }],                                     // 足音
+    place: [{ k: 'tone', f: 420, type: 'triangle', vol: 0.1, dec: 0.06, slide: 0.8 }, { k: 'noise', f: 1500, q: 2, vol: 0.04, dec: 0.02 }], // コトッ
+    erase: [{ k: 'noise', f: 500, q: 0.7, vol: 0.1, a: 0.01, dec: 0.12, sweep: 0.5 }],              // ポフ
+    layer: [{ k: 'chime', mul: 1, type: 'triangle', vol: 0.1, dec: 0.18 }],                          // 具材（段ごとに上がる）
+    unlayer: [{ k: 'chime', mul: 1, type: 'triangle', vol: 0.07, dec: 0.12, slide: 0.85 }],          // 具材をはずす
+    tap: [{ k: 'noise', f: 3000, q: 3, vol: 0.04, dec: 0.015 }, { k: 'tone', f: 1800, type: 'square', vol: 0.015, dec: 0.015 }], // カチ
+    talk: [{ k: 'chime', mul: 1, type: 'sine', vol: 0.09, dec: 0.1, slide: 1.3 }],                  // ポッ（住人ごとの高さ）
+    fryIn: [{ k: 'noise', f: 2500, q: 0.6, vol: 0.1, a: 0.005, dec: 0.25, sweep: 1.5 }],            // ジャッ
+    turn: [0, 0.09, 0.18, 0.27, 0.36].map((delay) => ({ k: 'noise', f: 1200, q: 4, vol: 0.07, dec: 0.04, delay })), // ガリガリ
+    nope: [{ k: 'tone', f: 150, type: 'square', vol: 0.05, dec: 0.07 }, { k: 'tone', f: 150, type: 'square', vol: 0.05, dec: 0.07, delay: 0.11 }], // ブブッ
+    // ---- できた（はっきり） ----
+    eat: munch,                                                                                       // モグモグ
+    feed: munch,
+    pon: [{ k: 'tone', f: 520, type: 'sine', vol: 0.2, dec: 0.12, slide: 1.9 }, { k: 'chime', mul: 2, type: 'triangle', vol: 0.08, dec: 0.3, delay: 0.06 }], // ポン
+    coin: coinAt(0),                                                                                  // チャリン（vars.count の数だけ続ける）
+    perfect: [{ k: 'chime', mul: 2, type: 'sine', vol: 0.12, dec: 0.08 }, { k: 'chime', mul: 3, type: 'sine', vol: 0.1, dec: 0.4, delay: 0.06 },
+      { k: 'noise', f: 6000, q: 1, vol: 0.03, dec: 0.2, delay: 0.06 }],                              // ピタッ（きらっ）
+    fryUp: [{ k: 'noise', f: 3500, q: 1.5, vol: 0.1, dec: 0.05 }, { k: 'noise', f: 2800, q: 1.5, vol: 0.08, dec: 0.05, delay: 0.07 },
+      { k: 'tone', f: 700, type: 'triangle', vol: 0.1, dec: 0.1, slide: 1.5, delay: 0.03 }],          // カラッ
+    pat: [{ k: 'chime', mul: 2, type: 'sine', vol: 0.07, a: 0.01, dec: 0.4 }],                        // なでる（やわらかい音階の音）
+    grab: [{ k: 'noise', f: 900, q: 2, vol: 0.15, dec: 0.06 }, { k: 'tone', f: 220, type: 'square', vol: 0.07, dec: 0.08, slide: 0.7 }], // ガシッ
+    crack: [{ k: 'noise', f: 1400, q: 3, vol: 0.12, dec: 0.03 }, { k: 'tone', f: 700, type: 'triangle', vol: 0.1, dec: 0.08, slide: 1.3 }], // パカッ
+    // フライヤーのメロディ: タタタ　タタタ（高さは曲の調。特定のお店の音に似せない）
+    fryDone: [...phrase([1, 1.25, 1.5], 0), ...phrase([1.5, 1.25, 2], 0.6)],
+    // ---- 大当たり: ジャーン（調の主音から上がって、和音を長く） ----
+    fanfare: [...[1, 1.25, 1.5].map((mul, i) => ({ k: 'chime', mul, type: 'square', vol: 0.05, dec: 0.12, delay: i * 0.09 })),
+      { k: 'chime', mul: 2, type: 'square', vol: 0.05, dec: 0.9, delay: 0.27 }, { k: 'chime', mul: 1.5, type: 'triangle', vol: 0.08, dec: 0.9, delay: 0.27 },
+      { k: 'chime', mul: 1.25, type: 'triangle', vol: 0.06, dec: 0.9, delay: 0.27 }, { k: 'chime', mul: 0.5, type: 'triangle', vol: 0.1, dec: 0.9, delay: 0.27 }],
+    // ---- しっぱい: 低く下がる2音 ----
+    fail: [{ k: 'tone', f: 330, type: 'triangle', vol: 0.12, dec: 0.15, slide: 0.8 }, { k: 'tone', f: 220, type: 'triangle', vol: 0.12, dec: 0.35, slide: 0.7, delay: 0.16 }],
+    // ---- ペットの鳴き声 ----
+    voiceDog: [0, 0.22].flatMap((delay) => [{ k: 'tone', f: 320, type: 'sawtooth', vol: 0.04, a: 0.01, dec: 0.12, slide: 0.6, delay }, { k: 'noise', f: 800, q: 2, vol: 0.05, dec: 0.08, delay }]), // ワン ワン
+    voiceCat: [{ k: 'tone', f: 700, type: 'triangle', vol: 0.09, a: 0.06, dec: 0.5, slide: 0.75 }, { k: 'tone', f: 1400, type: 'sine', vol: 0.03, a: 0.06, dec: 0.4, slide: 0.75 }], // ニャー
+    voiceRabbit: [{ k: 'noise', f: 1200, q: 3, vol: 0.08, a: 0.01, dec: 0.12, sweep: 0.6 }],         // プゥ（鼻の音）
+    voiceHamster: [{ k: 'tone', f: 2200, type: 'sine', vol: 0.07, dec: 0.05, slide: 1.3 }],          // チュッ
+    voiceMouse: [{ k: 'tone', f: 2000, type: 'sine', vol: 0.06, a: 0.01, dec: 0.3, slide: 1.15 }],   // チュー
+    voiceHedgehog: [{ k: 'noise', f: 2500, q: 0.8, vol: 0.07, a: 0.02, dec: 0.1 }, { k: 'noise', f: 2000, q: 0.8, vol: 0.05, dec: 0.06, delay: 0.15 }], // フスッ
+    voiceParakeet: [{ k: 'chime', mul: 4, type: 'sine', vol: 0.07, dec: 0.05 }, { k: 'chime', mul: 5, type: 'sine', vol: 0.07, dec: 0.06, delay: 0.1 }], // ピッピッ
+    voiceTurtle: [{ k: 'tone', f: 260, type: 'sine', vol: 0.12, dec: 0.2 }, { k: 'tone', f: 196, type: 'sine', vol: 0.1, dec: 0.3, delay: 0.4 }], // ノソッ（ゆっくりした低い木の音）
+  };
+  // のびる音（押しているあいだ・揚げているあいだ）
+  G.config.audio.loops = {
+    arm: { k: 'tone', f: 110, type: 'sawtooth', lp: 700, vol: 0.03, wobble: 7, depth: 0.3 },         // ウィーン（クレーンのアーム）
+    pour: { k: 'noise', f: 1800, q: 0.8, vol: 0.05, wobble: 9, depth: 0.35 },                       // 注ぐ音
+    fry: { k: 'noise', f: 4000, q: 0.5, vol: 0.03, wobble: 23, wobbleType: 'square', depth: 0.5 },  // ジュワー（小さく）
+  };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// 振動。navigator.vibrate に、config.haptics の型（ミリ秒の並び）を渡すだけ。強さは選べない（Web の制約）。
+// 前の振動が終わってから minGap ミリ秒は、次を出さない（重なると手ざわりがつぶれる）。big だけは打ち切って出す。
+// ない端末・オフのときは何もしない。vibrate と now を差し替えられるので、単体テストでも動く
+// HOPPE WALK の haptics.js をそのまま写したもの（打ち切って出す型を rare から big に）
+(function (G) {
+  function create(cfg, vibrate, now) {
+    if (vibrate === undefined) vibrate = typeof navigator !== 'undefined' && navigator.vibrate ? navigator.vibrate.bind(navigator) : null;
+    if (!now) now = () => performance.now();
+    let end = -Infinity; // 前の振動が終わる時刻
+
+    // kind: 'ok' | 'big' | 'melody'。出したら true
+    function play(kind) {
+      const H = cfg.haptics, p = H[kind];
+      if (!H.enabled || !vibrate || !Array.isArray(p) || !p.length) return false;
+      const t = now();
+      if (kind !== 'big' && t < end + H.minGap) return false;
+      try { vibrate(p); } catch (e) { return false; }
+      end = t + p.reduce((a, b) => a + b, 0);
+      return true;
+    }
+    function setEnabled(on) {
+      cfg.haptics.enabled = !!on;
+      if (!on && vibrate) { try { vibrate(0); } catch (e) { /* 止められなくてもよい */ } end = -Infinity; }
+    }
+
+    return { play, setEnabled, available: () => !!vibrate };
+  }
+
+  G.haptics = { create };
+})(window.Game = window.Game || {});
+</script>
+<script>
+const cfg = Game.config, H = cfg.haptics, ORIG = JSON.parse(JSON.stringify(H));
+const hp = Game.haptics.create(cfg);
+document.getElementById('ok').textContent = hp.available() ? 'この端末は振動に対応しています。' : 'この端末（ブラウザ）は振動に対応していません（iPhone など）。';
+const INFO = {
+  ok: 'できた（渡した・買った・食べた・なでた・つかんだ）',
+  big: '大当たり（NEW・景品・トロフィー・芸を覚えた）',
+  melody: 'フライヤーのメロディ「タタタ　タタタ」',
+};
+const out = document.getElementById('out');
+const dump = () => { out.value = 'haptics: ' + JSON.stringify(Object.assign({}, H, { enabled: undefined })).replace(/,"/g, ', "').replace(/"(\w+)":/g, '$1: '); };
+const parse = (s) => s.split(/[^0-9]+/).filter(Boolean).map(Number);
+const list = document.getElementById('list');
+for (const [name, title] of Object.entries(INFO)) {
+  const sec = document.createElement('section');
+  const h = document.createElement('h2'); h.textContent = title; sec.appendChild(h);
+  const inp = document.createElement('input'); inp.type = 'text'; inp.value = H[name].join(', ');
+  inp.oninput = () => { const v = parse(inp.value); if (v.length) { H[name] = v; dump(); } };
+  const b = document.createElement('button'); b.className = 'play'; b.textContent = 'ためす';
+  b.onclick = () => hp.play(name);
+  const r = document.createElement('button'); r.className = 'play small'; r.textContent = 'もとにもどす';
+  r.onclick = () => { H[name] = ORIG[name].slice(); inp.value = H[name].join(', '); dump(); };
+  sec.append(inp, b, r);
+  if (name === 'melody') {
+    // ゲームと同じく、melodyEvery 秒ごとに melodyFor 秒くり返す
+    const b2 = document.createElement('button'); b2.className = 'play'; b2.textContent = 'くりかえす（ゲームと同じ）';
+    b2.onclick = () => { const until = Date.now() + cfg.feel.melodyFor * 1000; hp.play('melody'); const t = setInterval(() => { if (Date.now() >= until) clearInterval(t); else hp.play('melody'); }, cfg.feel.melodyEvery * 1000); };
+    sec.appendChild(b2);
+  }
+  list.appendChild(sec);
+}
+const gap = document.getElementById('gap'); gap.value = H.minGap;
+gap.oninput = () => { if (+gap.value >= 0) { H.minGap = +gap.value; dump(); } };
+document.getElementById('mash').addEventListener('pointerdown', (e) => { e.preventDefault(); hp.play('ok'); });
+dump();
+document.getElementById('copy').onclick = async () => { out.select(); try { await navigator.clipboard.writeText(out.value); } catch (e) { document.execCommand('copy'); } };
+</script>
+</body>
+</html>
