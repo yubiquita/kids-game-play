@@ -2279,6 +2279,17 @@ button:disabled { opacity: .45; }
   const key = (x, y) => x + ',' + y;
   const parseKey = (k) => { const [x, y] = k.split(',').map(Number); return { x, y }; };
 
+  // 地図の書きかえ番号。地図全体を調べた結果を、書きかわるまで覚えておくため（第7弾 段階1）。
+  // セーブに入らないように、地図の中ではなくここに持つ。地図を直接書きかえたら touch を呼ぶ
+  const caches = new WeakMap(); // 地図 → { rev, all: 種類 → findAll の結果 }
+  function cacheOf(wd) {
+    let c = caches.get(wd);
+    if (!c) caches.set(wd, c = { rev: 0, all: new Map() });
+    return c;
+  }
+  const rev = (wd) => cacheOf(wd).rev;
+  function touch(wd) { const c = cacheOf(wd); c.rev++; c.all.clear(); }
+
   function objAt(wd, x, y) { return inBounds(wd, x, y) ? wd.obj[idx(wd, x, y)] : null; }
   function hasFloor(wd, x, y) { return inBounds(wd, x, y) && wd.floor[idx(wd, x, y)] === 1; }
 
@@ -2303,6 +2314,7 @@ button:disabled { opacity: .45; }
   function place(wd, x, y, kind, occupied) {
     const why = canPlace(wd, x, y, kind, occupied);
     if (why) return { ok: false, why };
+    touch(wd);
     if (kind === 'floor') { wd.floor[idx(wd, x, y)] = 1; return { ok: true }; }
     const prev = wd.obj[idx(wd, x, y)];
     wd.obj[idx(wd, x, y)] = { type: kind };
@@ -2314,18 +2326,25 @@ button:disabled { opacity: .45; }
     if (!inBounds(wd, x, y)) return { ok: false, why: 'outside' };
     const i = idx(wd, x, y), o = wd.obj[i];
     if (o && o.own && !wd.floor[i]) return { ok: false, why: 'ownBed' };
+    if (!o && !wd.floor[i]) return { ok: false, why: 'empty' };
+    touch(wd);
     if (o && o.own) { wd.floor[i] = 0; return { ok: true, removed: { type: 'floor' } }; }
     if (o) { wd.obj[i] = null; return { ok: true, removed: o }; }
-    if (wd.floor[i]) { wd.floor[i] = 0; return { ok: true, removed: { type: 'floor' } }; }
-    return { ok: false, why: 'empty' };
+    wd.floor[i] = 0;
+    return { ok: true, removed: { type: 'floor' } };
   }
 
+  // type の物を全部（y, x の順）。地図が書きかわるまで同じ配列を返すので、呼ぶ側は書きかえない（凍らせてある）
   function findAll(wd, type) {
-    const out = [];
+    const all = cacheOf(wd).all;
+    let out = all.get(type);
+    if (out) return out;
+    out = [];
     for (let y = 0; y < wd.h; y++) for (let x = 0; x < wd.w; x++) {
       const o = wd.obj[idx(wd, x, y)];
-      if (o && o.type === type) out.push({ x, y, own: !!o.own });
+      if (o && o.type === type) out.push(Object.freeze({ x, y, own: !!o.own }));
     }
+    all.set(type, Object.freeze(out));
     return out;
   }
 
@@ -2343,7 +2362,7 @@ button:disabled { opacity: .45; }
     return DIRS.map(([dx, dy]) => ({ x: x + dx, y: y + dy })).filter(p => isPassable(wd, p.x, p.y));
   }
 
-  G.world = { create, inBounds, key, parseKey, objAt, hasFloor, isPassable, canPlace, place, erase,
+  G.world = { create, inBounds, key, parseKey, objAt, hasFloor, isPassable, canPlace, place, erase, touch, rev,
     findAll, findAdjacent, passableNeighbors, DIRS, BLOCKING, OBJECTS };
 })(window.Game = window.Game || {});
 </script>
@@ -2815,7 +2834,8 @@ button:disabled { opacity: .45; }
 // 家具: 解放（1回買うとずっと置ける）、となりの家具、冷蔵庫と手もちのハンバーガー
 (function (G) {
   const C = () => G.config;
-  const kindOf = (id) => C().furnitureKinds.find(k => k.id === id) || null;
+  const kinds = new Map(G.config.furnitureKinds.map(k => [k.id, k])); // 毎こま何度も引くので表にしておく
+  const kindOf = (id) => kinds.get(id) || null;
   const isUnlocked = (s, id) => s.unlocked.indexOf(id) >= 0;
   function unlock(s, id) { if (!isUnlocked(s, id)) s.unlocked.push(id); }
 
@@ -2859,6 +2879,7 @@ button:disabled { opacity: .45; }
   function restoreWorld(s) {
     const known = new Set(G.world.OBJECTS);
     s.world.obj = s.world.obj.map(o => (o && !known.has(o.type) ? null : o));
+    G.world.touch(s.world);
     s.unlocked = s.unlocked.filter(id => kindOf(id));
   }
 
@@ -3429,22 +3450,29 @@ button:disabled { opacity: .45; }
   const W = () => G.world, C = () => G.config;
   const tileOf = (r) => ({ x: Math.round(r.x), y: Math.round(r.y) });
 
-  // 店の席の一覧 [{ x, y, key, kind }]
-  function seats(s) {
-    const R = C().eatInRadius, out = [], seen = new Set();
-    for (const c of W().findAll(s.world, 'counter')) {
+  // 店の席の一覧と、その名前の Set。住人が毎こま確かめるので、地図が書きかわるまで覚えておく
+  const cache = new WeakMap(); // 地図 → { rev, list, keys }
+  function table(s) {
+    const wd = s.world, rev = W().rev(wd), old = cache.get(wd);
+    if (old && old.rev === rev) return old;
+    const R = C().eatInRadius, list = [], keys = new Set();
+    for (const c of W().findAll(wd, 'counter')) {
       for (let y = c.y - R; y <= c.y + R; y++) for (let x = c.x - R; x <= c.x + R; x++) {
         if (Math.hypot(x - c.x, y - c.y) > R) continue;
-        const o = W().objAt(s.world, x, y), k = W().key(x, y);
-        if (!o || !C().eatInSeats.includes(o.type) || seen.has(k)) continue;
-        seen.add(k);
-        out.push({ x, y, key: k, kind: o.type });
+        const o = W().objAt(wd, x, y), k = W().key(x, y);
+        if (!o || !C().eatInSeats.includes(o.type) || keys.has(k)) continue;
+        keys.add(k);
+        list.push(Object.freeze({ x, y, key: k, kind: o.type }));
       }
     }
-    return out;
+    const t = { rev, list: Object.freeze(list), keys };
+    cache.set(wd, t);
+    return t;
   }
+  // 店の席の一覧 [{ x, y, key, kind }]（書きかえない）
+  const seats = (s) => table(s).list;
   // k のマスが、今も店の席か
-  const isSeat = (s, k) => !!k && seats(s).some((p) => p.key === k);
+  const isSeat = (s, k) => !!k && table(s).keys.has(k);
 
   // r から席 k のとなりまでの道（行けなければ null）
   function pathTo(s, r, k) {
@@ -3457,13 +3485,20 @@ button:disabled { opacity: .45; }
   // 座っている・とっておかれている（だれかの useKey）席は空いていない
   function freeSeat(s, r) {
     const taken = new Set(s.residents.filter((o) => o !== r && o.useKey).map((o) => o.useKey));
-    let best = null;
+    // 空いた席のとなりのマスを全部ゴールにして、道さがしは1回だけ
+    const seatBy = new Map(); // となりのマス → 席
     for (const p of seats(s)) {
       if (taken.has(p.key)) continue;
-      const path = pathTo(s, r, p.key);
-      if (path && (!best || path.length < best.path.length)) best = { key: p.key, path };
+      for (const n of W().passableNeighbors(s.world, p.x, p.y)) {
+        const k = W().key(n.x, n.y);
+        if (!seatBy.has(k)) seatBy.set(k, p.key);
+      }
     }
-    return best;
+    if (!seatBy.size) return null;
+    const path = G.pathfind.find(s.world, tileOf(r), new Set(seatBy.keys()));
+    if (!path) return null;
+    const end = path.length ? path[path.length - 1] : tileOf(r);
+    return { key: seatBy.get(W().key(end.x, end.y)), path };
   }
 
   G.eatIn = { seats, isSeat, pathTo, freeSeat };
@@ -5432,7 +5467,9 @@ button:disabled { opacity: .45; }
       items.push({ k: y + 0.3, f: () => put(g, art.mini('capsule'), dotX(v, x), dotY(v, y) + 5) });
     }
 
-    // 人とペット
+    // 人とペット。見える範囲の外は描かない（頭の上の表示も）。となりの相手は、名前やハートが横に長いので範囲によらず描く。
+    // 向きの記録（moveOf）だけは、見えたときに正しい向きになるように、見えない相手も続ける
+    const inView = (e) => e.x >= x0 && e.x <= x1 && e.y >= y0 && e.y <= y1;
     const nearPet = G.pets.near(s), nearRes = G.residents.near(s);
     const person = (key, look, ent, extras) => {
       const px = dotX(v, ent.x), py = dotY(v, ent.y);
@@ -5445,8 +5482,12 @@ button:disabled { opacity: .45; }
       } });
     };
     person('me', G.looks.PLAYER, s.player, (px, top) => put(g, art.mini('playerMark'), px, top - 1));
-    for (const r of s.residents) person('r' + r.id, r.look, r, (px, top) => residentExtras(app, g, r, px, top, r === nearRes));
+    for (const r of s.residents) {
+      if (r !== nearRes && !inView(r)) { moveOf('r' + r.id, r.x, r.y, now, false); continue; }
+      person('r' + r.id, r.look, r, (px, top) => residentExtras(app, g, r, px, top, r === nearRes));
+    }
     for (const pet of s.pets) {
+      if (pet !== nearPet && !inView(pet)) { moveOf('pet' + pet.id, pet.x, pet.y, now, true); continue; }
       const px = dotX(v, pet.x), py = dotY(v, pet.y);
       items.push({ k: pet.y + 0.5, f: () => drawPet(app, g, pet, px, py, now, pet === nearPet, over) });
     }
