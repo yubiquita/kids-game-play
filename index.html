@@ -562,7 +562,6 @@ button:disabled { opacity: .45; }
       fundRate: 0.5,               // 輪が開くとき、さいふを「自分のさいふ＋おみせの おかね」のここまで引き上げる
       fundNoticeDelay: 4,          // 現れた・輪が開いた知らせのあと、しきんの知らせまで（秒）
       aimMin: 240, aimMax: 360,    // ねらう間隔（秒）
-      aimTime: 90,                 // ねらいの のこり時間（秒）
       aimLimit: 0.9,               // げんど: マニーがねらった区画
       dareLimit: 0.5,              // げんど: 自分がかけた区画
       nervousAt: 0.7,              // げんどのここをこえると「う、うーん…」
@@ -5707,7 +5706,7 @@ button:disabled { opacity: .45; }
 <script>
 // マニー（第7弾 1〜4節）: ハンバーガー屋を育てきると現れる、ライバルのお金持ち。まちの外を歩き、ときどき区画をねらう
 // s.rival = { here, money, shops: [{ key, type, shares（自分が持っている かぶ）, sales（その店の稼ぎ） }], earned: { 種類: 稼いだ合計 }, seen: { 種類: 見たことのある品物の数 }, x, y, path, goal, restUntil,
-//   appearAt, fundAt（しきんの知らせ）, ringAt（次の輪を開く）, nextAimAt, aim: { key, until },
+//   appearAt, fundAt（しきんの知らせ）, ringAt（次の輪を開く）, nextAimAt, aim: { key },
 //   opening: 登場のときに建てた店の数（建て終わったら null）, openAt: つぎの店を建てる時刻 }
 (function (G) {
   const R = () => G.config.rival, W = () => G.world, L = () => G.land;
@@ -5807,17 +5806,13 @@ button:disabled { opacity: .45; }
 
   // ---- ねらう ----
   function aimAt(s, key) {
-    s.rival.aim = { key, until: s.time + R().aimTime };
+    s.rival.aim = { key };
     G.state.emit({ type: 'rivalAim', key });
   }
-  function updateAim(s, dt) {
+  // ねらったら、自分がせりに来るまで待つ（時間切れで取らない。自分のせりにはマニーがすぐ来るので、おたがいさま）
+  function updateAim(s) {
     const r = s.rival;
-    if (r.aim) {
-      if (s.auction || s.contest) r.aim.until += dt; // せり・コンテストのあいだ、時間は止まる
-      else if (s.time >= r.aim.until) take(s, r.aim.key, 'rival', L().minPrice(r.aim.key));
-      return;
-    }
-    if (s.time < r.nextAimAt || busy(s)) return;
+    if (r.aim || s.time < r.nextAimAt || busy(s)) return;
     const can = L().free(s).filter((k) => L().minPrice(k) <= r.money * R().aimLimit);
     if (can.length) aimAt(s, can[Math.floor(G.rng() * can.length)]);
     else r.nextAimAt = s.time + between(R().aimMin, R().aimMax); // さいふが足りない: 今回は見送る
@@ -5878,7 +5873,7 @@ button:disabled { opacity: .45; }
     if (!L().free(s).length) {
       if (r.ringAt === null) r.ringAt = s.time + R().ringDelay;
       if (s.time >= r.ringAt && !busy(s)) { r.ringAt = null; openRing(s); G.state.emit({ type: 'ringOpen', ring: s.ring }); }
-    } else updateAim(s, dt);
+    } else updateAim(s);
     updateWalk(s, dt);
   }
 
@@ -5906,7 +5901,7 @@ button:disabled { opacity: .45; }
     for (const k of ['appearAt', 'fundAt', 'ringAt', 'nextAimAt', 'openAt']) r[k] = num(o[k]) ? o[k] : null;
     if (r.here && r.nextAimAt === null) r.nextAimAt = s.time + between(R().aimMin, R().aimMax);
     const a = o.aim;
-    if (a && L().isOpen(s, a.key) && !s.land[a.key] && num(a.until)) r.aim = { key: a.key, until: a.until };
+    if (a && L().isOpen(s, a.key) && !s.land[a.key]) r.aim = { key: a.key };
     s.rival = r;
   }
 
@@ -7276,7 +7271,6 @@ button:disabled { opacity: .45; }
   }
 
   // ---- 土地（第7弾）: 自分のでない区画のさかいの線、うりものの看板、マニーの店の旗と看板 ----
-  const clock = (sec) => { const n = Math.max(0, Math.ceil(sec)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
   function drawLand(app, g, v, x0, y0, x1, y1, items, over) {
     const s = app.s, art = A(), L = G.land, n = C().parcelSize, len = n * D, aim = s.rival.aim;
     // 看板は横に長いので、1区画ぶん広く見る
@@ -7302,7 +7296,7 @@ button:disabled { opacity: .45; }
         continue;
       }
       const at = L.sign(key), sx = dotX(v, at.x), sy = dotY(v, at.y), hot = aim && aim.key === key;
-      items.push({ k: at.y + 0.4, f: () => put(g, hot ? art.board(`{rival}マニーの ねらい\nあと ${clock(aim.until - s.time)}`, 'aim')
+      items.push({ k: at.y + 0.4, f: () => put(g, hot ? art.board(`{rival}マニーの ねらい\nキミを まってるよ`, 'aim')
         : art.board(`うりもの\n{coin}${L.minPrice(key)}`, 'sale'), sx, sy + 6) });
     }
   }
@@ -8684,6 +8678,9 @@ button:disabled { opacity: .45; }
     const k = G.land.nearSign(app.s);
     if (!k) return;
     const res = G.auction.start(app.s, k);
+    if (res.why === 'aimed') { // マニーは待っているので、どこへ行けばよいかを言う
+      G.ui.toast(`${MSG.aimed}。${G.land.direction(me().x, me().y, app.s.rival.aim.key)}の かんばんに いこう`, 4000); feel('nope'); return;
+    }
     if (!res.ok) { if (MSG[res.why]) { G.ui.toast(MSG[res.why]); feel('nope'); } return; }
     setMode('auction');
   };
