@@ -336,6 +336,40 @@ textarea { width: 100%; height: 160px; box-sizing: border-box; font: 12px monosp
       talk: ['おかねは まわして ふやすのさ', 'キミの まち、なかなか やるね'],
     },
 
+    // ---- 第8弾: ハンバーガー コンテスト（設計書 2026-12-30）。秒数・値段は遊んでもらってから調整する ----
+    contest: {
+      time: 90,                    // 1試合の長さ（秒）
+      countdown: 3,                // 3・2・1（秒）
+      hurryAt: 10,                 // のこりがこの秒になったら「イソゲ」、曲が速くなる
+      hurryTempo: 1.3,             // そのときの曲の速さ（倍）
+      ahead: 2,                    // 後ろの注文が見える数
+      points: { layer: 10, juice: 20, perfect: 20, fries: 20, fast: 20, comboStep: 10, comboMax: 50 },
+      seatRadius: 4,               // 観客の席: ステージの3マスのどれかから、このマス以内（まっすぐの距離）
+      seats: ['chair', 'sofa'],
+      watchTime: 20,               // 住人が観客の席に座っている時間（秒）
+      // 会場の格。cost: その格を開く会場代、pay: 代金の倍率、first/again: 優勝の賞金（はじめて・2回めから）、layers: 段の数
+      // foes: 住人・住人・マニー。step: 1手の秒数、burnEvery: ポテトを何回に1回こがすか、overEvery: ジュースを何回に1回おおすぎにするか（0 はしない）
+      grades: [
+        { label: 'まちの たいかい', cost: 3000, pay: 3, first: 3000, again: 300, layers: [3, 5],
+          foes: [{ step: 1.6, burnEvery: 2, overEvery: 0 }, { step: 1.5, burnEvery: 0, overEvery: 1 }, { step: 1.3, burnEvery: 3, overEvery: 0 }] },
+        { label: 'おおきな たいかい', cost: 15000, pay: 6, first: 10000, again: 1000, layers: [4, 6],
+          foes: [{ step: 1.2, burnEvery: 3, overEvery: 0 }, { step: 1.1, burnEvery: 0, overEvery: 2 }, { step: 1.0, burnEvery: 4, overEvery: 0 }] },
+        { label: 'せかい たいかい', cost: 60000, pay: 10, first: 30000, again: 3000, layers: [5, 7],
+          foes: [{ step: 0.95, burnEvery: 0, overEvery: 3 }, { step: 0.82, burnEvery: 5, overEvery: 0 }, { step: 0.75, burnEvery: 0, overEvery: 0 }] },
+      ],
+      // 防衛戦: せかい たいかいのマニーと1試合。1つ勝つごとに、1手が speedUp 倍に縮む
+      defend: { label: 'チャンピオン ぼうえいせん', prize: 1000, speedUp: 0.97 },
+      guests: ['タロー', 'ハナ', 'ロッキー', 'メイ', 'ジン', 'ココ'], // よその まちの りょうりにん
+    },
+    contestLines: {
+      guest: 'よその まちの りょうりにん',
+      town: 'まちの じゅうにん',
+      resident: ['まけないよ！', 'たくさん れんしゅう したんだ', 'たのしみだね！'],
+      guests: ['うわさの ステージは ここかい？', 'うでが なるなあ！', 'いい しょうぶに しよう'],
+      rival: ['ボクに かてるかな？', 'こんどこそ ほんきの ボクさ', 'せかいいちは この ボクさ！'],
+      defend: 'その ゆうしょうカップ、いただくよ！',
+    },
+
     // ---- 演出（演出の設計書）。dev/sounds.html・dev/haptics.html で聞いて・さわって数字を決める ----
     // 設定（4節）: おんがく・こうかおん は big/small/off、ぶるぶる は true/false。その端末の localStorage に覚えさせる
     feel: {
@@ -430,6 +464,11 @@ textarea { width: 100%; height: 160px; box-sizing: border-box; font: 12px monosp
     restock: [{ k: 'chime', mul: 2, type: 'triangle', vol: 0.07, dec: 0.12 }, { k: 'chime', mul: 2.5, type: 'triangle', vol: 0.07, dec: 0.3, delay: 0.1 }], // 入荷（小さく ピンポン）
     rivalNervous: [0, 0.2].map((delay) => ({ k: 'tone', f: 110, type: 'sine', vol: 0.25, dec: 0.1, slide: 0.6, delay })), // ドキッ
     landLost: [{ k: 'tone', f: 294, type: 'triangle', vol: 0.09, dec: 0.12 }, { k: 'tone', f: 247, type: 'triangle', vol: 0.09, dec: 0.22, delay: 0.14 }], // かるい低い2音
+    // ---- コンテスト（第8弾） ----
+    contestCount: [{ k: 'chime', mul: 1, type: 'square', vol: 0.05, dec: 0.12 }],                    // 3・2・1
+    contestStart: [{ k: 'chime', mul: 2, type: 'square', vol: 0.06, dec: 0.5 }, { k: 'chime', mul: 3, type: 'triangle', vol: 0.08, dec: 0.5 }], // ドン
+    combo: [...coinAt(0), { k: 'chime', mul: 2, type: 'triangle', vol: 0.08, dec: 0.1, delay: 0.08 }, { k: 'chime', mul: 3, type: 'triangle', vol: 0.08, dec: 0.25, delay: 0.16 }], // チャリン＋きらっ
+    contestHurry: [0, 0.12, 0.24].map((delay) => ({ k: 'chime', mul: 2, type: 'square', vol: 0.05, dec: 0.08, delay })), // ピピピッ
     // ---- しっぱい: 低く下がる2音 ----
     fail: [{ k: 'tone', f: 330, type: 'triangle', vol: 0.12, dec: 0.15, slide: 0.8 }, { k: 'tone', f: 220, type: 'triangle', vol: 0.12, dec: 0.35, slide: 0.7, delay: 0.16 }],
     // ---- ペットの鳴き声 ----
@@ -542,7 +581,7 @@ textarea { width: 100%; height: 160px; box-sizing: border-box; font: 12px monosp
   }
 
   // 画面（app.mode）→ 曲の名前
-  const MODE_SONG = { walk: 'town', build: 'town', job: 'job', crane: 'crane', stock: 'crane', gacha: 'gacha', auction: 'crane' };
+  const MODE_SONG = { walk: 'town', build: 'town', job: 'job', crane: 'crane', stock: 'crane', gacha: 'gacha', auction: 'crane', contest: 'job' };
   const songFor = (mode) => MODE_SONG[mode] || 'town';
 
   G.music = { SCALES, midiHz, degree, penta, inKey, picker, layerNote, voiceNote, SONGS, songFor };
@@ -796,7 +835,7 @@ textarea { width: 100%; height: 160px; box-sizing: border-box; font: 12px monosp
     }
     // 楽譜の n 番目の 1 文字を、時刻 t に予約する
     function songStep(S, n, t, dest) {
-      const M = G.music, key = S.key, sd = 60 / S.tempo / (S.grid / 4), L = S.leadP, k = n % L.length, tok = L[k], B = S.bar;
+      const M = G.music, key = S.key, sd = 60 / (S.tempo * rate) / (S.grid / 4), L = S.leadP, k = n % L.length, tok = L[k], B = S.bar;
       const kind = S.insts[Math.floor(n / L.length) % S.insts.length]; // 旋律を1回くり返すごとに楽器を替える
       if (tok >= '0' && tok <= '9') {
         let hold = 1;
@@ -843,11 +882,14 @@ textarea { width: 100%; height: 160px; box-sizing: border-box; font: 12px monosp
       const now = ac.currentTime, ahead = now + cfg.music.lookahead;
       for (const [k, sg] of Object.entries(songs)) {
         if (sg.want <= 0 && sg.g.gain.value < 0.003) { sg.g.disconnect(); delete songs[k]; continue; }
-        const S = G.music.SONGS[k], sd = 60 / S.tempo / (S.grid / 4);
+        const S = G.music.SONGS[k], sd = 60 / (S.tempo * rate) / (S.grid / 4);
         if (sg.nextT < now - 0.2) sg.nextT = now + 0.02; // 止まっていたら追いつかずに今から
         while (sg.nextT < ahead) { if (musicVol > 0) songStep(S, sg.n, sg.nextT, sg.g); sg.n++; sg.nextT += sd; }
       }
     }
+    // 曲の速さ（倍）。コンテストの のこり10秒で上げる
+    let rate = 1;
+    const setRate = (x) => { rate = x; };
     // フライヤーのメロディのあいだ、曲を小さくする
     function duck(on) {
       if (!ac) return;
@@ -866,7 +908,7 @@ textarea { width: 100%; height: 160px; box-sizing: border-box; font: 12px monosp
     }
 
     return {
-      unlock, play, loop, music, tick, duck, setLevels,
+      unlock, play, loop, music, tick, duck, setRate, setLevels,
       // 音が実際に耳に届くまでの遅れ（秒）。Android はここが大きい。分からないブラウザでは 0
       latency: () => (ac ? (ac.baseLatency || 0) + (ac.outputLatency || 0) : 0),
       currentKey: () => (G.music.SONGS[current] || G.music.SONGS.town).key,
@@ -903,6 +945,7 @@ textarea { width: 100%; height: 160px; box-sizing: border-box; font: 12px monosp
     fryIn:    { tier: 'quiet' },
     turn:     { tier: 'quiet' },
     nope:     { tier: 'quiet' },
+    contestCount: { tier: 'quiet' },
     // ---- できた（はっきりした音・擬音 S/M・短い振動） ----
     eat:      { tier: 'done', word: 'モグモグ', size: 'S' },
     toGo:     { tier: 'done', sfx: 'pon', word: 'ポン', size: 'S' },
@@ -931,6 +974,9 @@ textarea { width: 100%; height: 160px; box-sizing: border-box; font: 12px monosp
     shopOpen: { tier: 'done', word: 'ドン', size: 'M', by: 'town' },
     share:    { tier: 'done', sfx: 'coin', word: 'チャリン', size: 'M' },
     rivalNervous: { tier: 'done', word: 'ドキッ', size: 'S', by: 'town' },
+    contestStart: { tier: 'done', word: 'ヨーイ ドン', size: 'M' },
+    combo:    { tier: 'done', word: 'ノッテル！', size: 'M', pitch: 'layer' }, // コンボが続くほど高い
+    contestHurry: { tier: 'done', word: 'イソゲ', size: 'S', by: 'town' },
     // ---- 大当たり（ファンファーレ・擬音 L・長めの振動） ----
     newFigure: { tier: 'big', word: 'ジャーン' },
     trophy:    { tier: 'big', word: 'ヤッタ' },
@@ -945,10 +991,14 @@ textarea { width: 100%; height: 160px; box-sizing: border-box; font: 12px monosp
     landWon:   { tier: 'big', word: 'ジャーン' },
     ringOpen:  { tier: 'big', word: 'ジャーン' },
     shopMine:  { tier: 'big', word: 'ヤッタ' },
+    matchWon:  { tier: 'big', word: 'ヤッタ' },
+    contestWon: { tier: 'big', word: 'ユウショウ' },
+    stageUp:   { tier: 'big', word: 'ジャーン' },
     // ---- しっぱい（低い音・擬音 S・振動なし） ----
     burnt:    { tier: 'fail', word: 'プスッ', size: 'S' },
     miss:     { tier: 'fail', word: 'スカッ', size: 'S' },
     landLost: { tier: 'fail', sfx: 'landLost' }, // 負けても、だめだった感じにしすぎない（軽い2音だけ）
+    matchLost: { tier: 'fail', sfx: 'landLost' }, // コンテストも同じ
   };
 
   // ペットの鳴き声（pat の擬音と、pet: true の行でいっしょに鳴る声）
@@ -1068,7 +1118,7 @@ textarea { width: 100%; height: 160px; box-sizing: border-box; font: 12px monosp
         for (let i = 0; i < Math.max(1, vars.count || 1); i++) audio.play(r.sfx, { hz: h, delay: i * 0.18 });
         if (r.voice) audio.play(r.voice, { delay: 0.12 });
       }
-      if ((app.mode === 'auction' || app.mode === 'cutin') && at && typeof at.x === 'number') return; // せり・カットインの画面に、うしろの まちの擬音を重ねない
+      if ((app.mode === 'auction' || app.mode === 'cutin' || app.mode === 'contest') && at && typeof at.x === 'number') return; // せり・カットイン・コンテストの画面に、うしろの まちの擬音を重ねない
       if (r.word && G.fx) { const p = point(at); G.fx.word(r.word, r.color, p.x, p.y, r.size); }
       if (r.buzz) buzz(r.buzz);
     }
@@ -1108,6 +1158,7 @@ textarea { width: 100%; height: 160px; box-sizing: border-box; font: 12px monosp
       settings: () => Object.assign({}, set),
       canBuzz: () => hap.available(),
       count: () => n,
+      tempo: (x) => { if (audio) audio.setRate(x); }, // 曲の速さ（倍）
       music: (mode) => { if (audio) audio.music(M.songFor(mode)); },
       unlock: () => (audio ? audio.unlock() : Promise.resolve()),
       tick: () => { if (audio) audio.tick(); },
@@ -1119,7 +1170,7 @@ textarea { width: 100%; height: 160px; box-sizing: border-box; font: 12px monosp
   // start の前は何もしない呼び口（ゲームの側はいつでも G.feel.play を呼んでよい）
   const call = (k, d) => (...a) => (rt ? rt[k](...a) : d);
   const api = {
-    start, play: call('play'), stop: call('stop'), music: call('music'), unlock: call('unlock'), tick: call('tick'),
+    start, play: call('play'), stop: call('stop'), music: call('music'), tempo: call('tempo'), unlock: call('unlock'), tick: call('tick'),
     setHidden: call('setHidden'), setSetting: call('setSetting'), settings: call('settings', clean(null)),
     canBuzz: call('canBuzz', false), count: call('count', 0), log: () => (rt ? rt.log : []),
   };

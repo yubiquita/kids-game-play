@@ -260,6 +260,49 @@ button:disabled { opacity: .45; }
 
 /* 速さを見る表示（開発用。#perf のときだけ） */
 .perfview { pointer-events: none; position: absolute; left: calc(2 * var(--dot)); bottom: calc(2 * var(--dot)); display: flex; flex-direction: column; gap: var(--dot); align-items: flex-start; }
+
+/* 第8弾: コンテスト。試合はアルバイトの画面（.job）の上に、点とのこり時間の帯をのせる */
+.contest { position: absolute; inset: 0; }
+.job.match { grid-template-rows: auto 1fr auto; grid-template-columns: minmax(calc(98 * var(--dot)), 1fr) minmax(calc(34 * var(--dot)), 0.6fr) minmax(calc(114 * var(--dot)), 1fr); padding-top: calc(3 * var(--dot)); }
+.cband { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto 1fr; gap: calc(4 * var(--dot)); align-items: center; height: calc(26 * var(--dot)); }
+.cside { display: flex; align-items: center; gap: calc(3 * var(--dot)); min-width: 0; }
+.cside.right { justify-content: flex-end; }
+.cface { height: calc(26 * var(--dot)); overflow: hidden; display: flex; align-items: flex-start; }
+.cface.kid > .art { margin-top: calc(-8 * var(--dot)); } /* 子どもは頭の位置が低い */
+.pop.high { top: 30%; }
+.ccol { display: flex; flex-direction: column; align-items: flex-start; gap: calc(2 * var(--dot)); }
+.cside.right .ccol { align-items: flex-end; }
+.cstat { display: flex; align-items: center; gap: calc(3 * var(--dot)); }
+.cfoe { height: calc(10 * var(--dot)); display: flex; align-items: center; }
+.cfoe > .art { max-height: 100%; }
+.cmid { display: flex; flex-direction: column; align-items: center; gap: var(--dot); }
+.ctime.hurry { background: var(--c-accent); }
+.crowd { display: flex; justify-content: center; height: calc(12 * var(--dot)); max-width: calc(80 * var(--dot)); overflow: hidden; }
+.crowd > span { height: calc(12 * var(--dot)); overflow: hidden; }
+.crowd > .kid > .art { margin-top: calc(-4 * var(--dot)); }
+.match .stack.apart { gap: var(--dot); }
+.match .orderrow { gap: calc(3 * var(--dot)); }
+.nexts { display: flex; flex-direction: column; gap: calc(2 * var(--dot)); }
+.nextcard { flex-direction: column; gap: var(--dot); min-width: calc(22 * var(--dot)); box-sizing: border-box; }
+.nextcard .cstat { min-height: calc(8 * var(--dot)); }
+.ccount { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.ccard { position: absolute; inset: calc(2 * var(--dot)); padding: calc(5 * var(--dot)); box-sizing: border-box; display: flex; flex-direction: column;
+  align-items: center; justify-content: space-between; gap: calc(3 * var(--dot)); overflow: hidden; }
+.gcols { flex: 1; min-height: 0; align-self: stretch; display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(3 * var(--dot)); }
+.gcol { flex-direction: column; justify-content: flex-start; gap: calc(4 * var(--dot)); min-width: 0; padding-left: 0; padding-right: 0; }
+.gcol.shut > :not(button) { opacity: .5; }
+.gcol > :last-child { margin: auto calc(3 * var(--dot)) var(--dot); align-self: stretch; }
+.gup { flex-direction: column; }
+.gwait { text-align: center; }
+.menurow.wide { align-self: stretch; }
+.vs { display: flex; align-items: center; gap: calc(8 * var(--dot)); }
+.vcol { display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--dot)); }
+.vtext { display: flex; flex-direction: column; align-items: flex-start; gap: calc(4 * var(--dot)); }
+.rtable { display: flex; align-items: center; gap: calc(10 * var(--dot)); }
+.rgrid { display: grid; grid-template-columns: auto auto auto; gap: calc(3 * var(--dot)) calc(8 * var(--dot)); align-items: center; justify-items: center; }
+.rmoney { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(4 * var(--dot)); }
+.prize { background: var(--c-accent); }
+.ccard[data-phase=result] > button { align-self: stretch; }
 </style>
 </head>
 <body>
@@ -556,6 +599,40 @@ button:disabled { opacity: .45; }
       talk: ['おかねは まわして ふやすのさ', 'キミの まち、なかなか やるね'],
     },
 
+    // ---- 第8弾: ハンバーガー コンテスト（設計書 2026-12-30）。秒数・値段は遊んでもらってから調整する ----
+    contest: {
+      time: 90,                    // 1試合の長さ（秒）
+      countdown: 3,                // 3・2・1（秒）
+      hurryAt: 10,                 // のこりがこの秒になったら「イソゲ」、曲が速くなる
+      hurryTempo: 1.3,             // そのときの曲の速さ（倍）
+      ahead: 2,                    // 後ろの注文が見える数
+      points: { layer: 10, juice: 20, perfect: 20, fries: 20, fast: 20, comboStep: 10, comboMax: 50 },
+      seatRadius: 4,               // 観客の席: ステージの3マスのどれかから、このマス以内（まっすぐの距離）
+      seats: ['chair', 'sofa'],
+      watchTime: 20,               // 住人が観客の席に座っている時間（秒）
+      // 会場の格。cost: その格を開く会場代、pay: 代金の倍率、first/again: 優勝の賞金（はじめて・2回めから）、layers: 段の数
+      // foes: 住人・住人・マニー。step: 1手の秒数、burnEvery: ポテトを何回に1回こがすか、overEvery: ジュースを何回に1回おおすぎにするか（0 はしない）
+      grades: [
+        { label: 'まちの たいかい', cost: 3000, pay: 3, first: 3000, again: 300, layers: [3, 5],
+          foes: [{ step: 1.6, burnEvery: 2, overEvery: 0 }, { step: 1.5, burnEvery: 0, overEvery: 1 }, { step: 1.3, burnEvery: 3, overEvery: 0 }] },
+        { label: 'おおきな たいかい', cost: 15000, pay: 6, first: 10000, again: 1000, layers: [4, 6],
+          foes: [{ step: 1.2, burnEvery: 3, overEvery: 0 }, { step: 1.1, burnEvery: 0, overEvery: 2 }, { step: 1.0, burnEvery: 4, overEvery: 0 }] },
+        { label: 'せかい たいかい', cost: 60000, pay: 10, first: 30000, again: 3000, layers: [5, 7],
+          foes: [{ step: 0.95, burnEvery: 0, overEvery: 3 }, { step: 0.82, burnEvery: 5, overEvery: 0 }, { step: 0.75, burnEvery: 0, overEvery: 0 }] },
+      ],
+      // 防衛戦: せかい たいかいのマニーと1試合。1つ勝つごとに、1手が speedUp 倍に縮む
+      defend: { label: 'チャンピオン ぼうえいせん', prize: 1000, speedUp: 0.97 },
+      guests: ['タロー', 'ハナ', 'ロッキー', 'メイ', 'ジン', 'ココ'], // よその まちの りょうりにん
+    },
+    contestLines: {
+      guest: 'よその まちの りょうりにん',
+      town: 'まちの じゅうにん',
+      resident: ['まけないよ！', 'たくさん れんしゅう したんだ', 'たのしみだね！'],
+      guests: ['うわさの ステージは ここかい？', 'うでが なるなあ！', 'いい しょうぶに しよう'],
+      rival: ['ボクに かてるかな？', 'こんどこそ ほんきの ボクさ', 'せかいいちは この ボクさ！'],
+      defend: 'その ゆうしょうカップ、いただくよ！',
+    },
+
     // ---- 演出（演出の設計書）。dev/sounds.html・dev/haptics.html で聞いて・さわって数字を決める ----
     // 設定（4節）: おんがく・こうかおん は big/small/off、ぶるぶる は true/false。その端末の localStorage に覚えさせる
     feel: {
@@ -650,6 +727,11 @@ button:disabled { opacity: .45; }
     restock: [{ k: 'chime', mul: 2, type: 'triangle', vol: 0.07, dec: 0.12 }, { k: 'chime', mul: 2.5, type: 'triangle', vol: 0.07, dec: 0.3, delay: 0.1 }], // 入荷（小さく ピンポン）
     rivalNervous: [0, 0.2].map((delay) => ({ k: 'tone', f: 110, type: 'sine', vol: 0.25, dec: 0.1, slide: 0.6, delay })), // ドキッ
     landLost: [{ k: 'tone', f: 294, type: 'triangle', vol: 0.09, dec: 0.12 }, { k: 'tone', f: 247, type: 'triangle', vol: 0.09, dec: 0.22, delay: 0.14 }], // かるい低い2音
+    // ---- コンテスト（第8弾） ----
+    contestCount: [{ k: 'chime', mul: 1, type: 'square', vol: 0.05, dec: 0.12 }],                    // 3・2・1
+    contestStart: [{ k: 'chime', mul: 2, type: 'square', vol: 0.06, dec: 0.5 }, { k: 'chime', mul: 3, type: 'triangle', vol: 0.08, dec: 0.5 }], // ドン
+    combo: [...coinAt(0), { k: 'chime', mul: 2, type: 'triangle', vol: 0.08, dec: 0.1, delay: 0.08 }, { k: 'chime', mul: 3, type: 'triangle', vol: 0.08, dec: 0.25, delay: 0.16 }], // チャリン＋きらっ
+    contestHurry: [0, 0.12, 0.24].map((delay) => ({ k: 'chime', mul: 2, type: 'square', vol: 0.05, dec: 0.08, delay })), // ピピピッ
     // ---- しっぱい: 低く下がる2音 ----
     fail: [{ k: 'tone', f: 330, type: 'triangle', vol: 0.12, dec: 0.15, slide: 0.8 }, { k: 'tone', f: 220, type: 'triangle', vol: 0.12, dec: 0.35, slide: 0.7, delay: 0.16 }],
     // ---- ペットの鳴き声 ----
@@ -2408,6 +2490,40 @@ button:disabled { opacity: .45; }
   const FRY_TOP = ['.....x...x......', '...x.x.x.x..x...', '...x.x.x.x.xx...', '..xxxxxxxxxxx...'];
   const fryer = (c) => (c ? FRY_TOP.map((r) => r.replace(/x/g, c)) : FRY_TOP.map(() => '................')).concat(FRY_BODY);
   Object.assign(S.img, { fryerEmpty: fryer(null), fryerFrying: fryer('n'), fryerDone: fryer('h'), fryerBurnt: fryer('o') });
+
+  // ---- 第8弾 コンテストの ステージ ----
+  // 横3マス（48×24）を1枚で描いて、左・まん中・右に切る。格ごとに、木の台 → 赤い幕と電球 → 金と むらさきの幕とカップ
+  const stageArt = (grade) => {
+    const a = Array.from({ length: 24 }, () => Array(48).fill('.'));
+    const box = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) a[j][i] = c; };
+    const pic = (x, y, rows) => rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') a[y + j][x + i] = c; }));
+    const T = [{ cloth: 'M', fold: 'L', trim: '9', side: 'm', dark: 'l' }, { cloth: 'f', fold: 'e', trim: 'i', side: 'n', dark: 'm' }, { cloth: 'P', fold: 'O', trim: 'i', side: 'i', dark: 'h' }][grade];
+    // うしろの幕（格が上がると高い）と、上のふち
+    const top = [5, 3, 1][grade];
+    box(1, top, 46, 18 - top, 'N');
+    box(2, top + 1, 44, 16 - top, T.cloth);
+    for (let x = 4; x < 46; x += 4) box(x, top + 4, 1, 13 - top, T.fold);
+    box(2, top + 1, 44, 2, T.trim);
+    for (let x = 3; x < 46; x += 4) box(x, top + 3, 2, 1, T.trim);
+    if (grade > 0) for (let x = 4; x < 46; x += 6) box(x, top + 1, 2, 2, grade === 2 ? '9' : 'g'); // 電球
+    // まん中のかんばん: ハンバーガー / カップ
+    if (grade < 2) pic(20, top + 2, M.burger.map((r) => r.slice(0, 8))); else pic(20, 4, M.trophy);
+    if (grade === 2) { pic(9, 6, M.star); pic(32, 6, M.star); }
+    // 2つの調理台（左が自分、右が相手）
+    for (const x of [5, 31]) {
+      box(x, 12, 12, 6, 'N'); box(x + 1, 13, 10, 2, '8'); box(x + 1, 15, 10, 3, '7');
+      box(x + 2, 13, 3, 1, 'k'); box(x + 7, 13, 3, 1, 'i');
+    }
+    // 舞台の台
+    box(0, 18, 48, 6, 'N'); box(1, 19, 46, 2, T.side); box(1, 21, 46, 2, T.dark);
+    if (grade > 0) for (let x = 3; x < 46; x += 5) box(x, 21, 1, 1, '9');
+    return a.map((r) => r.join(''));
+  };
+  for (let g = 0; g < 3; g++) {
+    const rows = stageArt(g);
+    ['stageL', 'stageM', 'stageR'].forEach((id, i) => { S.img[id + g] = rows.map((r) => r.slice(i * 16, i * 16 + 16)); });
+  }
+  Object.assign(S.mini, { stage: ['NNNNNNNN', 'NfefefeN', 'NiiiiiiN', 'Nf.99.eN', 'N8888i8N', 'NnnnnnnN', 'NkkkkkkN', 'NNNNNNNN'].map((r) => r.replace(/[.]/g, 'e')) });
 })(window.Game = window.Game || {});
 </script>
 <script>
@@ -2885,9 +3001,9 @@ button:disabled { opacity: .45; }
 // まちのマス目。床（floor）と上のもの（obj: wall/door/bed/counter/petCounter/furnitureCounter/crane/ガシャ台/かざりだな/家具）を1マスに1つずつ
 (function (G) {
   const BLOCKING = { wall: true, bed: true, counter: true, petCounter: true, furnitureCounter: true, crane: true,
-    gachaPet: true, gachaTown: true, gachaFood: true, figureShelf: true, rivalCounter: true };
+    gachaPet: true, gachaTown: true, gachaFood: true, figureShelf: true, rivalCounter: true, stageL: true, stageM: true, stageR: true };
   const OBJECTS = ['wall', 'door', 'bed', 'counter', 'petCounter', 'furnitureCounter', 'crane',
-    'gachaPet', 'gachaTown', 'gachaFood', 'figureShelf', 'rivalCounter']; // rivalCounter: マニーの店（パレットにはない）
+    'gachaPet', 'gachaTown', 'gachaFood', 'figureShelf', 'rivalCounter', 'stageL', 'stageM', 'stageR']; // rivalCounter: マニーの店（パレットにはない）、stage〜: コンテストの ステージの3マス（stage.js が置く）
   for (const k of G.config.furnitureKinds) { BLOCKING[k.id] = true; OBJECTS.push(k.id); } // 家具は全部通れない
 
   // 床・壁・ドアの柄（第7弾 段階3）。床は floor に柄の ID、壁とドアは obj.skin に入れる（type は wall・door のまま）
@@ -4383,12 +4499,13 @@ button:disabled { opacity: .45; }
     }
   }
 
-  // k のマスの台の種類: 'crane' | 'gacha' | 'rival'（マニーの店） | null
+  // k のマスの行き先の種類: 'crane' | 'gacha' | 'rival'（マニーの店） | 'seat'（コンテストの観客の席） | null
   function machineAt(s, k) {
     if (!k) return null;
     const { x, y } = W().parseKey(k), o = W().objAt(s.world, x, y);
     if (!o) return null;
     if (o.type === 'crane') return s.cranes[k] ? 'crane' : null;
+    if (G.stage.isSeat(s, k)) return 'seat';
     if (o.type === 'rivalCounter') return G.rivalShops.shopAt(s, k) ? 'rival' : null;
     return G.gachaLogic.isMachine(o.type) && s.gachas[k] ? 'gacha' : null;
   }
@@ -4396,13 +4513,15 @@ button:disabled { opacity: .45; }
   // 遊びに行ける台（ほかの人が向かっていない・遊んでいない・自分が使っていない）へ向かう。距離の決まりはない
   // クレーンは景品が入っていて、自分が gift を持っていないときだけ。ガシャはいつでも
   function goMachine(s, r) {
-    const taken = new Set(s.residents.filter(o => o !== r && o.machineKey).map(o => o.machineKey));
+    const taken = new Set(s.residents.filter(o => o !== r).flatMap(o => [o.machineKey, o.useKey]));
     if (s.cranePlay) taken.add(s.cranePlay.key);
     if (s.gachaPlay) taken.add(s.gachaPlay.key);
     const cands = [];
     if (!r.gift) for (const k of Object.keys(s.cranes)) if (G.crane.count(s.cranes[k])) cands.push(k);
     for (const k of Object.keys(s.gachas)) cands.push(k);
     cands.push(...G.rivalShops.open(s));
+    const seats = G.stage.seats(s).filter(k => !taken.has(k));
+    if (seats.length) cands.push(seats[Math.floor(G.rng() * seats.length)]); // ステージは、席がいくつあっても行き先の1つ（クレーンや店に来る人を減らしすぎない）
     const free = cands.filter(k => !taken.has(k));
     while (free.length) {
       const k = free.splice(Math.floor(G.rng() * free.length), 1)[0];
@@ -4412,6 +4531,7 @@ button:disabled { opacity: .45; }
       const path = goals.size && P().find(s.world, tileOf(r), goals);
       if (!path) continue;
       r.machineKey = k;
+      if (machineAt(s, k) === 'seat') r.useKey = k; // 家具を使う人・店で食べる人と、席を取り合わない
       r.goal = path.length ? path[path.length - 1] : tileOf(r);
       r.path = path;
       r.state = 'toMachine';
@@ -4432,7 +4552,8 @@ button:disabled { opacity: .45; }
     const other = s.residents.some(o => o !== r && o.state === 'playingMachine' && o.machineKey === k);
     if (!type || mine || other || (type === 'crane' && !G.crane.count(s.cranes[k]))) { goHome(s, r); return; }
     r.state = 'playingMachine';
-    r.machineUntil = s.time + (type === 'crane' ? G.config.cranePlayTime : type === 'gacha' ? G.config.gachaPlayTime : G.config.rival.visitTime);
+    if (type === 'seat') { r.useFrom = tileOf(r); Object.assign(r, W().parseKey(k)); }
+    r.machineUntil = s.time + (type === 'seat' ? G.config.contest.watchTime : type === 'crane' ? G.config.cranePlayTime : type === 'gacha' ? G.config.gachaPlayTime : G.config.rival.visitTime);
   }
 
   // 遊び終わり。クレーン: ときどき景品を1つ取る / ガシャ: フィギュアが1つ入り、カプセルを落とす
@@ -4627,11 +4748,11 @@ button:disabled { opacity: .45; }
           r.hungerTimer -= dt;
           if (r.hungerTimer <= 0) {
             // おなかがすいたら、遊ぶのをやめてお店へ。行けなければ続ける
-            const key = r.machineKey;
+            const key = r.machineKey, from = r.useFrom, use = r.useKey, pos = { x: r.x, y: r.y };
             standUp(r);
             if (goShop(s, r)) break;
             r.hungerTimer = G.config.retryInterval;
-            r.machineKey = key;
+            r.machineKey = key; r.useFrom = from; r.useKey = use; r.x = pos.x; r.y = pos.y;
           }
           if (r.state === 'toMachine') {
             const st = walk(s, r, dt);
@@ -5119,7 +5240,7 @@ button:disabled { opacity: .45; }
   }
 
   // 画面（app.mode）→ 曲の名前
-  const MODE_SONG = { walk: 'town', build: 'town', job: 'job', crane: 'crane', stock: 'crane', gacha: 'gacha', auction: 'crane' };
+  const MODE_SONG = { walk: 'town', build: 'town', job: 'job', crane: 'crane', stock: 'crane', gacha: 'gacha', auction: 'crane', contest: 'job' };
   const songFor = (mode) => MODE_SONG[mode] || 'town';
 
   G.music = { SCALES, midiHz, degree, penta, inKey, picker, layerNote, voiceNote, SONGS, songFor };
@@ -5180,6 +5301,7 @@ button:disabled { opacity: .45; }
     fryIn:    { tier: 'quiet' },
     turn:     { tier: 'quiet' },
     nope:     { tier: 'quiet' },
+    contestCount: { tier: 'quiet' },
     // ---- できた（はっきりした音・擬音 S/M・短い振動） ----
     eat:      { tier: 'done', word: 'モグモグ', size: 'S' },
     toGo:     { tier: 'done', sfx: 'pon', word: 'ポン', size: 'S' },
@@ -5208,6 +5330,9 @@ button:disabled { opacity: .45; }
     shopOpen: { tier: 'done', word: 'ドン', size: 'M', by: 'town' },
     share:    { tier: 'done', sfx: 'coin', word: 'チャリン', size: 'M' },
     rivalNervous: { tier: 'done', word: 'ドキッ', size: 'S', by: 'town' },
+    contestStart: { tier: 'done', word: 'ヨーイ ドン', size: 'M' },
+    combo:    { tier: 'done', word: 'ノッテル！', size: 'M', pitch: 'layer' }, // コンボが続くほど高い
+    contestHurry: { tier: 'done', word: 'イソゲ', size: 'S', by: 'town' },
     // ---- 大当たり（ファンファーレ・擬音 L・長めの振動） ----
     newFigure: { tier: 'big', word: 'ジャーン' },
     trophy:    { tier: 'big', word: 'ヤッタ' },
@@ -5222,10 +5347,14 @@ button:disabled { opacity: .45; }
     landWon:   { tier: 'big', word: 'ジャーン' },
     ringOpen:  { tier: 'big', word: 'ジャーン' },
     shopMine:  { tier: 'big', word: 'ヤッタ' },
+    matchWon:  { tier: 'big', word: 'ヤッタ' },
+    contestWon: { tier: 'big', word: 'ユウショウ' },
+    stageUp:   { tier: 'big', word: 'ジャーン' },
     // ---- しっぱい（低い音・擬音 S・振動なし） ----
     burnt:    { tier: 'fail', word: 'プスッ', size: 'S' },
     miss:     { tier: 'fail', word: 'スカッ', size: 'S' },
     landLost: { tier: 'fail', sfx: 'landLost' }, // 負けても、だめだった感じにしすぎない（軽い2音だけ）
+    matchLost: { tier: 'fail', sfx: 'landLost' }, // コンテストも同じ
   };
 
   // ペットの鳴き声（pat の擬音と、pet: true の行でいっしょに鳴る声）
@@ -5345,7 +5474,7 @@ button:disabled { opacity: .45; }
         for (let i = 0; i < Math.max(1, vars.count || 1); i++) audio.play(r.sfx, { hz: h, delay: i * 0.18 });
         if (r.voice) audio.play(r.voice, { delay: 0.12 });
       }
-      if ((app.mode === 'auction' || app.mode === 'cutin') && at && typeof at.x === 'number') return; // せり・カットインの画面に、うしろの まちの擬音を重ねない
+      if ((app.mode === 'auction' || app.mode === 'cutin' || app.mode === 'contest') && at && typeof at.x === 'number') return; // せり・カットイン・コンテストの画面に、うしろの まちの擬音を重ねない
       if (r.word && G.fx) { const p = point(at); G.fx.word(r.word, r.color, p.x, p.y, r.size); }
       if (r.buzz) buzz(r.buzz);
     }
@@ -5385,6 +5514,7 @@ button:disabled { opacity: .45; }
       settings: () => Object.assign({}, set),
       canBuzz: () => hap.available(),
       count: () => n,
+      tempo: (x) => { if (audio) audio.setRate(x); }, // 曲の速さ（倍）
       music: (mode) => { if (audio) audio.music(M.songFor(mode)); },
       unlock: () => (audio ? audio.unlock() : Promise.resolve()),
       tick: () => { if (audio) audio.tick(); },
@@ -5396,7 +5526,7 @@ button:disabled { opacity: .45; }
   // start の前は何もしない呼び口（ゲームの側はいつでも G.feel.play を呼んでよい）
   const call = (k, d) => (...a) => (rt ? rt[k](...a) : d);
   const api = {
-    start, play: call('play'), stop: call('stop'), music: call('music'), unlock: call('unlock'), tick: call('tick'),
+    start, play: call('play'), stop: call('stop'), music: call('music'), tempo: call('tempo'), unlock: call('unlock'), tick: call('tick'),
     setHidden: call('setHidden'), setSetting: call('setSetting'), settings: call('settings', clean(null)),
     canBuzz: call('canBuzz', false), count: call('count', 0), log: () => (rt ? rt.log : []),
   };
@@ -5586,7 +5716,7 @@ button:disabled { opacity: .45; }
   }
 
   // 自分が何かの画面を開いている（新しい知らせを出さない）
-  const busy = (s) => s.job.active || !!s.cranePlay || !!s.gachaPlay || !!s.auction || G.rival.hold;
+  const busy = (s) => s.job.active || !!s.cranePlay || !!s.gachaPlay || !!s.auction || !!s.contest || G.rival.hold;
 
   // ---- お金と輪 ----
   // 輪が開く: 地図を広げ、マニーのさいふを自分の持っているお金の半分まで引き上げる（多ければそのまま）
@@ -5679,7 +5809,7 @@ button:disabled { opacity: .45; }
   function updateAim(s, dt) {
     const r = s.rival;
     if (r.aim) {
-      if (s.auction) r.aim.until += dt; // せりのあいだ、時間は止まる
+      if (s.auction || s.contest) r.aim.until += dt; // せり・コンテストのあいだ、時間は止まる
       else if (s.time >= r.aim.until) take(s, r.aim.key, 'rival', L().minPrice(r.aim.key));
       return;
     }
@@ -5873,10 +6003,370 @@ button:disabled { opacity: .45; }
 })(window.Game = window.Game || {});
 </script>
 <script>
+// コンテストの ステージ（第8弾 1・7節）: 横3マスで1つ。置く・動かす・消す・格上げ・返金と、観客の席。
+// s.stage = null | { x, y（左のマス）, grade（0〜2）, paid（払った会場代の合計） }。地図のマスは stageL・stageM・stageR
+(function (G) {
+  const W = () => G.world, C = () => G.config.contest;
+  const TYPES = ['stageL', 'stageM', 'stageR'];
+  const isStage = (o) => !!o && TYPES.indexOf(o.type) >= 0;
+  const cells = (st) => TYPES.map((type, i) => ({ x: st.x + i, y: st.y, type }));
+  const typeAt = (s, x, y) => { const o = W().objAt(s.world, x, y); return o ? o.type : null; };
+  const whole = (s) => cells(s.stage).every((p) => typeAt(s, p.x, p.y) === p.type);
+
+  // つくるモードに出すか: マニーが来て、登場の5軒が建ち終わってから
+  const open = (s) => !!s.stage || (s.rival.here && s.rival.opening === null);
+  // 次の会場代（はじめて置く・格を上げる）。もう上がないなら null
+  function nextCost(s) { const g = C().grades[s.stage ? s.stage.grade + 1 : 0]; return g ? g.cost : null; }
+
+  function clear(s, st) {
+    for (const p of cells(st)) if (isStage(W().objAt(s.world, p.x, p.y))) W().erase(s.world, p.x, p.y);
+  }
+
+  // (x, y) をまん中にして置けないわけ: null（置ける）/ 'stageLand'（自分のまちの外）/ 'stageBusy'（物がある）/ 'occupied'（人がいる）/ 'money'
+  function placeBlock(s, x, y) {
+    const spots = cells({ x: x - 1, y }), occupied = G.state.occupied(s);
+    if (spots.some((p) => !W().inBounds(s.world, p.x, p.y) || G.land.ownerAt(s, p.x, p.y) !== 'me')) return 'stageLand';
+    if (spots.some((p) => { const o = W().objAt(s.world, p.x, p.y); return o && !isStage(o); })) return 'stageBusy'; // 動かすとき、今のステージとは重なってよい
+    if (spots.some((p) => occupied.has(W().key(p.x, p.y)))) return 'occupied';
+    if (!s.stage && s.player.money < nextCost(s)) return 'money';
+    return null;
+  }
+  // 置く。もうあれば、そこへ動かす（無料。格もそのまま）
+  function place(s, x, y) {
+    if (!open(s)) return { ok: false, why: 'stageLand' };
+    if (s.stage && s.stage.x === x - 1 && s.stage.y === y) return { ok: true, same: true };
+    const why = placeBlock(s, x, y);
+    if (why) return { ok: false, why };
+    let cost = 0;
+    if (s.stage) { clear(s, s.stage); Object.assign(s.stage, { x: x - 1, y }); }
+    else {
+      cost = nextCost(s);
+      s.player.money -= cost;
+      s.stage = { x: x - 1, y, grade: 0, paid: cost };
+    }
+    for (const p of cells(s.stage)) W().place(s.world, p.x, p.y, p.type);
+    s.capsules = s.capsules.filter((k) => { const c = W().parseKey(k); return W().isPassable(s.world, c.x, c.y); }); // 下のカプセルは拾えない
+    return { ok: true, cost, moved: !cost };
+  }
+
+  // 会場を りっぱに する（次の格を開く）
+  function upgrade(s) {
+    const cost = s.stage ? nextCost(s) : null;
+    if (cost === null) return { ok: false, why: 'max' };
+    if (s.player.money < cost) return { ok: false, why: 'money' };
+    s.player.money -= cost;
+    s.stage.grade++;
+    s.stage.paid += cost;
+    W().touch(s.world); // 絵が変わる
+    return { ok: true, cost, grade: s.stage.grade };
+  }
+
+  // 地図と記録をそろえる。3マスのどれかが消えたら全部消して、払った会場代を返す。戻り値は返したお金
+  function reconcile(s) {
+    const st = s.stage;
+    if (!st || whole(s)) return 0;
+    clear(s, st);
+    s.stage = null;
+    s.contest = null;
+    s.player.money += st.paid;
+    return st.paid;
+  }
+
+  // 自分のとなり（ななめも）にステージがあるか
+  function near(s) {
+    if (!s.stage) return false;
+    const p = G.player.tile(s.player);
+    return Math.abs(p.y - s.stage.y) <= 1 && p.x >= s.stage.x - 1 && p.x <= s.stage.x + TYPES.length;
+  }
+
+  // ---- 観客の席: 3マスのどれかから seatRadius マス以内の いす・ソファ。地図が書きかわるまで覚えておく ----
+  const cache = new WeakMap(); // 地図 → { rev, list, keys }
+  function table(s) {
+    const wd = s.world, rev = W().rev(wd), old = cache.get(wd);
+    if (old && old.rev === rev) return old;
+    const list = [], R = C().seatRadius, st = s.stage;
+    if (st) for (let y = st.y - R; y <= st.y + R; y++) for (let x = st.x - R; x <= st.x + 2 + R; x++) {
+      const o = W().objAt(wd, x, y);
+      if (o && C().seats.includes(o.type) && cells(st).some((p) => Math.hypot(p.x - x, p.y - y) <= R)) list.push(W().key(x, y));
+    }
+    const t = { rev, list: Object.freeze(list), keys: new Set(list) };
+    cache.set(wd, t);
+    return t;
+  }
+  const seats = (s) => table(s).list;
+  const isSeat = (s, k) => !!k && table(s).keys.has(k);
+  // いま観客の席に座って見ている住人
+  const watching = (s) => (s.stage ? s.residents.filter((r) => r.state === 'playingMachine' && r.useFrom && isSeat(s, r.machineKey)) : []);
+
+  // 読み込んだとき: 記録と地図の3マスが合わなければ、残ったマスを取り除いて返金する
+  function restore(s) {
+    const o = s.stage, top = C().grades.length - 1;
+    const ok = o && typeof o === 'object' && Number.isInteger(o.x) && Number.isInteger(o.y);
+    const paid = o && Number.isFinite(o.paid) && o.paid > 0 ? Math.floor(o.paid) : 0;
+    s.stage = ok ? { x: o.x, y: o.y, grade: Number.isInteger(o.grade) ? Math.min(top, Math.max(0, o.grade)) : 0, paid } : null;
+    if (!(s.stage && whole(s))) { s.stage = null; s.player.money += paid; }
+    const mine = new Set(s.stage ? cells(s.stage).map((p) => W().key(p.x, p.y)) : []);
+    for (const t of TYPES) for (const p of W().findAll(s.world, t)) if (!mine.has(W().key(p.x, p.y))) W().erase(s.world, p.x, p.y);
+  }
+
+  G.stage = { TYPES, isStage, open, nextCost, placeBlock, place, upgrade, reconcile, near, seats, isSeat, watching, restore };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// コンテストの相手の料理人（第8弾 4節）: 自分と同じ台所の決まりで、同じ注文を1手ずつ作る。
+// 強さは1手の秒数（step）だけ。くせ（ポテトをこがす・ジュースがおおすぎる）は回数で決まり、乱数は使わない
+// 1手 = 具材を1つのせる・そそぎ始める・ポテトを入れる/上げる/捨てる・渡す
+(function (G) {
+  const C = () => G.config, K = () => G.kitchen, J = () => G.burgerJob;
+
+  // foe: { step, burnEvery, overEvery }
+  const create = (foe) => ({ step: foe.step, burnEvery: foe.burnEvery || 0, overEvery: foe.overEvery || 0, wait: foe.step, fried: 0, poured: 0 });
+
+  const nth = (n, every) => every > 0 && n > 0 && n % every === 0;
+  // いま揚げているポテトは、こがす回か
+  const burning = (ai) => nth(ai.fried, ai.burnEvery);
+
+  // 次の1手。できることがなければ null（揚がる・そそぎ終わるのを待つ）
+  // cook: 作り手（contest.js の newCook）、orders: 注文の並び（先頭は cook.index）
+  function next(ai, cook, orders) {
+    const k = cook.kitchen, o = orders[cook.index];
+    if (k.fryer === 'done' && !burning(ai)) return 'fryUp';
+    if (!k.pouring && J().canDeliver(cook.stack, o, k)) return 'deliver';
+    if (k.fryer === 'burnt') return 'dump';
+    // 見えている注文にポテトがあれば、先に入れておく
+    if (k.fryer === 'empty' && k.ready === 0 && orders.slice(cook.index, cook.index + 1 + C().contest.ahead).some((x) => x.fries)) return 'fryIn';
+    if (o.juice && k.cup <= 0 && !k.pouring) return 'pour';
+    if (cook.stack.length < o.stack.length) return 'layer';
+    return null;
+  }
+
+  function act(ai, cook, orders, deliver) {
+    const k = cook.kitchen, a = next(ai, cook, orders);
+    if (a === 'fryUp') K().fryUp(k);
+    else if (a === 'deliver') deliver();
+    else if (a === 'dump') K().dump(k);
+    else if (a === 'fryIn') { K().fryIn(k); ai.fried++; }
+    else if (a === 'pour') { K().setPour(k, true); ai.poured++; }
+    else if (a === 'layer') J().addLayer(cook.stack, orders[cook.index].stack[cook.stack.length]);
+    return a;
+  }
+
+  // dt 秒進める。台所の時間は contest.js が両者まとめて進める。deliver: 渡す（自分と同じ関数）
+  function update(ai, cook, orders, dt, deliver) {
+    const k = cook.kitchen, p = C().cupPerfect;
+    // そそぎ終わり: ぴったりの帯のまん中で止める。おおすぎる回は、満タンまで
+    if (k.pouring && !nth(ai.poured, ai.overEvery) && k.cup >= (p[0] + p[1]) / 2) K().setPour(k, false);
+    ai.wait -= dt;
+    while (ai.wait <= 0) {
+      if (!act(ai, cook, orders, deliver)) { ai.wait = 0; return; }
+      ai.wait += ai.step;
+    }
+  }
+
+  G.contestCook = { create, update, next, burning };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// ハンバーガー コンテスト（第8弾 2・3・5節）: 大会と防衛戦の進行、注文の並び、点とコンボ、代金と賞金。
+// 進んでいる大会は s.contest（セーブしない）:
+//   { grade（0〜2）, defend, round, foes: [{ name, from, look, outfit, line, rival, step, burnEvery, overEvery }], audience: 観客の住人,
+//     phase: 'intro'（相手の紹介）→ 'count'（3・2・1）→ 'play' → 'result', t（その場面の秒）, orders, me, foe, ai, coins, result }
+// 記録は s.contestRecord = { wins: [格ごとの優勝の数], streak, best }（防衛戦の連勝と最高記録）
+(function (G) {
+  const C = () => G.config.contest, J = () => G.burgerJob, K = () => G.kitchen;
+  const RIVAL_ROUND = 2, TOP = 2; // 3試合めがマニー、いちばん上の格
+
+  const newRecord = () => ({ wins: [0, 0, 0], streak: 0, best: 0 });
+  // 作り手（自分も相手も同じ形）
+  const newCook = () => ({ index: 0, stack: [], kitchen: K().create(), orderAt: 0, score: 0, combo: 0, served: 0, perfect: 0, bestCombo: 0 });
+
+  // 大会の中だけの乱数。まちの乱数の並びを、試合の長さで変えないため
+  function rngFrom(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---- 出られる大会 ----
+  const champion = (s) => s.contestRecord.wins[TOP] > 0;
+  const canEnter = (s, grade) => !!s.stage && Number.isInteger(grade) && grade >= 0 && grade <= s.stage.grade;
+  const canDefend = (s) => champion(s) && canEnter(s, TOP);
+  // 防衛戦の相手の1手（連勝ぶん速い）
+  const defendStep = (s) => C().grades[TOP].foes[RIVAL_ROUND].step * C().defend.speedUp ** s.contestRecord.streak;
+  // 優勝の賞金（格ごとに、はじめての1回だけ多い）
+  const prizeOf = (s, grade) => { const g = C().grades[grade]; return s.contestRecord.wins[grade] > 0 ? g.again : g.first; };
+
+  // ---- 相手をえらぶ ----
+  function pickFoes(s, grade, defend, rng) {
+    const g = C().grades[grade], L = G.config.contestLines;
+    const one = (list) => list[Math.floor(rng() * list.length)];
+    const rival = (line, extra) => Object.assign({}, g.foes[RIVAL_ROUND], { name: G.config.rival.name, from: null, look: G.looks.RIVAL, outfit: null, line, rival: true }, extra);
+    if (defend) return [rival(L.defend, { step: defendStep(s) })];
+    const pool = s.residents.filter((r) => r.state !== 'leaving'), guests = C().guests.slice(), foes = [];
+    for (let i = 0; i < RIVAL_ROUND; i++) {
+      const r = pool.length ? pool.splice(Math.floor(rng() * pool.length), 1)[0] : null;
+      const who = r ? { name: r.name, from: L.town, look: r.look, outfit: G.clothes.worn(r), line: one(L.resident), id: r.id }
+        : { name: guests.splice(Math.floor(rng() * guests.length), 1)[0], from: L.guest, look: G.looks.random(rng), outfit: null, line: one(L.guests) };
+      foes.push(Object.assign({}, g.foes[i], who, { rival: false }));
+    }
+    foes.push(rival(L.rival[grade]));
+    return foes;
+  }
+
+  // ---- 大会の進行 ----
+  // 大会を始める。opts.defend: 防衛戦
+  function start(s, grade, opts = {}) {
+    const defend = !!opts.defend;
+    if (s.contest || (defend ? !canDefend(s) : !canEnter(s, grade))) return { ok: false };
+    if (defend) grade = TOP;
+    const rng = rngFrom(Math.floor(G.rng() * 4294967296));
+    s.contest = { grade, defend, round: 0, foes: pickFoes(s, grade, defend, rng), rng, coins: 0 };
+    intro(s);
+    return { ok: true };
+  }
+  function intro(s) {
+    const c = s.contest;
+    Object.assign(c, { phase: 'intro', t: 0, orders: [], me: newCook(), foe: newCook(), ai: G.contestCook.create(c.foes[c.round]), matchCoins: 0, audience: [], result: null, hurried: false });
+    fillOrders(c);
+  }
+  // 「はじめる」: 数え始める
+  function begin(s) {
+    const c = s.contest;
+    if (!c || c.phase !== 'intro') return false;
+    c.phase = 'count'; c.t = 0;
+    c.audience = G.stage.watching(s).filter((r) => r.id !== c.foes[c.round].id).map((r) => ({ look: r.look, outfit: G.clothes.worn(r) }));
+    G.state.emit({ type: 'contestCount' });
+    return true;
+  }
+  // 結果のあと: 勝ち進んでいれば次の相手へ。終わっていれば大会をとじる
+  function next(s) {
+    const c = s.contest;
+    if (!c || c.phase !== 'result') return false;
+    if (c.result.won && !c.result.over) { c.round++; intro(s); } else s.contest = null;
+    return true;
+  }
+  // やめる（棄権）: 大会はそこで終わる。入った代金はのこる。防衛戦の試合のとちゅうなら、負けと同じ
+  function quit(s) {
+    const c = s.contest;
+    if (!c) return false;
+    if (c.defend && (c.phase === 'count' || c.phase === 'play')) s.contestRecord.streak = 0;
+    s.contest = null;
+    return true;
+  }
+
+  // ---- 注文と点 ----
+  // 並びは、必要になったときに後ろへ足す。両者が同じ並びを使う
+  function fillOrders(c) {
+    const [a, b] = C().grades[c.grade].layers, need = Math.max(c.me.index, c.foe.index) + 1 + C().ahead;
+    while (c.orders.length < need) c.orders.push(J().makeOrder(a + Math.floor(c.rng() * (b - a + 1)), c.rng, { juice: true, fries: true }));
+  }
+  const orderOf = (c, cook) => c.orders[cook.index];
+  const comboPoints = (combo) => Math.min(C().points.comboMax, Math.max(0, combo - 1) * C().points.comboStep);
+  // 点の内訳 [{ id, n }]。combo はこの注文を入れた「はやい」の続き
+  function points(order, kitchen, fast, combo) {
+    const P = C().points, parts = [{ id: 'burger', n: order.stack.length * P.layer }];
+    if (order.juice) {
+      parts.push({ id: 'juice', n: P.juice });
+      if (K().isPerfect(kitchen)) parts.push({ id: 'perfect', n: P.perfect });
+    }
+    if (order.fries) parts.push({ id: 'fries', n: P.fries });
+    if (fast) parts.push({ id: 'fast', n: P.fast });
+    const extra = comboPoints(combo);
+    if (extra) parts.push({ id: 'combo', n: extra });
+    return parts;
+  }
+
+  // 渡す（自分も相手も、ここを通る）
+  function give(c, cook) {
+    const o = orderOf(c, cook), k = cook.kitchen;
+    if (c.phase !== 'play' || !J().canDeliver(cook.stack, o, k)) return { ok: false };
+    const fast = c.t - cook.orderAt <= J().tipTime(o);
+    cook.combo = fast ? cook.combo + 1 : 0;
+    const parts = points(o, k, fast, cook.combo), pay = J().sum(J().breakdown(o, k, fast));
+    cook.score += J().sum(parts);
+    cook.served++;
+    if (parts.some((p) => p.id === 'perfect')) cook.perfect++;
+    cook.bestCombo = Math.max(cook.bestCombo, cook.combo);
+    if (o.juice) K().emptyCup(k);
+    if (o.fries) k.ready = 0;
+    cook.stack = [];
+    cook.index++;
+    cook.orderAt = c.t;
+    fillOrders(c);
+    return { ok: true, parts, pay, fast, combo: cook.combo };
+  }
+  // 自分が渡す: 代金（アルバイトの内訳 × 格の倍率）が、その場でさいふへ
+  function deliver(s) {
+    const c = s.contest;
+    if (!c) return { ok: false };
+    const res = give(c, c.me);
+    if (!res.ok) return res;
+    res.coins = res.pay * C().grades[c.grade].pay;
+    s.player.money += res.coins;
+    c.coins += res.coins; c.matchCoins += res.coins;
+    return res;
+  }
+
+  function finish(s) {
+    const c = s.contest, rec = s.contestRecord, won = c.me.score >= c.foe.score; // 同点は自分の勝ち
+    const last = c.round === c.foes.length - 1;
+    c.phase = 'result'; c.t = 0;
+    c.me.kitchen.pouring = false;
+    c.result = { won, over: !won || last, champion: won && last, prize: 0, first: false };
+    if (c.defend) {
+      rec.streak = won ? rec.streak + 1 : 0;
+      rec.best = Math.max(rec.best, rec.streak);
+      if (won) c.result.prize = C().defend.prize;
+    } else if (won && last) {
+      c.result.first = rec.wins[c.grade] === 0;
+      c.result.prize = prizeOf(s, c.grade);
+      rec.wins[c.grade]++;
+    }
+    s.player.money += c.result.prize;
+    G.state.emit({ type: c.result.champion ? 'contestWon' : won ? 'matchWon' : 'matchLost' });
+  }
+
+  function update(s, dt) {
+    const c = s.contest;
+    if (!c) return;
+    if (c.phase === 'count') {
+      const was = Math.ceil(C().countdown - c.t);
+      c.t += dt;
+      const now = Math.ceil(C().countdown - c.t);
+      if (now <= 0) { c.phase = 'play'; c.t = 0; G.state.emit({ type: 'contestStart' }); }
+      else if (now !== was) G.state.emit({ type: 'contestCount' });
+      return;
+    }
+    if (c.phase !== 'play') return;
+    dt = Math.min(dt, C().time - c.t);
+    c.t += dt;
+    for (const e of K().tick(c.me.kitchen, dt)) G.state.emit({ type: e }); // 音とメロディはアルバイトと同じ
+    K().tick(c.foe.kitchen, dt);
+    G.contestCook.update(c.ai, c.foe, c.orders, dt, () => give(c, c.foe));
+    if (!c.hurried && C().time - c.t <= C().hurryAt) { c.hurried = true; G.state.emit({ type: 'contestHurry' }); }
+    if (C().time - c.t <= 1e-9) finish(s);
+  }
+
+  // 読み込んだとき: 進んでいた大会はなし。記録のおかしい数は 0
+  function restore(s) {
+    s.contest = null;
+    const o = s.contestRecord && typeof s.contestRecord === 'object' ? s.contestRecord : {}, n = (v) => (Number.isInteger(v) && v > 0 ? v : 0);
+    const w = Array.isArray(o.wins) ? o.wins : [];
+    s.contestRecord = { wins: [0, 1, 2].map((i) => n(w[i])), streak: n(o.streak), best: Math.max(n(o.best), n(o.streak)) };
+  }
+
+  G.contest = { newRecord, newCook, champion, canEnter, canDefend, defendStep, prizeOf, start, begin, next, quit, orderOf, comboPoints, points, give, deliver, update, restore, RIVAL_ROUND, TOP };
+})(window.Game = window.Game || {});
+</script>
+<script>
 // ゲーム全体の状態（セーブするのはこれ全部）と、1コマ進める処理
 (function (G) {
   G.rng = G.rng || Math.random;
-  const VERSION = 8;
+  const VERSION = 9;
 
   function create() {
     const c = G.config;
@@ -5896,6 +6386,7 @@ button:disabled { opacity: .45; }
       gachas: {}, gachaPlay: null, figures: {}, streak: { pet: 0, town: 0, food: 0 }, shelves: {}, capsules: [],
       accounts: { burger: { money: 0, upgrades: 0 } }, // お店の口座（第6弾）
       land: {}, ring: 0, rival: G.rival.create(), auction: null, // 土地・マニー・せり（第7弾）
+      stage: null, contest: null, contestRecord: G.contest.newRecord(), // コンテスト（第8弾）
       job: { active: false, counter: null, deliveries: 0, customerId: null, order: null, orderAt: null, stack: [], kitchen: null },
     };
   }
@@ -5920,6 +6411,7 @@ button:disabled { opacity: .45; }
     G.crane.reconcile(s);
     G.gacha.reconcile(s);
     G.figures.reconcile(s);
+    G.stage.reconcile(s);
     G.residents.update(s, dt);
     G.pets.update(s, dt);
     G.shop.update(s, dt);
@@ -5927,6 +6419,7 @@ button:disabled { opacity: .45; }
     G.gacha.update(s, dt);
     G.rival.update(s, dt);
     G.auction.update(s, dt);
+    G.contest.update(s, dt);
   }
 
   // 画面に知らせること（クレーンの結果・ペットのなかよしなど）。セーブしない。main が毎コマ取り出す
@@ -5977,6 +6470,10 @@ button:disabled { opacity: .45; }
       Object.assign(s, { land: {}, ring: 0, rival: G.rival.create() });
       s.version = 8;
     }
+    if (s && s.version === 8 && s.player) {
+      Object.assign(s, { stage: null, contestRecord: G.contest.newRecord() }); // コンテスト（第8弾）
+      s.version = 9;
+    }
     return s;
   }
 
@@ -6005,6 +6502,8 @@ button:disabled { opacity: .45; }
     G.shopGrowth.restore(s); // 口座の数をそろえる
     G.land.restore(s); // 知らない区画・持ち主を取り除く
     G.rival.restore(s);
+    G.stage.restore(s); // 地図の3マスと合わないステージは、取り除いて返金
+    G.contest.restore(s); // 進んでいた大会は終わり（入った代金はのこる）
     s.auction = null; // 進んでいたせりは無かったことに（だれも払わない。マニーのねらいは残る）
     for (const r of s.residents) G.residents.restore(s, r);
     s.job.active = false; // 開き直したらアルバイトは終わっている
@@ -6012,10 +6511,12 @@ button:disabled { opacity: .45; }
     return s;
   }
 
-  // 版 8 に上げて初めて保存する前に、元の文字列を1回だけ残す（移し替えの失敗でまちを失わないため）
+  // 新しい版に上げて初めて保存する前に、元の文字列を1回だけ残す（移し替えの失敗でまちを失わないため）。版 7 までは -v7、版 8 は -v8
   function keepOld(storage, text) {
-    const key = G.config.saveKey + '-v7';
-    try { if (JSON.parse(text).version < 8 && !storage.getItem(key)) storage.setItem(key, text); } catch (e) { /* 残せなくても続ける */ }
+    try {
+      const v = JSON.parse(text).version, key = G.config.saveKey + (v < 8 ? '-v7' : '-v8');
+      if (v < G.state.VERSION && !storage.getItem(key)) storage.setItem(key, text);
+    } catch (e) { /* 残せなくても続ける */ }
   }
 
   // 戻り値 { state, status: 'new' | 'loaded' | 'recovered' }
@@ -6325,7 +6826,7 @@ button:disabled { opacity: .45; }
     }
     // 楽譜の n 番目の 1 文字を、時刻 t に予約する
     function songStep(S, n, t, dest) {
-      const M = G.music, key = S.key, sd = 60 / S.tempo / (S.grid / 4), L = S.leadP, k = n % L.length, tok = L[k], B = S.bar;
+      const M = G.music, key = S.key, sd = 60 / (S.tempo * rate) / (S.grid / 4), L = S.leadP, k = n % L.length, tok = L[k], B = S.bar;
       const kind = S.insts[Math.floor(n / L.length) % S.insts.length]; // 旋律を1回くり返すごとに楽器を替える
       if (tok >= '0' && tok <= '9') {
         let hold = 1;
@@ -6372,11 +6873,14 @@ button:disabled { opacity: .45; }
       const now = ac.currentTime, ahead = now + cfg.music.lookahead;
       for (const [k, sg] of Object.entries(songs)) {
         if (sg.want <= 0 && sg.g.gain.value < 0.003) { sg.g.disconnect(); delete songs[k]; continue; }
-        const S = G.music.SONGS[k], sd = 60 / S.tempo / (S.grid / 4);
+        const S = G.music.SONGS[k], sd = 60 / (S.tempo * rate) / (S.grid / 4);
         if (sg.nextT < now - 0.2) sg.nextT = now + 0.02; // 止まっていたら追いつかずに今から
         while (sg.nextT < ahead) { if (musicVol > 0) songStep(S, sg.n, sg.nextT, sg.g); sg.n++; sg.nextT += sd; }
       }
     }
+    // 曲の速さ（倍）。コンテストの のこり10秒で上げる
+    let rate = 1;
+    const setRate = (x) => { rate = x; };
     // フライヤーのメロディのあいだ、曲を小さくする
     function duck(on) {
       if (!ac) return;
@@ -6395,7 +6899,7 @@ button:disabled { opacity: .45; }
     }
 
     return {
-      unlock, play, loop, music, tick, duck, setLevels,
+      unlock, play, loop, music, tick, duck, setRate, setLevels,
       // 音が実際に耳に届くまでの遅れ（秒）。Android はここが大きい。分からないブラウザでは 0
       latency: () => (ac ? (ac.baseLatency || 0) + (ac.outputLatency || 0) : 0),
       currentKey: () => (G.music.SONGS[current] || G.music.SONGS.town).key,
@@ -6424,7 +6928,7 @@ button:disabled { opacity: .45; }
   };
   const GH = 7; // 文字の高さ（ドット）。送りは字ごと（bake.layout）
 
-  let cv = null, g = null, dot = 1, pops = [], seq = 0;
+  let cv = null, g = null, dot = 1, pops = [], paper = [], seq = 0;
   const charCache = {}, burstCache = {};
 
   function init(canvas) { cv = canvas; g = cv.getContext('2d'); }
@@ -6485,7 +6989,18 @@ button:disabled { opacity: .45; }
     while (pops.length > G.config.feel.maxWords) pops.shift();
   }
 
+  // 紙吹雪（コンテストの優勝）: 上から、ゆれながら落ちる。1度きりで、点滅はしない
+  const PAPERS = ['#f9c22b', '#e83b3b', '#4d9be6', '#1ebc73', '#ffffff', '#905ea9'];
+  function confetti(n = 70) {
+    if (!cv) return;
+    for (let i = 0; i < n; i++) {
+      paper.push({ x: Math.random() * cv.width, y: -4 - Math.random() * cv.height * 0.9, v: 45 + Math.random() * 35, w: 3 + Math.random() * 6, a: Math.random() * 6.28, color: PAPERS[i % PAPERS.length], t: 0 });
+    }
+  }
+
   function update(dt) {
+    for (const p of paper) { p.t += dt; p.y += p.v * dt; }
+    if (paper.length) paper = paper.filter((p) => p.y < cv.height);
     for (const p of pops) p.t += dt;
     pops = pops.filter((p) => p.t < p.T.life);
     seq++;
@@ -6494,6 +7009,10 @@ button:disabled { opacity: .45; }
   function draw() {
     if (!g) return;
     g.clearRect(0, 0, cv.width, cv.height);
+    for (const p of paper) { // ひらひら: 幅が変わる
+      const w = 1 + Math.round(Math.abs(Math.sin(p.a + p.t * 4)) * 2);
+      g.fillStyle = p.color; g.fillRect(Math.round(p.x + Math.sin(p.a + p.t * 2) * p.w), Math.round(p.y), w, 3);
+    }
     for (const p of pops) {
       const T = p.T;
       let ox = 0, oy = 0;
@@ -6521,7 +7040,7 @@ button:disabled { opacity: .45; }
   // 出ている擬音（通しテスト用）
   const words = () => pops.map((p) => ({ word: p.str, size: p.tier }));
 
-  G.fx = { TIER, init, resize, word, update, draw, words };
+  G.fx = { TIER, init, resize, word, confetti, papers: () => paper.length, update, draw, words };
 })(window.Game = window.Game || {});
 </script>
 <script>
@@ -6621,6 +7140,7 @@ button:disabled { opacity: .45; }
       if (rec) L.forEach(([dx, dy], i) => { const id = rec.slots[i]; if (id) g.drawImage(art.mini(id), left + dx, top + dy); });
       return;
     }
+    if (G.stage.isStage(o)) { put(g, art.sprite(o.type + (s.stage ? s.stage.grade : 0)), sx, bottom); return; } // 絵は会場の格で変わる
     if (o.type === 'figureShelf') {
       const c = art.sprite('figureShelf');
       put(g, c, sx, bottom);
@@ -6672,7 +7192,7 @@ button:disabled { opacity: .45; }
     if (r.state === 'eatingIn') mark = 'burger'; // 店の席で食べている（第6弾）
     if (r.state === 'playingMachine') {
       const { x, y } = G.world.parseKey(r.machineKey), o = G.world.objAt(s.world, x, y);
-      if (o) mark = o.type === 'rivalCounter' ? 'coin' : o.type;
+      if (o) mark = o.type === 'rivalCounter' ? 'coin' : r.useFrom ? 'trophy' : o.type; // 観客の席に座っているときは、カップ
     }
     if (mark) put(g, art.mini(mark), px - 10, top + 6);
     if (near && r.happiness) hearts(g, r.happiness, px, top - 1);
@@ -6958,46 +7478,85 @@ button:disabled { opacity: .45; }
 // 右に台所（コップと「そそぐ」「やりなおす」、フライヤーと「いれる/あげる/すてる」・横のポテト）。下に具材とわたす・おわる
 (function (G) {
   const K = () => G.uiKit, S = () => G.sprites, A = () => G.art;
-  let app, els = {}, set;
+  let app, els = {}, set, work;
 
   // ハンバーガーの段: 下から積む（0 が下のパン、いちばん上のパンは上のパン）
   const LAYER = { patty: 'layerPatty', cheese: 'layerCheese', lettuce: 'layerLettuce' };
   const stackImgs = (list) => list.map((id, i) => K().sprite(id === 'bun' ? (i === 0 ? 'layerBunBottom' : 'layerBunTop') : LAYER[id], 2));
 
-  function build(a) {
-    app = a;
-    set = K().differ();
-    const { h, btn, holdBtn, mini } = K();
+  // ---- 作る部品: 注文・つくってるハンバーガー・台所・具材のボタン。アルバイトとコンテスト（uiContest.js）で共用する ----
+  // pre: data-t の頭（コンテストは 'c-'。同じ名前の部品が2つにならないように）。操作は app の同じ関数を呼ぶ
+  // 戻り値 { els, set, update(view) }。view: { order, orderAt, now, stack, kitchen, hasJ, hasF }
+  function bench(app, pre, end) {
+    const { h, btn, holdBtn, mini } = K(), els = {}, set = K().differ(), t = (n) => pre + n;
     const J = S().ingredients;
-    els.order = h('div', { class: 'stack apart', 'data-t': 'order' }); // 注文は具材ごとにすき間を空けて、数えやすく
-    els.sides = h('div', { class: 'sides', 'data-t': 'sides' });
-    els.tip = h('div', { class: 'tipbar', 'data-t': 'tipbar' }, h('i'));
-    els.customer = h('div', { class: 'customer' });
-    els.mine = h('div', { class: 'stack', 'data-t': 'mine' });
-    els.wait = h('div', { class: 'wait' });
-    els.give = btn('{hand} わたす', () => app.deliver(), { class: 'give', 'data-t': 'give' });
+    els.order = h('div', { class: 'stack apart', 'data-t': t('order') }); // 注文は具材ごとにすき間を空けて、数えやすく
+    els.sides = h('div', { class: 'sides', 'data-t': t('sides') });
+    els.tip = h('div', { class: 'tipbar', 'data-t': t('tipbar') }, h('i'));
+    els.mine = h('div', { class: 'stack', 'data-t': t('mine') });
+    els.give = btn('{hand} わたす', () => app.deliver(), { class: 'give', 'data-t': t('give') });
     // 台所: コップ（量・線・ぴったりの帯）と、フライヤー
     els.cupFill = h('i', { class: 'fill' });
-    els.cup = h('div', { class: 'cup', 'data-t': 'cup' }, h('b', { class: 'band' }), els.cupFill, h('u', { class: 'line' }));
-    els.pour = holdBtn('そそぐ', (on) => app.pour(on), { 'data-t': 'pour' });
-    els.empty = btn('やりなおす', () => app.emptyCup(), { 'data-t': 'emptycup' });
+    els.cup = h('div', { class: 'cup', 'data-t': t('cup') }, h('b', { class: 'band' }), els.cupFill, h('u', { class: 'line' }));
+    els.pour = holdBtn('そそぐ', (on) => app.pour(on), { 'data-t': t('pour') });
+    els.empty = btn('やりなおす', () => app.emptyCup(), { 'data-t': t('emptycup') });
     els.juice = h('div', { class: 'kcol' }, els.cup, els.pour, els.empty);
-    els.fryer = h('div', { class: 'fryer', 'data-t': 'fryer' });
-    els.ready = h('div', { class: 'ready', 'data-t': 'ready' });
-    els.fry = btn('', () => app.fryAct(), { 'data-t': 'fry' });
+    els.fryer = h('div', { class: 'fryer', 'data-t': t('fryer') });
+    els.ready = h('div', { class: 'ready', 'data-t': t('ready') });
+    els.fry = btn('', () => app.fryAct(), { 'data-t': t('fry') });
     els.fries = h('div', { class: 'kcol' }, h('div', { class: 'fryrow' }, els.fryer, els.ready), els.fry);
-    els.kitchen = h('div', { class: 'col kitchen' }, h('div', { class: 'title', 'data-t': 'kitchentitle' }, 'だいどころ'), h('div', { class: 'krow' }, els.juice, els.fries));
-    const controls = h('div', { class: 'controls' });
+    els.kitchen = h('div', { class: 'col kitchen' }, h('div', { class: 'title', 'data-t': t('kitchentitle') }, 'だいどころ'), h('div', { class: 'krow' }, els.juice, els.fries));
+    els.controls = h('div', { class: 'controls' });
     for (const id of G.burgerJob.FILLINGS.concat(['bun']).reverse())
-      controls.append(btn(mini(id, 2), () => app.addLayer(id), { 'data-ing': id, 'aria-label': J[id].label }));
-    controls.append(btn('{back} 1つ とる', () => app.removeLayer(), { 'data-t': 'undo' }), els.give,
-      btn('おわる', () => app.endJob(), { class: 'end', 'data-t': 'endjob' }));
+      els.controls.append(btn(mini(id, 2), () => app.addLayer(id), { [`data-${pre}ing`]: id, 'aria-label': J[id].label }));
+    els.controls.append(btn('{back} 1つ とる', () => app.removeLayer(), { 'data-t': t('undo') }), els.give, end);
+
+    function update(v) {
+      const { fill, show } = K(), k = v.kitchen, o = v.order;
+      set('order', o ? o.stack.join() : '', () => { els.order.replaceChildren(...(o ? stackImgs(o.stack) : [])); });
+      // 注文の紙の印: ジュース・ポテト・いす（店で食べる）
+      const sides = o ? ['juice', 'fries', 'eatIn'].filter((id) => o[id]) : [];
+      set('sides', sides.join(), () => {
+        els.sides.replaceChildren(...sides.map((id) => mini(id === 'eatIn' ? 'chair' : id, 2)));
+        show(els.sides, sides.length > 0);
+      });
+      // めやすのバー: 注文が出たときから減る。なくなったら消える（チップがないだけ）
+      const left = o && v.orderAt != null ? Math.max(0, 1 - (v.now - v.orderAt) / G.burgerJob.tipTime(o)) : 0;
+      set('tip', Math.ceil(left * 40), (n) => { els.tip.firstChild.style.width = (n / 40 * 100) + '%'; show(els.tip, n > 0); });
+      set('mine', v.stack.join(), () => { els.mine.replaceChildren(...stackImgs(v.stack)); });
+      set('give', G.burgerJob.canDeliver(v.stack, o, k), (on) => { els.give.disabled = !on; });
+      // 台所（買った機械だけ出す）
+      set('kitchen', `${v.hasJ},${v.hasF}`, () => { show(els.kitchen, v.hasJ || v.hasF); show(els.juice, v.hasJ); show(els.fries, v.hasF); });
+      if (!k) return;
+      set('cup', Math.round(k.cup * 100), (n) => { els.cupFill.style.height = n + '%'; });
+      set('cupPerfect', G.kitchen.isPerfect(k), (on) => els.cup.classList.toggle('perfect', on));
+      set('cupFull', k.cup >= 1, (on) => { els.pour.disabled = on; });
+      set('cupEmpty', k.cup <= 0, (on) => { els.empty.disabled = on; });
+      set('fryer', k.fryer, (id) => {
+        els.fryer.replaceChildren(K().sprite(FRYER[id], 3));
+        els.fryer.className = 'fryer ' + id; // done: 光ってゆれる（音を消していても分かる）
+      });
+      set('ready', k.ready, (n) => els.ready.replaceChildren(...(n ? [mini('fries', 3)] : [])));
+      const [label, off] = fryButton(k);
+      set('fryBtn', label + off, () => { fill(els.fry, label); els.fry.disabled = off; });
+    }
+    return { els, set, update };
+  }
+
+  function build(a) {
+    app = a;
+    const { h, btn } = K();
+    work = bench(app, '', btn('おわる', () => app.endJob(), { class: 'end', 'data-t': 'endjob' }));
+    set = work.set;
+    const w = work.els;
+    els.customer = h('div', { class: 'customer' });
+    els.wait = h('div', { class: 'wait' });
     els.job = h('div', { class: 'job panel' },
       h('div', { class: 'col' }, h('div', { class: 'title' }, 'ちゅうもん'), els.wait,
-        h('div', { class: 'orderrow' }, h('div', { class: 'paper' }, els.customer, els.sides, els.tip), els.order)),
-      h('div', { class: 'col' }, h('div', { class: 'title' }, 'つくってる\nハンバーガー'), els.mine),
-      els.kitchen,
-      controls);
+        h('div', { class: 'orderrow' }, h('div', { class: 'paper' }, els.customer, w.sides, w.tip), w.order)),
+      h('div', { class: 'col' }, h('div', { class: 'title' }, 'つくってる\nハンバーガー'), w.mine),
+      w.kitchen,
+      w.controls);
     K().root().append(els.job);
     return els.job;
   }
@@ -7012,41 +7571,14 @@ button:disabled { opacity: .45; }
   }
 
   function update(s) {
-    const { fill, show, mini } = K();
-    const j = s.job, k = j.kitchen, cust = s.residents.find((r) => r.id === j.customerId), SG = G.shopGrowth;
+    const { fill, show } = K(), SG = G.shopGrowth;
+    const j = s.job, cust = s.residents.find((r) => r.id === j.customerId);
     const waitMsg = j.order ? '' : (s.residents.length ? 'おきゃくさんを まってるよ…' : 'ベッドを おくと\nおきゃくさんが くるよ');
     set('wait', waitMsg, (v) => { fill(els.wait, ...(v ? [v] : [])); show(els.wait, !!v); });
-    set('order', j.order ? j.order.stack.join() : '', () => { els.order.replaceChildren(...(j.order ? stackImgs(j.order.stack) : [])); });
-    // 注文の紙の印: ジュース・ポテト・いす（店で食べる）
-    const sides = j.order ? ['juice', 'fries', 'eatIn'].filter((id) => j.order[id]) : [];
-    set('sides', sides.join(), () => {
-      els.sides.replaceChildren(...sides.map((id) => mini(id === 'eatIn' ? 'chair' : id, 2)));
-      show(els.sides, sides.length > 0);
-    });
-    // めやすのバー: 注文が出たときから減る。なくなったら消える（チップがないだけ）
-    const left = j.order && j.orderAt != null ? Math.max(0, 1 - (s.time - j.orderAt) / G.burgerJob.tipTime(j.order)) : 0;
-    set('tip', Math.ceil(left * 40), (v) => { els.tip.firstChild.style.width = (v / 40 * 100) + '%'; show(els.tip, v > 0); });
     set('cust', cust ? cust.id + cust.name : '', () => fill(els.customer, ...(cust ? [A().personImg(cust.look, { scale: 2, outfit: G.clothes.worn(cust) }), cust.name] : [])));
-    set('mine', j.stack.join(), () => { els.mine.replaceChildren(...stackImgs(j.stack)); });
-    set('give', G.burgerJob.canDeliver(j.stack, j.order, k), (v) => { els.give.disabled = !v; });
-    // 台所（買った機械だけ出す）
     const hasJ = SG.has(s, 'burger', 'juice'), hasF = SG.has(s, 'burger', 'fries');
-    set('kitchen', `${hasJ},${hasF}`, () => {
-      show(els.kitchen, hasJ || hasF); show(els.juice, hasJ); show(els.fries, hasF);
-      els.job.classList.toggle('withKitchen', hasJ || hasF);
-    });
-    if (!k) return;
-    set('cup', Math.round(k.cup * 100), (v) => { els.cupFill.style.height = v + '%'; });
-    set('cupPerfect', G.kitchen.isPerfect(k), (v) => els.cup.classList.toggle('perfect', v));
-    set('cupFull', k.cup >= 1, (v) => { els.pour.disabled = v; });
-    set('cupEmpty', k.cup <= 0, (v) => { els.empty.disabled = v; });
-    set('fryer', k.fryer, (v) => {
-      els.fryer.replaceChildren(K().sprite(FRYER[v], 3));
-      els.fryer.className = 'fryer ' + v; // done: 光ってゆれる（音を消していても分かる）
-    });
-    set('ready', k.ready, (v) => els.ready.replaceChildren(...(v ? [mini('fries', 3)] : [])));
-    const [label, off] = fryButton(k);
-    set('fryBtn', label + off, () => { fill(els.fry, label); els.fry.disabled = off; });
+    set('withKitchen', hasJ || hasF, (v) => els.job.classList.toggle('withKitchen', v));
+    work.update({ order: j.order, orderAt: j.orderAt, now: s.time, stack: j.stack, kitchen: j.kitchen, hasJ, hasF });
   }
 
   // ---- おみせを そだてる（1節） ----
@@ -7083,7 +7615,7 @@ button:disabled { opacity: .45; }
     refresh();
   }
 
-  G.uiJob = { build, update, openGrow, stackImgs };
+  G.uiJob = { build, bench, update, openGrow, stackImgs, FRYER };
 })(window.Game = window.Game || {});
 </script>
 <script>
@@ -7169,6 +7701,159 @@ button:disabled { opacity: .45; }
 })(window.Game = window.Game || {});
 </script>
 <script>
+// コンテストの画面（第8弾 6節）: 大会の表 → 相手の紹介 → 3・2・1 → 試合 → 結果。
+// 試合は、アルバイトと同じ部品（uiJob.js の bench）の上に、点・のこり時間・相手のようすの帯をのせる。
+// 操作は app.contestStart（grade, defend）・contestBegin・contestNext・contestQuit・contestClose・stageUpgrade（main.js）
+(function (G) {
+  const K = () => G.uiKit, A = () => G.art, C = () => G.config.contest, CT = () => G.contest;
+  let app, els = {}, set, work, asking = null;
+
+  const face = (o, scale) => A().personImg(o.look, { scale, outfit: o.outfit });
+  const meFace = (s, scale) => A().personImg(G.hair.look(s), { scale, outfit: s.outfit });
+  // 料理人のくせ（すきができる所）
+  const habit = (f) => (f.burnEvery ? '{fries} よく こがす' : f.overEvery ? '{juice} いれすぎる' : 'すきが ない');
+
+  function build(a) {
+    app = a;
+    set = K().differ();
+    const { h, btn } = K();
+    work = G.uiJob.bench(app, 'c-', btn('おわる', () => askQuit(), { class: 'end', 'data-t': 'c-quit' }));
+    const w = work.els;
+    els.myFace = h('div', { class: 'cface kid' });
+    els.myScore = h('div', { class: 'cscore', 'data-t': 'myscore' });
+    els.combo = h('div', { class: 'ccombo', 'data-t': 'mycombo' });
+    els.time = h('div', { class: 'pill ctime', 'data-t': 'contesttime' });
+    els.crowd = h('div', { class: 'crowd', 'data-t': 'crowd' });
+    els.foeFace = h('div', { class: 'cface' });
+    els.foeScore = h('div', { class: 'cscore', 'data-t': 'foescore' });
+    els.foeStack = h('div', { class: 'cfoe', 'data-t': 'foestack' });
+    els.foeFryer = h('div', { class: 'cfoe', 'data-t': 'foefryer' });
+    els.nexts = h('div', { class: 'nexts', 'data-t': 'nextorders' });
+    els.count = h('div', { class: 'ccount', 'data-t': 'countdown' });
+    els.match = h('div', { class: 'job panel withKitchen match' },
+      h('div', { class: 'cband' },
+        h('div', { class: 'cside' }, els.myFace, h('div', { class: 'ccol' }, els.myScore, els.combo)),
+        h('div', { class: 'cmid' }, els.time, els.crowd),
+        h('div', { class: 'cside right' }, h('div', { class: 'ccol' }, els.foeScore, h('div', { class: 'cstat' }, els.foeStack, els.foeFryer)), els.foeFace)),
+      h('div', { class: 'col' },
+        h('div', { class: 'orderrow' }, h('div', { class: 'paper' }, w.sides, w.tip), w.order, els.nexts)),
+      h('div', { class: 'col' }, w.mine),
+      w.kitchen, w.controls, els.count);
+    els.card = h('div', { class: 'ccard panel' });
+    els.root = h('div', { class: 'contest', style: 'display:none' }, els.match, els.card);
+    K().root().append(els.root);
+    return els.root;
+  }
+
+  // 「おわる」は、確かめてから
+  function askQuit() {
+    if (asking) return;
+    const { h, btn, modal } = K(), c = app.s.contest;
+    const close = () => { if (asking) { asking.close(); asking = null; } };
+    asking = modal(h('div', { class: 'title' }, 'たいかいを やめる？'),
+      h('div', {}, c && c.defend ? 'れんしょうは 0に もどるよ' : 'たいかいは ここで おしまいに なるよ'),
+      h('div', { class: 'menurow wide' },
+        btn('つづける', close, { class: 'hot', 'data-t': 'quitno' }),
+        btn('やめる', () => { close(); app.contestQuit(); }, { 'data-t': 'quityes' })));
+  }
+
+  // ---- 大会の表 ----
+  function table(s) {
+    const { h, btn } = K(), L = C(), top = s.stage.grade, rec = s.contestRecord;
+    const cols = L.grades.map((g, i) => {
+      const won = rec.wins[i] > 0, open = i <= top;
+      const kids = [h('div', { class: 'title gwin' + (won ? '' : ' none'), 'data-won': won ? i : '' }, (won ? '{trophy} ' : '') + g.label)];
+      if (open) kids.push(...g.foes.map((f, n) => h('div', {}, `${n === CT().RIVAL_ROUND ? '{rival}' : n + 1} ${habit(f)}`)));
+      kids.push(h('div', {}, `しょうきん {coin}${CT().prizeOf(s, i)}`), h('div', {}, `だいきん ${g.pay}ばい`));
+      if (open) kids.push(btn('でる', () => app.contestStart(i), { class: 'hot', 'data-grade': i }));
+      else if (i === top + 1) {
+        kids.push(btn(['かいじょうを', 'りっぱに する', `{coin} ${g.cost}`], () => app.stageUpgrade(), { 'data-t': 'stageup', class: 'gup' + (s.player.money < g.cost ? ' dim' : '') }));
+      } else kids.push(h('div', { class: 'gwait' }, 'まだ ひらけないよ'));
+      return h('div', { class: 'gcol pill' + (open ? '' : ' shut') }, ...kids);
+    });
+    // チャンピオンなら、さいふの代わりに防衛戦の記録とボタン
+    const mid = CT().canDefend(s)
+      ? [h('span', { 'data-t': 'record' }, `{star} ${rec.streak}れんしょう　さいこう ${rec.best}`), btn('ぼうえいせん', () => app.contestStart(CT().TOP, true), { class: 'hot', 'data-t': 'defend' })]
+      : [h('span', { class: 'pill' }, `{coin} ${s.player.money}`)];
+    return [h('div', { class: 'shead' }, h('div', { class: 'title' }, '{burger} コンテスト'), ...mid,
+      btn('とじる', () => app.contestClose(), { 'data-t': 'closecontest' })),
+    h('div', { class: 'gcols' }, ...cols)];
+  }
+
+  // ---- 相手の紹介 ----
+  function intro(s) {
+    const { h, btn, T } = K(), c = s.contest, f = c.foes[c.round];
+    return [h('div', { class: 'title' }, c.defend ? C().defend.label : `${C().grades[c.grade].label}　${c.round + 1}かいせん`),
+      h('div', { class: 'vs' },
+        h('div', { class: 'vcol' }, meFace(s, 3), 'キミ'),
+        h('div', { class: 'vmid' }, T('たい', { scale: 2 })),
+        h('div', { class: 'vcol' }, face(f, 3), f.name),
+        h('div', { class: 'vtext' }, ...(f.from ? [h('div', {}, f.from)] : []), h('div', { class: 'pill' }, T(`「${f.line}」`, { wrap: 14 })),
+          h('div', { 'data-t': 'habit' }, `くせ: ${habit(f)}`))),
+      h('div', { class: 'menurow wide' },
+        btn('やめる', () => app.contestQuit(), { 'data-t': 'introquit' }),
+        btn('はじめる', () => app.contestBegin(), { class: 'hot', 'data-t': 'contestbegin' }))];
+  }
+
+  // ---- 結果・表彰 ----
+  function result(s) {
+    const { h, btn, T, mini } = K(), c = s.contest, r = c.result, f = c.foes[c.round];
+    const title = r.champion ? (c.defend ? 'まもりきった！' : 'ゆうしょう！') : r.won ? 'かった！' : 'おしい！ まけちゃった';
+    const cell = (v, cls = '') => h('div', { class: cls }, v);
+    const row = (label, key) => [cell(String(c.me[key]), 'num'), cell(label, 'lab'), cell(String(c.foe[key]), 'num')];
+    const money = [h('div', { 'data-t': 'matchcoins' }, `おきゃくさんから {coin} ${c.matchCoins}`)];
+    if (r.prize) money.push(h('div', { class: 'pill prize', 'data-t': 'prize' }, `${r.first ? 'はじめての ゆうしょう！ ' : ''}しょうきん {coin} ${r.prize}`));
+    if (c.defend) money.push(h('div', {}, `{star} ${s.contestRecord.streak}れんしょう　さいこう ${s.contestRecord.best}`));
+    const go = btn(r.over ? 'おわる' : 'つぎの あいてへ', () => app.contestNext(), { class: 'hot', 'data-t': 'contestnext' });
+    // 試合の終わりぎわの連打で、結果をとばさないように、少し待ってから押せる
+    go.disabled = true;
+    setTimeout(() => { go.disabled = false; }, 700);
+    return [h('div', { class: 'title', 'data-t': 'resulttitle' }, ...(r.champion ? [mini('trophy', 3)] : []), T(title, { scale: 2 }), ...(r.champion ? [mini('trophy', 3)] : [])),
+      h('div', { class: 'rtable' },
+        h('div', { class: 'vcol' }, meFace(s, 2), 'キミ'),
+        h('div', { class: 'rgrid' }, ...row('てんすう', 'score'), ...row('わたした かず', 'served'), ...row('ぴったり', 'perfect'), ...row('さいこう コンボ', 'bestCombo')),
+        h('div', { class: 'vcol' }, face(f, 2), f.name)),
+      h('div', { class: 'rmoney' }, ...money), go];
+  }
+
+  // ---- 試合 ----
+  // 後ろの2件: 段の数・ジュース・ポテト
+  const nextCard = (o) => K().h('div', { class: 'pill nextcard' }, `{burger}${o.stack.length}`,
+    K().h('div', { class: 'cstat' }, ...['juice', 'fries'].filter((id) => o[id]).map((id) => K().mini(id))));
+
+  function match(s) {
+    const { fill, show, T, mini, sprite } = K(), c = s.contest, foe = c.foes[c.round], me = c.me;
+    set('faces', c.me, () => {
+      els.myFace.replaceChildren(meFace(s, 2)); els.foeFace.replaceChildren(face(foe, 2)); els.foeFace.classList.toggle('kid', foe.look.body === 'kid');
+      els.crowd.replaceChildren(...c.audience.map((r) => K().h('span', { class: r.look.body === 'kid' ? 'kid' : '' }, face(r, 1))));
+    });
+    set('myScore', me.score, (v) => fill(els.myScore, T(`${v}てん`, { scale: 2 })));
+    set('combo', me.combo, (v) => fill(els.combo, v >= 2 ? `{star} ${v}コンボ` : 'キミ'));
+    set('foeScore', c.foe.score, (v) => fill(els.foeScore, T(`${v}てん`, { scale: 2 })));
+    set('foeStack', c.foe.stack.length, (v) => fill(els.foeStack, `{burger}${v}`));
+    set('foeFryer', c.foe.kitchen.ready ? 'ready' : c.foe.kitchen.fryer, (v) => els.foeFryer.replaceChildren(v === 'ready' ? mini('fries') : sprite(G.uiJob.FRYER[v])));
+    const left = c.phase === 'play' ? Math.ceil(C().time - c.t - 1e-9) : C().time;
+    set('time', left, (v) => { fill(els.time, `のこり ${v}`); els.time.classList.toggle('hurry', v <= C().hurryAt); });
+    set('nexts', c.orders[me.index], () => els.nexts.replaceChildren(...c.orders.slice(me.index + 1, me.index + 1 + C().ahead).map(nextCard)));
+    const n = c.phase === 'count' ? Math.ceil(C().countdown - c.t) : 0;
+    set('count', n, (v) => { show(els.count, v > 0); if (v > 0) fill(els.count, T(String(v), { scale: 8, color: A().PAPER, outline: A().INK })); });
+    work.update({ order: CT().orderOf(c, me), orderAt: me.orderAt, now: c.phase === 'play' ? c.t : 0, stack: me.stack, kitchen: me.kitchen, hasJ: true, hasF: true });
+  }
+
+  function update(s) {
+    const { show } = K(), c = s.contest, playing = !!c && (c.phase === 'count' || c.phase === 'play');
+    set('playing', playing, (v) => { show(els.match, v); show(els.card, !v); });
+    if (playing) { match(s); return; }
+    if (asking) { asking.close(); asking = null; } // やめるか聞いているあいだに、時間になった
+    if (!c && !s.stage) return;
+    const key = c ? `${c.phase},${c.round},${c.grade}` : `table,${s.player.money},${s.stage.grade},${s.contestRecord.wins},${s.contestRecord.streak}`;
+    set('card', key, () => { els.card.dataset.phase = c ? c.phase : 'table'; els.card.replaceChildren(...(!c ? table(s) : c.phase === 'intro' ? intro(s) : result(s))); });
+  }
+
+  G.uiContest = { build, update };
+})(window.Game = window.Game || {});
+</script>
+<script>
 // 画面の上に重ねる表示（DOM）: 上の表示・ボタン・つくるパレット・アルバイト画面・メニュー・ペットやさん・かぐやさん
 // ・クレーンゲームの画面・ならべるの画面・ガシャの画面・かざる・あげる・ずかん
 // 絵と文字は、すべて art.img / art.text（ドット絵）で出す。DOM に普通の文字は置かない（ドット絵の設計書 4節）
@@ -7229,7 +7914,8 @@ button:disabled { opacity: .45; }
     els.gachaSpin = btn('{capsule} まわす', () => app.gachaOpen(), { 'data-t': 'gachaspin' });
     els.decorate = btn('{frame} かざる', () => openDecorate(), { 'data-t': 'decorate' });
     els.auctionGo = btn('', () => app.auctionOpen(), { class: 'hot', 'data-t': 'auctiongo' });
-    els.actions.append(els.auctionGo, els.talk, els.giveFig, els.buy, els.toGo, els.work, els.grow, els.eat, els.petShop, els.pat, els.feed, els.follow,
+    els.contestGo = btn('{trophy} コンテスト', () => app.contestOpen(), { class: 'hot', 'data-t': 'contestgo' });
+    els.actions.append(els.contestGo, els.auctionGo, els.talk, els.giveFig, els.buy, els.toGo, els.work, els.grow, els.eat, els.petShop, els.pat, els.feed, els.follow,
       els.furnShop, els.rivalShop, els.furnAct, els.stash, els.takeOut, els.cranePlay, els.craneStock, els.gachaSpin, els.decorate);
     root.append(els.actions);
 
@@ -7241,6 +7927,7 @@ button:disabled { opacity: .45; }
 
     els.auction = G.uiAuction.build(app); // せりの画面は uiAuction.js
     els.job = G.uiJob.build(app); // アルバイトの画面は uiJob.js
+    els.contest = G.uiContest.build(app); // コンテストの画面は uiContest.js
     buildCrane();
     buildStock();
     buildGacha();
@@ -7273,6 +7960,13 @@ button:disabled { opacity: .45; }
       els.craneTool = toolBtn('crane', mini('crane', 2), 'クレーン', costText(G.config.craneCost));
       els.palette.append(els.craneTool);
       last.craneAfford = undefined;
+      // コンテストの ステージ（マニーの店がそろったら出る）。はじめは会場代がかかり、動かすのは無料
+      els.stageTool = null;
+      if (G.stage.open(app.s)) {
+        els.stageTool = toolBtn('stage', mini('stage', 2), 'コンテストの ステージ', app.s.stage ? '（うごかす）' : costText(G.stage.nextCost(app.s)));
+        els.palette.append(els.stageTool);
+        last.stageAfford = undefined;
+      }
       els.palette.append(btn(mini('chair', 2), () => openFurnitureTab(), { 'data-t': 'furntab', 'aria-label': 'かぐ' }));
       els.palette.append(btn(mini('capsule', 2), () => { tab = 'gacha'; buildPalette(); }, { 'data-t': 'gachatab', 'aria-label': 'ガシャ' }));
     } else if (tab === 'gacha') {
@@ -7580,6 +8274,7 @@ button:disabled { opacity: .45; }
     });
     set('rival', s.rival.here ? s.rival.money : null, (v) => { show(els.rival, v !== null); if (v !== null) fill(els.rival, `{rival} ${v}`); });
     set('unlocked', s.unlocked.join(), () => { if (tab !== 'gacha') buildPalette(); });
+    set('stageTool', `${G.stage.open(s)},${!!s.stage}`, () => { if (tab === 'parts') buildPalette(); });
     set('hunger', Math.ceil(p.hunger), (v) => {
       els.bar.firstChild.style.width = (v / G.config.hungerMax * 100) + '%';
       els.bar.classList.toggle('empty', v <= 0);
@@ -7593,9 +8288,11 @@ button:disabled { opacity: .45; }
       show(els.stock, m === 'stock');
       show(els.gacha, m === 'gacha');
       show(els.auction, m === 'auction');
+      show(els.contest, m === 'contest');
       show(els.actions, m === 'walk');
     });
     if (els.craneTool) set('craneAfford', p.money >= G.config.craneCost, (v) => els.craneTool.classList.toggle('dim', !v));
+    if (els.stageTool) set('stageAfford', !!s.stage || p.money >= G.stage.nextCost(s), (v) => els.stageTool.classList.toggle('dim', !v));
     if (tab === 'gacha' && els.gachaTools) set('gachaAfford', p.money >= G.config.gachaCost, (v) => els.gachaTools.forEach((b) => b.classList.toggle('dim', !v)));
     set('tool', app.tool, (t) => {
       for (const b of els.palette.children) b.classList.toggle('on', b.dataset.tool === t);
@@ -7611,6 +8308,7 @@ button:disabled { opacity: .45; }
         if (v) fill(els.auctionGo, aimed ? '{rival} せりに くわわる' : `{hand} せりに かける　{coin} ${G.land.minPrice(land)}`);
       });
       set('landDim', land ? !!G.auction.block(s, land) : false, (v) => els.auctionGo.classList.toggle('dim', v));
+      set('contestGo', G.stage.near(s), (v) => show(els.contestGo, v));
       set('near', !!near || !!G.rival.near(s), (v) => show(els.talk, v));
       set('counter', !!counter, (v) => { show(els.buy, v); show(els.work, v); show(els.toGo, v); show(els.grow, v); });
       set('price', G.config.burgerPrice, (v) => {
@@ -7650,6 +8348,7 @@ button:disabled { opacity: .45; }
 
     if (mode === 'job') G.uiJob.update(s);
     if (mode === 'auction' && s.auction) G.uiAuction.update(s);
+    if (mode === 'contest') G.uiContest.update(s);
 
     // せりの画面では、前のお知らせを残さない（値段にかぶる）
     if (app.toastUntil && (performance.now() > app.toastUntil || mode === 'auction')) { app.toastUntil = 0; show(els.toast, false); }
@@ -7675,8 +8374,8 @@ button:disabled { opacity: .45; }
     setTimeout(() => e.remove(), (items.length * step + 1.4) * 1000);
   }
 
-  function pop(text) {
-    const e = h('div', { class: 'pop' }, T(text, { color: A().PAPER, outline: A().INK, scale: 2 }));
+  function pop(text, cls = '') {
+    const e = h('div', { class: 'pop ' + cls }, T(text, { color: A().PAPER, outline: A().INK, scale: 2 }));
     root.append(e);
     setTimeout(() => e.remove(), 1000);
   }
@@ -7890,6 +8589,9 @@ button:disabled { opacity: .45; }
     rival: 'マニーの とちだよ',
     account: 'おみせの おかねを さいふに うつそう',
     shopCounter: 'おみせの カウンターは けせないよ',
+    stageLand: 'ステージは じぶんの まちに おいてね',
+    stageBusy: 'よこに 3マス あいている ところに おいてね',
+    stageKeep: 'ステージの うえには おけないよ',
     aimed: 'いまは マニーが ほかの とちを ねらってるよ',
   };
   const coin = () => '{coin}';
@@ -7912,6 +8614,7 @@ button:disabled { opacity: .45; }
   function setMode(m) {
     app.mode = m;
     G.input.reset();
+    G.feel.tempo(1);
     G.feel.music(m);
     persist();
   }
@@ -7923,7 +8626,10 @@ button:disabled { opacity: .45; }
 
   app.onTap = (t) => {
     if (app.mode !== 'build') return;
-    const s = app.s, no = G.land.buildBlock(s, t.x, t.y) || (G.rivalShops.guards(s, t.x, t.y, app.tool) ? 'shopCounter' : null);
+    if (app.tool === 'stage') { placeStage(t); return; }
+    const s = app.s, onStage = app.tool !== 'erase' && G.world.baseOf(app.tool) !== 'floor' && G.stage.isStage(G.world.objAt(s.world, t.x, t.y));
+    if (onStage) { G.ui.toast(MSG.stageKeep); feel('nope'); return; }
+    const no = G.land.buildBlock(s, t.x, t.y) || (G.rivalShops.guards(s, t.x, t.y, app.tool) ? 'shopCounter' : null);
     if (no) { G.ui.toast(MSG[no]); feel('nope'); return; } // 人の土地: 置く・けす・クレーン・ガシャの全部をここで断る
     const gacha = G.gachaLogic.isMachine(app.tool);
     const res = app.tool === 'erase' ? G.world.erase(s.world, t.x, t.y)
@@ -7935,9 +8641,20 @@ button:disabled { opacity: .45; }
     if (app.tool === 'crane' && res.ok && !res.same) G.ui.pop(`-${G.config.craneCost} ${coin()}`);
     if (gacha && res.ok && !res.same) G.ui.pop(`-${G.config.gachaCost} ${coin()}`);
     // 台を消した・上書きしたら、建てたお金がもどる
-    const refund = G.crane.reconcile(s) + G.gacha.reconcile(s) + (res.refund || 0);
+    const refund = G.crane.reconcile(s) + G.gacha.reconcile(s) + G.stage.reconcile(s) + (res.refund || 0);
     if (refund) setTimeout(() => G.ui.pop(`+${refund} ${coin()}`), res.ok && !res.same && (gacha || app.tool === 'crane') ? 500 : 0);
   };
+
+  // コンテストの ステージを置く・動かす（第8弾 1節）。さわったマスが、3マスのまん中
+  function placeStage(t) {
+    const res = G.stage.place(app.s, t.x, t.y);
+    if (!res.ok) { G.ui.toast(MSG[res.why]); feel('nope'); return; }
+    if (res.same) return;
+    if (res.moved) { feel('place', t); return; }
+    G.ui.pop(`-${res.cost} ${coin()}`);
+    G.ui.toast('ステージが できたよ！ となりに いくと コンテストに でられるよ', 4000);
+    feel('stageUp', t);
+  }
 
   const say = (text, ms = 3000) => G.ui.toast(`${G.config.rival.name}「${text}」`, ms);
   // せり（第7弾 3節）
@@ -7986,17 +8703,26 @@ button:disabled { opacity: .45; }
   // 台所の音を止める（アルバイトを終えた・カウンターがなくなった）
   const quietKitchen = () => { for (const n of ['fryDone', 'fry', 'pour']) G.feel.stop(n); app.pourOn = false; };
   app.endJob = () => { G.shop.endJob(app.s); quietKitchen(); setMode('walk'); };
+  // いま作っている所（{ stack, kitchen }）: アルバイトか、コンテストの試合。作れないときは null
+  const bench = () => {
+    if (app.mode === 'contest') { const c = app.s.contest; return c && c.phase === 'play' ? c.me : null; }
+    return app.s.job.order ? app.s.job : null;
+  };
+  const part = (t) => (app.mode === 'contest' ? `[data-t=c-${t}]` : `[data-t=${t}]`); // その画面の部品
   app.addLayer = (id) => {
-    if (!app.s.job.order) return;
-    G.burgerJob.addLayer(app.s.job.stack, id);
-    feel('layer', '[data-t=mine]', { n: app.s.job.stack.length });
+    const b = bench();
+    if (!b) return;
+    G.burgerJob.addLayer(b.stack, id);
+    feel('layer', part('mine'), { n: b.stack.length });
   };
   app.removeLayer = () => {
-    const n = app.s.job.stack.length;
-    G.burgerJob.removeLayer(app.s.job.stack);
-    if (n) feel('unlayer', '[data-t=mine]', { n });
+    const b = bench(), n = b ? b.stack.length : 0;
+    if (!n) return;
+    G.burgerJob.removeLayer(b.stack);
+    feel('unlayer', part('mine'), { n });
   };
   app.deliver = () => {
+    if (app.mode === 'contest') { contestDeliver(); return; }
     const res = G.shop.deliver(app.s);
     if (!res.ok) { feel('nope'); return; }
     // 内訳を1つずつ出す（第6弾 4節）
@@ -8006,22 +8732,54 @@ button:disabled { opacity: .45; }
   const PART = { burger: '{burger}', juice: '{juice}', perfect: 'ぴったり', fries: '{fries}', fast: 'はやい', eatIn: '{chair}' };
 
   // 台所（第6弾 2節）: そそぐ（押しているあいだ）・やりなおす・フライヤー（いれる/あげる/すてる）
-  const kitchen = () => app.s.job.kitchen;
+  const kitchen = () => { if (app.mode !== 'contest') return app.s.job.kitchen; const b = bench(); return b && b.kitchen; };
   app.pour = (on) => {
     const k = kitchen();
     if (!k) return;
     const was = k.pouring;
     G.kitchen.setPour(k, on);
     if (k.pouring && !app.pourOn) { app.pourOn = true; feel('pour'); }
-    if (!on && was) { G.feel.stop('pour'); app.pourOn = false; if (G.kitchen.isPerfect(k)) feel('perfect', '[data-t=kitchentitle]'); } // コップを隠さないように
+    if (!on && was) { G.feel.stop('pour'); app.pourOn = false; if (G.kitchen.isPerfect(k)) feel('perfect', part('kitchentitle')); } // コップを隠さないように
   };
   app.emptyCup = () => { const k = kitchen(); if (k) G.kitchen.emptyCup(k); };
   app.fryAct = () => {
     const k = kitchen();
     if (!k) return;
-    if (k.fryer === 'done') { G.kitchen.fryUp(k); G.feel.stop('fryDone'); feel('fryUp', '[data-t=fryer]'); }
+    if (k.fryer === 'done') { G.kitchen.fryUp(k); G.feel.stop('fryDone'); feel('fryUp', part('fryer')); }
     else if (k.fryer === 'burnt') G.kitchen.dump(k);
-    else if (G.kitchen.fryIn(k)) { feel('fryIn', '[data-t=fryer]'); feel('fry'); }
+    else if (G.kitchen.fryIn(k)) { feel('fryIn', part('fryer')); feel('fry'); }
+  };
+
+  // コンテスト（第8弾）
+  app.contestOpen = () => { if (G.stage.near(app.s)) { setMode('contest'); app.toastUntil = Math.min(app.toastUntil, 1); } }; // 前のお知らせは残さない（表にかぶる）
+  app.contestClose = () => setMode('walk');
+  app.contestStart = (grade, defend) => { if (!G.contest.start(app.s, grade, { defend }).ok) feel('nope'); };
+  app.contestBegin = () => G.contest.begin(app.s);
+  app.contestNext = () => { G.contest.next(app.s); persist(); };
+  app.contestQuit = () => { G.contest.quit(app.s); quietKitchen(); G.feel.tempo(1); persist(); };
+  app.stageUpgrade = () => {
+    const res = G.stage.upgrade(app.s);
+    if (!res.ok) { G.ui.toast(MSG[res.why]); feel('nope'); return; }
+    G.ui.pop(`-${res.cost} ${coin()}`);
+    feel('stageUp', '.ccard .title');
+    persist();
+  };
+  function contestDeliver() {
+    const res = G.contest.deliver(app.s);
+    if (!res.ok) { feel('nope'); return; }
+    // 試合は時間との勝負なので、内訳は並べず、点と代金を1行で上のほうに
+    G.ui.pop(`+${G.burgerJob.sum(res.parts)}てん　+${res.coins} ${coin()}`, 'high');
+    if (res.combo >= 2) feel('combo', part('mine'), { n: res.combo });
+    else feel('deliver', part('mine'), { count: 1, fast: res.fast });
+  }
+  const over = (name) => () => { quietKitchen(); G.feel.tempo(1); feel(name, '.ccard .title'); persist(); };
+  const CONTEST = {
+    contestCount: () => feel('contestCount'),
+    contestStart: () => feel('contestStart', '[data-t=contesttime]'),
+    contestHurry: () => { feel('contestHurry', '[data-t=contesttime]'); G.feel.tempo(G.config.contest.hurryTempo); },
+    matchWon: over('matchWon'),
+    matchLost: over('matchLost'),
+    contestWon: () => { over('contestWon')(); G.fx.confetti(); },
   };
 
   // おみせを そだてる（第6弾 1節）
@@ -8259,9 +9017,10 @@ button:disabled { opacity: .45; }
     if (e.type === 'gachaOut') feel('capsule', '[data-t=gachacap]');
     if (e.type === 'eatIn') feel('eatIn', { x: e.x, y: e.y });
     // フライヤー: 揚がったらメロディ（fryWindow のあいだ）、焦げたら止める
-    if (e.type === 'fryDone') { G.feel.stop('fry'); feel('fryDone', '[data-t=fryer]', { for: G.config.fryWindow }); }
-    if (e.type === 'burnt') { G.feel.stop('fryDone'); feel('burnt', '[data-t=fryer]'); }
+    if (e.type === 'fryDone') { G.feel.stop('fry'); feel('fryDone', part('fryer'), { for: G.config.fryWindow }); }
+    if (e.type === 'burnt') { G.feel.stop('fryDone'); feel('burnt', part('fryer')); }
     if (LAND[e.type]) LAND[e.type](e);
+    if (CONTEST[e.type]) CONTEST[e.type](e);
     if (e.type !== 'crane') return;
     if (!e.caught) { G.ui.toast('あとちょっと！'); feel('miss', '.crane .title'); return; }
     const label = prizeLabel(e.id);
@@ -8298,7 +9057,9 @@ button:disabled { opacity: .45; }
     }
     G.state.tick(s, dt);
     if (app.mode === 'job' && !s.job.active) { quietKitchen(); setMode('walk'); } // カウンターが消えたなど
-    if (app.pourOn && !(s.job.kitchen && s.job.kitchen.pouring)) { app.pourOn = false; G.feel.stop('pour'); } // 満タンで止まった
+    if (app.mode === 'contest' && !s.stage) { quietKitchen(); setMode('walk'); } // ステージが消えた
+    const k = kitchen();
+    if (app.pourOn && !(k && k.pouring)) { app.pourOn = false; G.feel.stop('pour'); } // 満タンで止まった
     if ((app.mode === 'crane' || app.mode === 'stock') && !s.cranePlay) setMode('walk'); // 遊び終わった・台が消えた
     if (app.mode === 'gacha' && !s.gachaPlay) setMode('walk'); // 台が消えた
     if (app.mode === 'auction' && !s.auction) { // せりが終わった。結果の画面が閉じてから知らせる
