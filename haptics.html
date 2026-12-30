@@ -115,6 +115,56 @@ textarea { width: 100%; height: 120px; box-sizing: border-box; font: 12px monosp
       { id: 'turtle',   label: 'かめ',       price: 15, move: 'slow' },
     ],
 
+    // ゆか・かべの やさん（第7弾 4節）の品物。並ぶ順。base: どの部品の柄か。買うと、つくるモードで無料で何個でも置ける
+    patterns: [
+      { id: 'floorCheck', base: 'floor', label: 'しろくろの ゆか', price: 50 },
+      { id: 'wallBrick',  base: 'wall',  label: 'れんがの かべ',   price: 80 },
+      { id: 'doorBrick',  base: 'door',  label: 'れんがの ドア',   price: 50 },
+      { id: 'floorStone', base: 'floor', label: 'いしの みち',     price: 100 },
+      { id: 'wallWood',   base: 'wall',  label: 'まるたの かべ',   price: 120 },
+      { id: 'doorWood',   base: 'door',  label: 'まるたの ドア',   price: 80 },
+      { id: 'floorHeart', base: 'floor', label: 'ハートの ゆか',   price: 180 },
+      { id: 'wallCandy',  base: 'wall',  label: 'おかしの かべ',   price: 250 },
+      { id: 'doorCandy',  base: 'door',  label: 'おかしの ドア',   price: 150 },
+      { id: 'floorStar',  base: 'floor', label: 'ほしぞらの ゆか', price: 300 },
+    ],
+
+    // ようふく やさん・えほん やさん（第7弾 段階4）の品物。並ぶ順。服の絵は sprites-clothes.js、お話は books.js
+    clothes: [
+      { id: 'clothStripe', label: 'しましま シャツ',   price: 50 },
+      { id: 'clothStar',   label: 'ほしの シャツ',     price: 80 },
+      { id: 'clothDress',  label: 'ワンピース',        price: 100 },
+      { id: 'clothSoccer', label: 'サッカーの ふく',   price: 120 },
+      { id: 'clothRain',   label: 'あまがっぱ',        price: 150 },
+      { id: 'clothNinja',  label: 'にんじゃ',          price: 200 },
+      { id: 'clothKing',   label: 'おうさま',          price: 250 },
+      { id: 'clothDino',   label: 'きょうりゅう',      price: 300 },
+    ],
+    // かみがた やさん: style は髪型（sprites-people.js の HAIR）、color は髪の色（HAIR_COLORS の番号）
+    hairs: [
+      { id: 'hairTwin',  label: 'ふたつむすび',   price: 50,  style: 'twin' },
+      { id: 'dyeBlack',  label: 'くろい かみ',    price: 50,  color: 1 },
+      { id: 'hairPony',  label: 'ポニーテール',   price: 80,  style: 'pony' },
+      { id: 'dyeGold',   label: 'きんいろ',       price: 80,  color: 2 },
+      { id: 'hairLong',  label: 'ながい かみ',    price: 100, style: 'long' },
+      { id: 'dyePink',   label: 'ももいろ',       price: 120, color: 7 },
+      { id: 'hairBun',   label: 'おだんご',       price: 120, style: 'bun' },
+      { id: 'dyeBlue',   label: 'みずいろ',       price: 150, color: 8 },
+      { id: 'hairSpiky', label: 'ツンツン',       price: 180, style: 'spiky' },
+      { id: 'dyeGreen',  label: 'みどり',         price: 180, color: 9 },
+      { id: 'hairCurly', label: 'もこもこ',       price: 220, style: 'curly' },
+      { id: 'dyePurple', label: 'むらさき',       price: 250, color: 10 },
+    ],
+    residentChange: 0.3,           // 住人が家に帰ったとき、買った服といつもの服を着がえる割合
+    books: [
+      { id: 'bookBear',   label: 'くまの パンやさん', price: 60 },
+      { id: 'bookCat',    label: 'ねこの おつかい',   price: 80 },
+      { id: 'bookSeed',   label: 'ふしぎな たね',     price: 100 },
+      { id: 'bookTurtle', label: 'かめの たび',       price: 150 },
+      { id: 'bookRobot',  label: 'わらう ロボット',   price: 200 },
+      { id: 'bookStar',   label: 'おちてきた ほし',   price: 300 },
+    ],
+
     // かぐやさん（第3弾の設計書2〜3節）。action: 自分のボタンの文字 / use: 住人が使う / sit: 上に乗って使う
     furnitureKinds: [
       { id: 'chair',  label: 'いす',       price: 5,  action: 'すわる',     use: true,  sit: true },
@@ -136,6 +186,15 @@ textarea { width: 100%; height: 120px; box-sizing: border-box; font: 12px monosp
       { id: 'ball',        label: 'ボール',       action: 'ころがす', use: false, sit: false, prize: true, petToy: true, tries: 3 },
       { id: 'yarn',        label: 'けいとだま',   action: 'ころがす', use: false, sit: false, prize: true, petToy: true, tries: 3 },
       { id: 'frisbee',     label: 'フリスビー',   action: 'なげる',   use: false, sit: false, prize: true, petToy: true, tries: 3 },
+      // マニーの おもちゃ やさん（第7弾 段階4）。shop: 'toy' は、かぐやさんで売らない・住人がほしがらない。この並び順に入荷
+      { id: 'toyBlocks',  label: 'つみき',         price: 50,  action: 'つむ',       use: true,  sit: false, shop: 'toy' },
+      { id: 'toyBone',    label: 'ほねの おもちゃ', price: 60,  action: 'なげる',     use: false, sit: false, shop: 'toy', petToy: true },
+      { id: 'toyBalloon', label: 'ふうせん',       price: 80,  action: 'ゆらす',     use: true,  sit: false, shop: 'toy' },
+      { id: 'toyMouse',   label: 'ぜんまい ネズミ', price: 100, action: 'まく',       use: false, sit: false, shop: 'toy', petToy: true },
+      { id: 'toyTrain',   label: 'きしゃ',         price: 150, action: 'はしらせる', use: true,  sit: false, shop: 'toy' },
+      { id: 'toyHorse',   label: 'もくば',         price: 200, action: 'のる',       use: true,  sit: true,  shop: 'toy' },
+      { id: 'toyTunnel',  label: 'トンネル',       price: 250, action: 'のぞく',     use: false, sit: false, shop: 'toy', petToy: true },
+      { id: 'toySlide',   label: 'すべりだい',     price: 300, action: 'すべる',     use: true,  sit: false, shop: 'toy' },
     ],
     handMax: 3,                    // 手もちのハンバーガー
     fridgeMax: 99,                 // 冷蔵庫（全部で共通）
@@ -216,6 +275,56 @@ textarea { width: 100%; height: 120px; box-sizing: border-box; font: 12px monosp
     residentFigureMax: 30,
     shelfSlots: 3,
     shelfLove: 1,                  // ペットがたなを見たなかよし（見る長さは toyPlayTime）
+
+    // ---- 第7弾 とちの せり（設計書 2026-12-29 の 6節）----
+    parcelSize: 10,                // 区画の1辺（もとのまちは 4×4 区画）
+    landPrices: [100, 300, 1000],  // せりの最低価格（輪ごと）。これより外の輪は 1つごとに3倍
+    bidSteps: [10, 100, 1000],     // 自分の上げ方
+    rival: {
+      name: 'マニー',
+      arriveDelay: 3,              // ハンバーガー屋の拡張がそろってから、現れるまで（秒）
+      fundRate: 0.5,               // 輪が開くとき、さいふを「自分のさいふ＋おみせの おかね」のここまで引き上げる
+      fundNoticeDelay: 4,          // 現れた・輪が開いた知らせのあと、しきんの知らせまで（秒）
+      aimMin: 240, aimMax: 360,    // ねらう間隔（秒）
+      aimTime: 90,                 // ねらいの のこり時間（秒）
+      aimLimit: 0.9,               // げんど: マニーがねらった区画
+      dareLimit: 0.5,              // げんど: 自分がかけた区画
+      nervousAt: 0.7,              // げんどのここをこえると「う、うーん…」
+      raiseRate: 0.1,              // いまの値段の1わりずつ上げる（10 の倍数に切り上げ）
+      think: 1,                    // マニーの番の間（秒）
+      resultTime: 2.5,             // せりが終わってから画面をとじるまで（秒）
+      ringDelay: 4,                // 最後の1区画が決まってから、次の輪が開くまで（秒。ファンファーレを重ねない）
+      restMin: 2, restMax: 6,      // 歩いたあと立ち止まる（秒）
+      strollRange: 12,             // 1回に歩く距離（マス）
+      shopTypes: ['hair', 'clothes', 'toy', 'book', 'floor'], // 建てる順（いちばん少ない種類から）
+      firstLots: ['4,3', '2,4', '0,4', '-1,2', '1,-1'], // 現れたときに、上の順で一気に建てる区画（まちのまわりを時計まわり）
+      openDelay: 2.5, openEvery: 1.8, // 登場のあと1軒目まで・つぎの店まで（秒）
+      shopLabels: { hair: 'かみがた', floor: 'ゆか・かべ', clothes: 'ようふく', toy: 'おもちゃ', book: 'えほん' },
+      visitPay: 5,                 // 住人が1回寄ると、マニーのさいふに入る
+      visitTime: 5,                // 住人が店で見ている時間（秒）
+      firstGoods: 3,               // 店ができたときに並ぶ品物の数
+      restockEvery: 300,           // その種類の店の稼ぎが、これだけ増えるごとに1つ入荷
+      // かぶ（買収）: 1こずつ買い、shareWin こで店と土地が自分のものになる。1この値段 =（もとの値段＋稼ぎ × shareProsper）×（1＋持っている数 × shareStep）
+      shares: 10, shareWin: 6,
+      shareBase: { hair: 2000, clothes: 3000, toy: 4000, book: 5000, floor: 6000 },
+      shareProsper: 0.2, shareStep: 0.2,
+    },
+    rivalLines: {
+      arrive: 'うわさを きいて きたよ。この まちの まわりの とち、ボクが いただくよ！',
+      lots: 'この まちの まわりは もう かって おいたのさ！',
+      share: ['まいど！ でも、まだ ボクの みせさ', 'おや、また かうのかい？', 'ふふん、やるじゃないか', 'ちょ、ちょっと かいすぎじゃない？', 'う、うーん… あと 1こで とられちゃう！'],
+      shareAsk: 'ボクの みせの かぶが ほしいのかい？ おたかいよ！',
+      mine: 'ま、まいった！ この みせは キミの ものだ',
+      aim: 'あの とちは ボクの ものさ！',
+      fine: 'まだまだ！',
+      nervous: 'う、うーん…',
+      drop: 'きょうは ゆずって あげるよ',
+      won: 'ふふん、ボクの みせを たてるよ',
+      open: 'さあ、いくら だす？',
+      none: 'なんだ、やめるのかい？',
+      sold: 'まいど！',
+      talk: ['おかねは まわして ふやすのさ', 'キミの まち、なかなか やるね'],
+    },
 
     // ---- 演出（演出の設計書）。dev/sounds.html・dev/haptics.html で聞いて・さわって数字を決める ----
     // 設定（4節）: おんがく・こうかおん は big/small/off、ぶるぶる は true/false。その端末の localStorage に覚えさせる
@@ -302,6 +411,15 @@ textarea { width: 100%; height: 120px; box-sizing: border-box; font: 12px monosp
     fanfare: [...[1, 1.25, 1.5].map((mul, i) => ({ k: 'chime', mul, type: 'square', vol: 0.05, dec: 0.12, delay: i * 0.09 })),
       { k: 'chime', mul: 2, type: 'square', vol: 0.05, dec: 0.9, delay: 0.27 }, { k: 'chime', mul: 1.5, type: 'triangle', vol: 0.08, dec: 0.9, delay: 0.27 },
       { k: 'chime', mul: 1.25, type: 'triangle', vol: 0.06, dec: 0.9, delay: 0.27 }, { k: 'chime', mul: 0.5, type: 'triangle', vol: 0.1, dec: 0.9, delay: 0.27 }],
+    // ---- マニー（第7弾） ----
+    rivalArrive: [...[0.5, 0.5].map((mul, i) => ({ k: 'chime', mul, type: 'square', vol: 0.06, dec: 0.12, delay: i * 0.16 })),
+      ...[0.5, 0.625, 0.75, 0.25].map((mul) => ({ k: 'chime', mul, type: 'square', vol: 0.045, dec: 1, delay: 0.34 }))], // ジャジャーン（低いファンファーレ）
+    rivalAim: [{ k: 'tone', f: 247, type: 'square', vol: 0.06, dec: 0.12 }, { k: 'tone', f: 233, type: 'square', vol: 0.06, dec: 0.3, delay: 0.16 }], // ムムッ
+    bid: [{ k: 'chime', mul: 2, type: 'square', vol: 0.05, dec: 0.05 }, { k: 'chime', mul: 3, type: 'square', vol: 0.05, dec: 0.22, delay: 0.06 }], // チャリン（けたで高さが変わる）
+    shopOpen: [{ k: 'tone', f: 90, type: 'sine', vol: 0.3, dec: 0.22, slide: 0.5 }, { k: 'noise', f: 300, q: 0.7, vol: 0.12, dec: 0.14 }], // ドン（店が建つ）
+    restock: [{ k: 'chime', mul: 2, type: 'triangle', vol: 0.07, dec: 0.12 }, { k: 'chime', mul: 2.5, type: 'triangle', vol: 0.07, dec: 0.3, delay: 0.1 }], // 入荷（小さく ピンポン）
+    rivalNervous: [0, 0.2].map((delay) => ({ k: 'tone', f: 110, type: 'sine', vol: 0.25, dec: 0.1, slide: 0.6, delay })), // ドキッ
+    landLost: [{ k: 'tone', f: 294, type: 'triangle', vol: 0.09, dec: 0.12 }, { k: 'tone', f: 247, type: 'triangle', vol: 0.09, dec: 0.22, delay: 0.14 }], // かるい低い2音
     // ---- しっぱい: 低く下がる2音 ----
     fail: [{ k: 'tone', f: 330, type: 'triangle', vol: 0.12, dec: 0.15, slide: 0.8 }, { k: 'tone', f: 220, type: 'triangle', vol: 0.12, dec: 0.35, slide: 0.7, delay: 0.16 }],
     // ---- ペットの鳴き声 ----

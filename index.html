@@ -79,7 +79,7 @@ button:disabled { opacity: .45; }
 .job .controls { grid-column: 1 / -1; display: flex; gap: calc(2 * var(--dot)); justify-content: center; flex-wrap: wrap; }
 .job .controls .give { background: var(--c-good); }
 /* 第6弾: 台所の列（機械を買ったら出る）・注文の紙の印とめやすのバー */
-.job.withKitchen { grid-template-columns: 1fr 0.8fr 1.2fr; }
+.job.withKitchen { grid-template-columns: 1fr 0.8fr minmax(calc(116 * var(--dot)), 1.2fr); } /* 台所は中身より細くしない（ボタンの端が切れる） */
 .job .paper { display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--dot)); }
 .job .sides { display: flex; gap: calc(2 * var(--dot)); }
 .job .tipbar { width: calc(30 * var(--dot)); height: calc(3 * var(--dot)); background: var(--c-paper); box-shadow: 0 0 0 var(--dot) var(--c-ink); }
@@ -123,12 +123,16 @@ button:disabled { opacity: .45; }
 .modal .box > button { align-self: stretch; }
 .title { display: flex; align-items: center; justify-content: center; gap: calc(2 * var(--dot)); }
 .shead { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: calc(4 * var(--dot)); }
+.shead button.on { background: var(--c-accent); }
 .shelf { display: grid; grid-template-columns: repeat(5, auto); gap: calc(2 * var(--dot)); overflow-y: auto; min-height: 0; touch-action: pan-y; }
+.shelf.three { grid-template-columns: repeat(3, auto); }
 .shelf button { flex-direction: column; gap: var(--dot); }
+.shelf button.on { background: var(--c-accent); }
 .shelf button { padding: calc(2 * var(--dot)) calc(2 * var(--dot)) calc(3 * var(--dot)); }
 .shelf button:active:not(:disabled) { padding-top: calc(3 * var(--dot)); padding-bottom: calc(2 * var(--dot)); }
 .shelf .pic { height: calc(16 * var(--dot)); display: flex; align-items: flex-end; justify-content: center; }
 .shelf .pic.tall { height: calc(24 * var(--dot)); }
+.shelf.even { grid-template-columns: repeat(5, 1fr); }
 .names { display: flex; gap: calc(2 * var(--dot)); }
 .start { position: absolute; inset: 0; background: #165a4cd9; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: calc(8 * var(--dot)); cursor: pointer; }
@@ -136,6 +140,17 @@ button:disabled { opacity: .45; }
 .start .sgo { padding: calc(4 * var(--dot)) calc(8 * var(--dot)); clip-path: var(--cut); }
 .menucols { display: flex; gap: calc(4 * var(--dot)); align-items: flex-start; }
 .menubtns { display: flex; flex-direction: column; gap: calc(2 * var(--dot)); }
+.menurow { display: flex; gap: calc(2 * var(--dot)); }
+.menurow button { flex: 1; }
+/* えほん: 場面の色は、上が空・下が地面 */
+.scene { display: flex; align-items: flex-end; justify-content: center; gap: calc(5 * var(--dot)); width: calc(270 * var(--dot)); max-width: 100%; height: calc(80 * var(--dot));
+  box-sizing: border-box; padding-bottom: calc(8 * var(--dot)); clip-path: var(--cut); flex-shrink: 1; min-height: calc(60 * var(--dot)); }
+.scene.day { background: linear-gradient(#8fd3ff 65%, #91db69 65%); }
+.scene.rain { background: repeating-linear-gradient(100deg, #ffffff66 0 var(--dot), transparent var(--dot) calc(9 * var(--dot))), linear-gradient(#9babb2 65%, #547e64 65%); }
+.scene.night { background: linear-gradient(#323353 65%, #374e4a 65%); }
+.scene.room { background: linear-gradient(#fdcbb0 65%, #cd683d 65%); }
+.scene.sea { background: linear-gradient(#8fd3ff 40%, #4d9be6 40% 65%, #fbb954 65%); }
+.bookwords { height: calc(38 * var(--dot)); display: flex; align-items: center; justify-content: center; }
 .settings { display: flex; flex-direction: column; gap: calc(2 * var(--dot)); }
 .setrow { display: flex; align-items: center; gap: calc(2 * var(--dot)); }
 .setrow .setname { display: flex; align-items: center; gap: calc(2 * var(--dot)); width: calc(50 * var(--dot)); }
@@ -191,6 +206,42 @@ button:disabled { opacity: .45; }
   padding: calc(3 * var(--dot)) calc(5 * var(--dot)); }
 .gresult em { background: var(--c-bad); padding: var(--dot) calc(2 * var(--dot)); clip-path: var(--cut); }
 
+/* マニーの さいふ（上の列に入りきらないので、自分のお金の下） */
+.rivalmoney { position: absolute; top: calc(100% + 2 * var(--dot)); left: 0; }
+/* マニーの登場のカットイン: 暗くなる → 帯が走る（ジャジャーン）→ マニーがすべりこむ → 名前とセリフ → さわると閉じる */
+.cutin { position: absolute; inset: 0; background: #2e222fcc; cursor: pointer; overflow: hidden; }
+.cutin .band { position: absolute; left: 0; right: 0; top: 50%; height: calc(96 * var(--dot)); margin-top: calc(-48 * var(--dot)); overflow: hidden;
+  background: repeating-linear-gradient(100deg, #6b3e75 0 calc(14 * var(--dot)), #905ea9 calc(14 * var(--dot)) calc(28 * var(--dot))) 0 0 / calc(200% + 40 * var(--dot)) 100%;
+  box-shadow: inset 0 calc(2 * var(--dot)) 0 #f9c22b, inset 0 calc(-2 * var(--dot)) 0 #f9c22b; animation: bandIn 0.25s ease-out both; }
+.cutin .who { position: absolute; right: calc(16 * var(--dot)); top: calc(-8 * var(--dot)); animation: whoIn 0.35s cubic-bezier(.2, 1.3, .5, 1) 1.15s both; }
+.cutin .words { position: absolute; left: calc(10 * var(--dot)); right: calc(104 * var(--dot)); top: 0; bottom: 0; display: flex; flex-direction: column;
+  align-items: flex-start; justify-content: center; gap: calc(4 * var(--dot)); }
+.cutin .cname { animation: nameIn 0.25s ease-out 1.5s both; }
+.cutin .cline { transform-origin: left; animation: partIn 0.2s ease-out 1.8s both; }
+.cutin .ctap { position: absolute; right: calc(4 * var(--dot)); bottom: calc(4 * var(--dot)); animation: partIn 0.2s ease-out 2.6s both; }
+@keyframes bandIn { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes whoIn { from { transform: translateX(calc(140 * var(--dot))); } to { transform: none; } }
+@keyframes nameIn { from { opacity: 0; transform: translateX(calc(-40 * var(--dot))); } to { opacity: 1; transform: none; } }
+/* かぶ（買収） */
+.sharebox { display: flex; align-items: center; justify-content: center; gap: calc(6 * var(--dot)); }
+.sharecol { display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--dot)); }
+.shares { display: flex; gap: calc(2 * var(--dot)); }
+.shares i { width: calc(9 * var(--dot)); height: calc(11 * var(--dot)); background: #c7dcd0; box-shadow: inset 0 0 0 var(--dot) #45293f; }
+.shares i.goal { background: #fbff86; }
+.shares i.on { background: #f79617; }
+/* せり */
+.hot { background: var(--c-accent); }
+.auction { position: absolute; inset: calc(2 * var(--dot)); display: flex; flex-direction: column; gap: calc(2 * var(--dot));
+  padding: calc(4 * var(--dot)); box-sizing: border-box; }
+.afield { flex: 1; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(4 * var(--dot)); }
+.acol { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: var(--dot); min-height: 0; }
+.acol.amid { justify-content: center; gap: calc(5 * var(--dot)); }
+.aface { flex: 1; min-height: 0; display: flex; align-items: flex-end; overflow: hidden; }
+.aleader[data-who=me] { background: var(--c-good); }
+.aleader[data-who=rival] { background: var(--c-pink); }
+.auction .controls { display: flex; gap: calc(3 * var(--dot)); }
+.auction .bid { background: var(--c-accent); min-width: calc(34 * var(--dot)); }
+
 /* フィギュア（かざる・あげる・ずかん） */
 .modal .scell { width: calc(26 * var(--dot)); height: calc(28 * var(--dot)); }
 .figlist { display: flex; flex-direction: column; gap: calc(2 * var(--dot)); overflow-y: auto; touch-action: pan-y; min-height: 0;
@@ -206,6 +257,9 @@ button:disabled { opacity: .45; }
   padding-bottom: calc(2 * var(--dot)); box-sizing: border-box; }
 .zcell.unknown { background: var(--c-shade); align-items: center; padding: 0; }
 .zcell .badge { position: absolute; top: var(--dot); right: var(--dot); background: var(--c-accentDark); padding: 0 var(--dot); }
+
+/* 速さを見る表示（開発用。#perf のときだけ） */
+.perfview { pointer-events: none; position: absolute; left: calc(2 * var(--dot)); bottom: calc(2 * var(--dot)); display: flex; flex-direction: column; gap: var(--dot); align-items: flex-start; }
 </style>
 </head>
 <body>
@@ -291,6 +345,56 @@ button:disabled { opacity: .45; }
       { id: 'turtle',   label: 'かめ',       price: 15, move: 'slow' },
     ],
 
+    // ゆか・かべの やさん（第7弾 4節）の品物。並ぶ順。base: どの部品の柄か。買うと、つくるモードで無料で何個でも置ける
+    patterns: [
+      { id: 'floorCheck', base: 'floor', label: 'しろくろの ゆか', price: 50 },
+      { id: 'wallBrick',  base: 'wall',  label: 'れんがの かべ',   price: 80 },
+      { id: 'doorBrick',  base: 'door',  label: 'れんがの ドア',   price: 50 },
+      { id: 'floorStone', base: 'floor', label: 'いしの みち',     price: 100 },
+      { id: 'wallWood',   base: 'wall',  label: 'まるたの かべ',   price: 120 },
+      { id: 'doorWood',   base: 'door',  label: 'まるたの ドア',   price: 80 },
+      { id: 'floorHeart', base: 'floor', label: 'ハートの ゆか',   price: 180 },
+      { id: 'wallCandy',  base: 'wall',  label: 'おかしの かべ',   price: 250 },
+      { id: 'doorCandy',  base: 'door',  label: 'おかしの ドア',   price: 150 },
+      { id: 'floorStar',  base: 'floor', label: 'ほしぞらの ゆか', price: 300 },
+    ],
+
+    // ようふく やさん・えほん やさん（第7弾 段階4）の品物。並ぶ順。服の絵は sprites-clothes.js、お話は books.js
+    clothes: [
+      { id: 'clothStripe', label: 'しましま シャツ',   price: 50 },
+      { id: 'clothStar',   label: 'ほしの シャツ',     price: 80 },
+      { id: 'clothDress',  label: 'ワンピース',        price: 100 },
+      { id: 'clothSoccer', label: 'サッカーの ふく',   price: 120 },
+      { id: 'clothRain',   label: 'あまがっぱ',        price: 150 },
+      { id: 'clothNinja',  label: 'にんじゃ',          price: 200 },
+      { id: 'clothKing',   label: 'おうさま',          price: 250 },
+      { id: 'clothDino',   label: 'きょうりゅう',      price: 300 },
+    ],
+    // かみがた やさん: style は髪型（sprites-people.js の HAIR）、color は髪の色（HAIR_COLORS の番号）
+    hairs: [
+      { id: 'hairTwin',  label: 'ふたつむすび',   price: 50,  style: 'twin' },
+      { id: 'dyeBlack',  label: 'くろい かみ',    price: 50,  color: 1 },
+      { id: 'hairPony',  label: 'ポニーテール',   price: 80,  style: 'pony' },
+      { id: 'dyeGold',   label: 'きんいろ',       price: 80,  color: 2 },
+      { id: 'hairLong',  label: 'ながい かみ',    price: 100, style: 'long' },
+      { id: 'dyePink',   label: 'ももいろ',       price: 120, color: 7 },
+      { id: 'hairBun',   label: 'おだんご',       price: 120, style: 'bun' },
+      { id: 'dyeBlue',   label: 'みずいろ',       price: 150, color: 8 },
+      { id: 'hairSpiky', label: 'ツンツン',       price: 180, style: 'spiky' },
+      { id: 'dyeGreen',  label: 'みどり',         price: 180, color: 9 },
+      { id: 'hairCurly', label: 'もこもこ',       price: 220, style: 'curly' },
+      { id: 'dyePurple', label: 'むらさき',       price: 250, color: 10 },
+    ],
+    residentChange: 0.3,           // 住人が家に帰ったとき、買った服といつもの服を着がえる割合
+    books: [
+      { id: 'bookBear',   label: 'くまの パンやさん', price: 60 },
+      { id: 'bookCat',    label: 'ねこの おつかい',   price: 80 },
+      { id: 'bookSeed',   label: 'ふしぎな たね',     price: 100 },
+      { id: 'bookTurtle', label: 'かめの たび',       price: 150 },
+      { id: 'bookRobot',  label: 'わらう ロボット',   price: 200 },
+      { id: 'bookStar',   label: 'おちてきた ほし',   price: 300 },
+    ],
+
     // かぐやさん（第3弾の設計書2〜3節）。action: 自分のボタンの文字 / use: 住人が使う / sit: 上に乗って使う
     furnitureKinds: [
       { id: 'chair',  label: 'いす',       price: 5,  action: 'すわる',     use: true,  sit: true },
@@ -312,6 +416,15 @@ button:disabled { opacity: .45; }
       { id: 'ball',        label: 'ボール',       action: 'ころがす', use: false, sit: false, prize: true, petToy: true, tries: 3 },
       { id: 'yarn',        label: 'けいとだま',   action: 'ころがす', use: false, sit: false, prize: true, petToy: true, tries: 3 },
       { id: 'frisbee',     label: 'フリスビー',   action: 'なげる',   use: false, sit: false, prize: true, petToy: true, tries: 3 },
+      // マニーの おもちゃ やさん（第7弾 段階4）。shop: 'toy' は、かぐやさんで売らない・住人がほしがらない。この並び順に入荷
+      { id: 'toyBlocks',  label: 'つみき',         price: 50,  action: 'つむ',       use: true,  sit: false, shop: 'toy' },
+      { id: 'toyBone',    label: 'ほねの おもちゃ', price: 60,  action: 'なげる',     use: false, sit: false, shop: 'toy', petToy: true },
+      { id: 'toyBalloon', label: 'ふうせん',       price: 80,  action: 'ゆらす',     use: true,  sit: false, shop: 'toy' },
+      { id: 'toyMouse',   label: 'ぜんまい ネズミ', price: 100, action: 'まく',       use: false, sit: false, shop: 'toy', petToy: true },
+      { id: 'toyTrain',   label: 'きしゃ',         price: 150, action: 'はしらせる', use: true,  sit: false, shop: 'toy' },
+      { id: 'toyHorse',   label: 'もくば',         price: 200, action: 'のる',       use: true,  sit: true,  shop: 'toy' },
+      { id: 'toyTunnel',  label: 'トンネル',       price: 250, action: 'のぞく',     use: false, sit: false, shop: 'toy', petToy: true },
+      { id: 'toySlide',   label: 'すべりだい',     price: 300, action: 'すべる',     use: true,  sit: false, shop: 'toy' },
     ],
     handMax: 3,                    // 手もちのハンバーガー
     fridgeMax: 99,                 // 冷蔵庫（全部で共通）
@@ -392,6 +505,56 @@ button:disabled { opacity: .45; }
     residentFigureMax: 30,
     shelfSlots: 3,
     shelfLove: 1,                  // ペットがたなを見たなかよし（見る長さは toyPlayTime）
+
+    // ---- 第7弾 とちの せり（設計書 2026-12-29 の 6節）----
+    parcelSize: 10,                // 区画の1辺（もとのまちは 4×4 区画）
+    landPrices: [100, 300, 1000],  // せりの最低価格（輪ごと）。これより外の輪は 1つごとに3倍
+    bidSteps: [10, 100, 1000],     // 自分の上げ方
+    rival: {
+      name: 'マニー',
+      arriveDelay: 3,              // ハンバーガー屋の拡張がそろってから、現れるまで（秒）
+      fundRate: 0.5,               // 輪が開くとき、さいふを「自分のさいふ＋おみせの おかね」のここまで引き上げる
+      fundNoticeDelay: 4,          // 現れた・輪が開いた知らせのあと、しきんの知らせまで（秒）
+      aimMin: 240, aimMax: 360,    // ねらう間隔（秒）
+      aimTime: 90,                 // ねらいの のこり時間（秒）
+      aimLimit: 0.9,               // げんど: マニーがねらった区画
+      dareLimit: 0.5,              // げんど: 自分がかけた区画
+      nervousAt: 0.7,              // げんどのここをこえると「う、うーん…」
+      raiseRate: 0.1,              // いまの値段の1わりずつ上げる（10 の倍数に切り上げ）
+      think: 1,                    // マニーの番の間（秒）
+      resultTime: 2.5,             // せりが終わってから画面をとじるまで（秒）
+      ringDelay: 4,                // 最後の1区画が決まってから、次の輪が開くまで（秒。ファンファーレを重ねない）
+      restMin: 2, restMax: 6,      // 歩いたあと立ち止まる（秒）
+      strollRange: 12,             // 1回に歩く距離（マス）
+      shopTypes: ['hair', 'clothes', 'toy', 'book', 'floor'], // 建てる順（いちばん少ない種類から）
+      firstLots: ['4,3', '2,4', '0,4', '-1,2', '1,-1'], // 現れたときに、上の順で一気に建てる区画（まちのまわりを時計まわり）
+      openDelay: 2.5, openEvery: 1.8, // 登場のあと1軒目まで・つぎの店まで（秒）
+      shopLabels: { hair: 'かみがた', floor: 'ゆか・かべ', clothes: 'ようふく', toy: 'おもちゃ', book: 'えほん' },
+      visitPay: 5,                 // 住人が1回寄ると、マニーのさいふに入る
+      visitTime: 5,                // 住人が店で見ている時間（秒）
+      firstGoods: 3,               // 店ができたときに並ぶ品物の数
+      restockEvery: 300,           // その種類の店の稼ぎが、これだけ増えるごとに1つ入荷
+      // かぶ（買収）: 1こずつ買い、shareWin こで店と土地が自分のものになる。1この値段 =（もとの値段＋稼ぎ × shareProsper）×（1＋持っている数 × shareStep）
+      shares: 10, shareWin: 6,
+      shareBase: { hair: 2000, clothes: 3000, toy: 4000, book: 5000, floor: 6000 },
+      shareProsper: 0.2, shareStep: 0.2,
+    },
+    rivalLines: {
+      arrive: 'うわさを きいて きたよ。この まちの まわりの とち、ボクが いただくよ！',
+      lots: 'この まちの まわりは もう かって おいたのさ！',
+      share: ['まいど！ でも、まだ ボクの みせさ', 'おや、また かうのかい？', 'ふふん、やるじゃないか', 'ちょ、ちょっと かいすぎじゃない？', 'う、うーん… あと 1こで とられちゃう！'],
+      shareAsk: 'ボクの みせの かぶが ほしいのかい？ おたかいよ！',
+      mine: 'ま、まいった！ この みせは キミの ものだ',
+      aim: 'あの とちは ボクの ものさ！',
+      fine: 'まだまだ！',
+      nervous: 'う、うーん…',
+      drop: 'きょうは ゆずって あげるよ',
+      won: 'ふふん、ボクの みせを たてるよ',
+      open: 'さあ、いくら だす？',
+      none: 'なんだ、やめるのかい？',
+      sold: 'まいど！',
+      talk: ['おかねは まわして ふやすのさ', 'キミの まち、なかなか やるね'],
+    },
 
     // ---- 演出（演出の設計書）。dev/sounds.html・dev/haptics.html で聞いて・さわって数字を決める ----
     // 設定（4節）: おんがく・こうかおん は big/small/off、ぶるぶる は true/false。その端末の localStorage に覚えさせる
@@ -478,6 +641,15 @@ button:disabled { opacity: .45; }
     fanfare: [...[1, 1.25, 1.5].map((mul, i) => ({ k: 'chime', mul, type: 'square', vol: 0.05, dec: 0.12, delay: i * 0.09 })),
       { k: 'chime', mul: 2, type: 'square', vol: 0.05, dec: 0.9, delay: 0.27 }, { k: 'chime', mul: 1.5, type: 'triangle', vol: 0.08, dec: 0.9, delay: 0.27 },
       { k: 'chime', mul: 1.25, type: 'triangle', vol: 0.06, dec: 0.9, delay: 0.27 }, { k: 'chime', mul: 0.5, type: 'triangle', vol: 0.1, dec: 0.9, delay: 0.27 }],
+    // ---- マニー（第7弾） ----
+    rivalArrive: [...[0.5, 0.5].map((mul, i) => ({ k: 'chime', mul, type: 'square', vol: 0.06, dec: 0.12, delay: i * 0.16 })),
+      ...[0.5, 0.625, 0.75, 0.25].map((mul) => ({ k: 'chime', mul, type: 'square', vol: 0.045, dec: 1, delay: 0.34 }))], // ジャジャーン（低いファンファーレ）
+    rivalAim: [{ k: 'tone', f: 247, type: 'square', vol: 0.06, dec: 0.12 }, { k: 'tone', f: 233, type: 'square', vol: 0.06, dec: 0.3, delay: 0.16 }], // ムムッ
+    bid: [{ k: 'chime', mul: 2, type: 'square', vol: 0.05, dec: 0.05 }, { k: 'chime', mul: 3, type: 'square', vol: 0.05, dec: 0.22, delay: 0.06 }], // チャリン（けたで高さが変わる）
+    shopOpen: [{ k: 'tone', f: 90, type: 'sine', vol: 0.3, dec: 0.22, slide: 0.5 }, { k: 'noise', f: 300, q: 0.7, vol: 0.12, dec: 0.14 }], // ドン（店が建つ）
+    restock: [{ k: 'chime', mul: 2, type: 'triangle', vol: 0.07, dec: 0.12 }, { k: 'chime', mul: 2.5, type: 'triangle', vol: 0.07, dec: 0.3, delay: 0.1 }], // 入荷（小さく ピンポン）
+    rivalNervous: [0, 0.2].map((delay) => ({ k: 'tone', f: 110, type: 'sine', vol: 0.25, dec: 0.1, slide: 0.6, delay })), // ドキッ
+    landLost: [{ k: 'tone', f: 294, type: 'triangle', vol: 0.09, dec: 0.12 }, { k: 'tone', f: 247, type: 'triangle', vol: 0.09, dec: 0.22, delay: 0.14 }], // かるい低い2音
     // ---- しっぱい: 低く下がる2音 ----
     fail: [{ k: 'tone', f: 330, type: 'triangle', vol: 0.12, dec: 0.15, slide: 0.8 }, { k: 'tone', f: 220, type: 'triangle', vol: 0.12, dec: 0.35, slide: 0.7, delay: 0.16 }],
     // ---- ペットの鳴き声 ----
@@ -499,7 +671,8 @@ button:disabled { opacity: .45; }
 })(window.Game = window.Game || {});
 </script>
 <script>
-// 写したもと: html-game の games/hoppe-dive/src/font.js（コミット abc6a49、2026-11-06）。以後は kids-game の中で育てる
+// 写したもと: html-game の games/hoppe-dive/src/font.js（コミット 25450f5、2026-12-18。前回は abc6a49）。
+// 写しなおすときは、上流で上書きしてから「kids-game で足したもの」を戻す（字の形はここでは直さない）
 // 5×7 の自作ドット文字。1文字 = 7行×5桁の文字列（'#' が点）。濁点・半濁点は bake.js で重ねる
 (function () {
   const Game = (window.Game = window.Game || {});
@@ -548,6 +721,37 @@ button:disabled { opacity: .45; }
   def('Y', '#...# #...# .#.#. ..#.. ..#.. ..#.. ..#..');
   def('Z', '##### ....# ...#. ..#.. .#... #.... #####');
 
+  // 英小文字（英語の文）。幅は字ごとに変わる（行の長さ＝字の幅、送り＝幅＋1）。x の高さは 2〜6 行。
+  // g j p q y は 8 行（本体 4 行＋下 2 行で、7 行目＝並びの下の線より 1 行下へ出る。数字の 9 と見分けるため）。
+  // 下へ出る分は、英語のときの文の置き場所（config.textBox の en）で空ける。x は記号の x（幅 5、倍率の x1.25）を使う
+  def('a', '.... .... .##. ...# .### #..# .###');
+  def('b', '#... #... ###. #..# #..# #..# ###.');
+  def('c', '.... .... .### #... #... #... .###');
+  def('d', '...# ...# .### #..# #..# #..# .###');
+  def('e', '.... .... .##. #..# #### #... .###');
+  def('f', '.## #.. ### #.. #.. #.. #..');
+  def('g', '.... .... .### #..# #..# .### ...# ###.');
+  def('h', '#... #... ###. #..# #..# #..# #..#');
+  def('i', '# . # # # # #');
+  def('j', '..# ... ..# ..# ..# ..# ..# ##.');
+  def('k', '#... #... #..# #.#. ##.. #.#. #..#');
+  def('l', '#. #. #. #. #. #. .#');
+  def('m', '..... ..... ##.#. #.#.# #.#.# #.#.# #.#.#');
+  def('n', '.... .... ###. #..# #..# #..# #..#');
+  def('o', '.... .... .##. #..# #..# #..# .##.');
+  def('p', '.... .... ###. #..# #..# ###. #... #...');
+  def('q', '.... .... .### #..# #..# .### ...# ...#');
+  def('r', '.... .... #.## ##.. #... #... #...');
+  def('s', '.... .... .### #... .##. ...# ###.');
+  def('t', '.#. .#. ### .#. .#. .#. ..#');
+  def('u', '.... .... #..# #..# #..# #..# .###');
+  def('v', '..... ..... #...# #...# #...# .#.#. ..#..');
+  def('w', '..... ..... #...# #...# #.#.# #.#.# .#.#.');
+  def('y', '.... .... #..# #..# #..# .### ...# ###.');
+  def('z', '.... .... #### ..#. .#.. #... ####');
+  def("'", '# # . . . . .');
+  def(',', '.. .. .. .. .# .# #.');
+
   // 記号
   def(' ', '..... ..... ..... ..... ..... ..... .....');
   def('!', '..#.. ..#.. ..#.. ..#.. ..#.. ..... ..#..');
@@ -573,72 +777,64 @@ button:disabled { opacity: .45; }
   def('。', '..... ..... ..... ..... .#... #.#.. .#...');
   def('、', '..... ..... ..... ..... #.... .#... .....');
   def('・', '..... ..... ..... ..#.. ..... ..... .....');
-  def('×', '..... #...# .#.#. ..#.. .#.#. #...# .....');
   def('♪', '..##. ..#.# ..#.. ..#.. ###.. ###.. .....');
-  // kids-game で足した字
-  def('「', '.###. .#... .#... .#... ..... ..... .....');
-  def('」', '..... ..... ..... ...#. ...#. ...#. .###.');
-  def('ァ', '..... ..... ####. ...#. ..#.. .#... .....');
-  def('ィ', '..... ..... ...#. ..#.. .##.. ..#.. .....');
-  def('ゥ', '..... ..... ..#.. ####. #..#. ..#.. .#...');
-  def('ォ', '..... ..... ..#.. ####. ..#.. .##.. .....');
 
   // ひらがな
-  def('あ', '..#.. ##### ..#.. .####  #.#.# #.#.# .#.#.'.replace('  ', ' '));
-  def('い', '..... #...# #...# #...# #...# .#..# .....');
+  def('あ', '..#.. .###. ..#.. .###. #.#.# #.### .##.#');
+  def('い', '..... #..#. #...# #...# #...# #.#.. .#...');
   def('う', '.##.. ..... .###. #...# ....# ...#. .##..');
   def('え', '.##.. ..... ####. ..#.. .##.. #.#.. #..##');
-  def('お', '.#... ####. .#.## .###. ##..# #...# .###.');
-  def('か', '.#... ####. .#.#. .#..# .#..# #...# #.##.');
-  def('き', '..#.. ####. ..#.. #####. ...#. .#... .###.'.replace('#####.', '#####'));
-  def('く', '...#. ..#.. .#... #.... .#... ..#.. ...#.');
-  def('け', '#..#. #.### #..#. #..#. #..#. #.#.. #....');
+  def('お', '.#... ###.# .#... .###. ##..# ##..# .#.#.');
+  def('か', '.#... ###.# .#.## .#.#. #..#. #..#. #.#..');
+  def('き', '.#... ####. ..#.. ##### ...#. .#... .###.');
+  def('く', '..#.. ..#.. .#... #.... .#... ..#.. ..#..');
+  def('け', '..... #..#. #.### #..#. #..#. #..#. ..#..');
   def('こ', '..... .###. ..... ..... ..... #.... .###.');
-  def('さ', '..#.. ##### ...#. .###. #.... #.... .###.');
+  def('さ', '.#... ####. ..#.. ...#. #.... #.... .###.');
   def('し', '.#... .#... .#... .#... .#... .#..# ..##.');
   def('す', '..#.. ##### ..#.. .##.. .##.. ..#.. .#...');
-  def('せ', '.#.#. ##### .#.#. .#.#. .#... .#... ..###');
+  def('せ', '.#.#. .#.#. ##### .#.#. .#.#. .#... ..###');
   def('そ', '####. ..#.. .#... ##### ..#.. .#... ..##.');
   def('た', '.#... ####. .#... #.### #.... #.... #.###');
   def('ち', '.#... ####. .#... .###. #...# ....# .###.');
-  def('つ', '..... ..... ####. ....# ....# ...#. ###..');
+  def('つ', '..... ..... ####. ....# ....# ...#. .##..');
   def('て', '..... ##### ..#.. .#... .#... .#... ..##.');
   def('と', '.#... .#... .#.## .##.. #.... #.... .####');
-  def('な', '.#... ####. .#..# #..#. ...#. .###. #.##.');
+  def('な', '.#... ##.## .#.#. #..#. ..##. .#.## ..##.');
   def('に', '#.... #.### #.... #.... #.#.. #.#.. #..##');
-  def('ぬ', '.#.#. ##### #.#.# #.#.# #.### #..## .#.##');
-  def('ね', '.#... ####. .#.#. .##.# ##..# #.#.# #.#.#');
-  def('の', '..... .###. #.#.# #.#.# #.#.# #..#. .....');
+  def('ぬ', '.#.#. .#.#. .##.# #.#.# #.### #.#.# .#.##');
+  def('ね', '.#... ##.#. .##.# .#..# ##.## .##.# .#.##');
+  def('の', '..... .###. #.#.# #.#.# #.#.# ##..# ...#.');
   def('は', '#..#. #.### #..#. #..#. #.##. #.#.# #.##.');
-  def('ひ', '..... ##.#. .#..# #...# #...# #...# .###.');
-  def('ふ', '..#.. ...#. ..#.. ..#.. #.#.# #...# .##..');
-  def('へ', '..... ..... .#... #.#.. ...#. ....# .....');
+  def('ひ', '##... .#.#. .#.## #..#. #..#. #..#. .##..');
+  def('ふ', '.##.. ...#. ..#.. ..#.. ...#. ##.## #.#.#');
+  def('へ', '..... ..... .#... #.#.. #..#. ....# .....');
   def('ほ', '#.### #..#. #.### #..#. #.##. #.#.# #.##.');
-  def('ま', '..#.. ##### ..#.. ##### ..#.. .###. #.#.#');
-  def('み', '###.. .#... .#.#. #####  .#.#. #..#. ..#..'.replace('  ', ' '));
-  def('む', '.#... ####. .#..# .#... ##... #.#.# .###.');
-  def('め', '.#.#. ..#.. ##### #.#.# ##..# #..#. .##..');
-  def('も', '..#.. .###. ..#.. .###. ..#.# ..#.# ...#.');
-  def('や', '.#... .#.#. ###.# .#.#. ..#.. ..#.. ..#..');
-  def('ゆ', '..#.. #.##. ##.## #.#.# #.##. ..#.. .#...');
+  def('ま', '..#.. ##### ..#.. ##### ..#.. ####. ###.#');
+  def('み', '.##.. ..#.. ..#.# .#### #.#.# #.#.# .#..#');
+  def('む', '.#... ###.# .#... .#... ##..# #.#.# .###.');
+  def('め', '.#.#. .#.#. .##.# #.#.# #.#.# #.#.# .#..#');
+  def('も', '..#.. ####. .#... ####. .#..# .#..# ..##.');
+  def('や', '#..#. .###. ##..# .#.#. .#... ..#.. ..#..');
+  def('ゆ', '..#.. #.##. ###.# #.#.# #.#.# ..##. .#...');
   def('よ', '...#. ...#. ...## ...#. .###. #..#. .##.#');
   def('ら', '.##.. ...#. .#... #.... ####. ....# .###.');
   def('り', '#..#. #...# #...# #...# ....# ...#. ..#..');
-  def('る', '####. ..#.. .#... ####. #...# .###. .##.#');
-  def('れ', '.#... ##.#. .##.# .#..# ##..# .#..# .#..#');
+  def('る', '####. ..#.. .###. #...# .#..# #.#.# .###.');
+  def('れ', '.#... ##.#. .##.# .#..# ##.#. .#.#. .#..#');
   def('ろ', '####. ..#.. .#... ####. ....# ....# .###.');
-  def('わ', '.#... ###.. .#.#. .##.# ##..# .#..# .#.#.');
-  def('を', '.#... ####. ..#.. .#### ##... #.#.. .####');
-  def('ん', '..#.. ..#.. .#... .#... ##.#. #.#.# #..#.');
-  def('っ', '..... ..... ..... .###. ...#. ...#. .##..');
-  def('ゃ', '..... ..... .#... .###. ##.#. .#... .#...');
-  def('ゅ', '..... ..... .#... ####. ##.#. .#... .....');
-  def('ょ', '..... ..... ...#. ...#. .###. #..#. .###.');
+  def('わ', '.#... ##.#. .##.# .#..# ##..# .#..# .#.#.');
+  def('を', '.#... ####. .#... ###.# ..##. .#.#. .####');
+  def('ん', '..#.. ..#.. .#... .#... ##... #.#.# #..#.');
+  def('っ', '.... .... .... ###. ...# ...# .##.');
+  def('ゃ', '..... ..... #.#.. .#### ##..# ..#.. ..#..');
+  def('ゅ', '..... ..... ..#.. #.##. ###.# #.##. ..#..');
+  def('ょ', '..... ..... ..#.. ..##. .##.. #.##. .##.#');
 
   // カタカナ
   def('ア', '##### ....# ..##. ..#.. ..#.. .#... #....');
-  def('イ', '....# ...#. ..#.. .##.. #.#.. ..#.. ..#..');
-  def('ウ', '..#.. ##### #...# ....# ...#. ..#.. .#...');
+  def('イ', '....# ...#. ..##. .#.#. #..#. ...#. ...#.');
+  def('ウ', '..... ..#.. ##### #...# ....# ...#. .##..');
   def('エ', '..... ##### ..#.. ..#.. ..#.. ..#.. #####');
   def('オ', '...#. ##### ...#. ..##. .#.#. #..#. ..##.');
   def('カ', '..#.. ##### ..#.# ..#.# .#..# .#..# #..#.');
@@ -648,7 +844,7 @@ button:disabled { opacity: .45; }
   def('コ', '..... ##### ....# ....# ....# ....# #####');
   def('サ', '.#.#. ##### .#.#. .#.#. ...#. ..#.. .#...');
   def('シ', '#.... .#..# ....# ##..# ...#. ..#.. ##...');
-  def('ス', '##### ....# ...#. ..#.. .#.#. #...# .....');
+  def('ス', '..... ##### ....# ...#. ..#.. .#.#. #...#');
   def('セ', '.#... ##### .#..# .#.#. .#... .#... ..###');
   def('ソ', '#...# #...# .#..# ....# ...#. ..#.. ##...');
   def('タ', '.#... .#### #...# .##.# ...#. ..#.. ##...');
@@ -663,35 +859,96 @@ button:disabled { opacity: .45; }
   def('ノ', '....# ....# ...#. ..#.. .#... #.... .....');
   def('ハ', '..... .#.#. .#.#. #...# #...# #...# .....');
   def('ヒ', '#.... #.... #..## ###.. #.... #.... .####');
-  def('フ', '##### ....# ....# ...#. ..#.. .#... #....');
-  def('ヘ', '..... .#... #.#.. ...#. ....# ..... .....');
-  def('ホ', '..#.. ##### ..#.. #.#.# #.#.# ..#.. ..#..');
+  def('フ', '..... ####. ...#. ...#. ..#.. .#... #....');
+  def('ヘ', '..... ..... .#... #.#.. #..#. ....# .....');
+  def('ホ', '..#.. ..#.. ##### ..#.. #.#.# #.#.# ..#..');
   def('マ', '##### ....# ...#. #.#.. .#... ..#.. .....');
   def('ミ', '.###. ..... .###. ..... ..... .###. .....');
   def('ム', '..#.. ..#.. .#... .#... .#..# ##### .....');
-  def('メ', '....# ...#. #.#.. .#... .##.. #..#. .....');
-  def('モ', '.###. ..#.. ##### ..#.. ..#.. ..#.. ..###');
+  def('メ', '....# .#..# ..##. ...#. ..#.# .#..# #....');
+  def('モ', '..... ####. .#... ##### .#... .#... ..###');
   def('ヤ', '.#... ##### .#..# .#.#. .#... .#... .#...');
   def('ユ', '..... .###. ...#. ...#. ...#. ##### .....');
   def('ヨ', '##### ....# ....# ##### ....# ....# #####');
-  def('ラ', '.###. ..... ##### ....# ...#. ..#.. ##...');
+  def('ラ', '.###. ..... ##### ....# ...#. ..#.. .#...');
   def('リ', '#...# #...# #...# ....# ...#. ..#.. .#...');
   def('ル', '..#.. #.#.. #.#.. #.#.. #.#.# #.##. #.#..');
   def('レ', '#.... #.... #.... #...# #..#. #.#.. ##...');
   def('ロ', '..... ##### #...# #...# #...# ##### .....');
   def('ワ', '##### #...# ....# ...#. ..#.. .#... #....');
-  def('ヲ', '##### ....# .###. ....# ...#. ..#.. ##...');
+  def('ヲ', '##### ....# .#### ....# ...#. ..#.. .#...');
   def('ン', '##... ....# ....# ...#. ..#.. .#... #....');
-  def('ッ', '..... ..... #.#.# #.#.# ...#. ..#.. .#...');
-  def('ャ', '..... ..... .#... ##### .#.#. .#... .#...');
+  def('ッ', '..... ..... ..... #.#.# #.#.# ...#. .##..');
+  def('ャ', '..... ..... .#... ####. .#.#. .#... .#...');
   def('ュ', '..... ..... ..... .##.. ..#.. .###. .....');
   def('ョ', '..... ..... .###. ...#. .###. ...#. .###.');
+
+  // 手で直した濁点・半濁点の字（dev/font/editor.mjs の画面で直し、dev/font/apply.mjs が <hand> の間に書く）。bake.js の glyphRows は、これがあれば重ねて作らずに使う
+  // <hand>
+  def('が', '.#.#.# ###.#. .#.##. .#.#.. #..#.. #..#.. #.#...');
+  def('ぎ', '.#..#. ####.# ..#... #####. ...#.. .#.... .###..');
+  def('ぐ', '..#.#. ..#..# .#.... #..... .#.... ..#... ..#...');
+  def('げ', '....#. #..#.# #.###. #..#.. #..#.. #..#.. ..#...');
+  def('ご', '....#. .###.# ...... ...... ...... #..... .###..');
+  def('ざ', '.#..#. ####.# ..#... ...#.. #..... #..... .###..');
+  def('じ', '.#.#.# .#.... .#.... .#.... .#.... .#..#. ..##..');
+  def('ず', '..#.#. ####.# ..#... .##... .##... ..#... .#....');
+  def('ぜ', '.#..#. .#.#.# #####. .#.#.. .#.#.. .#.... ..###.');
+  def('ぞ', '###.#. ..#..# .#.... #####. ..#... .#.... ..##..');
+  def('だ', '.#..#. ####.# .#.... #.###. #..... #..... #.###.');
+  def('ぢ', '.#..#. ####.# .#.... .###.. #...#. ....#. .###..');
+  def('づ', '....#. .....# ####.. ....#. ....#. ...#.. .##...');
+  def('で', '....#. ####.# ..#... .#.... .#.... .#.... ..##..');
+  def('ど', '.#..#. .#...# .#.##. .##... #..... #..... .####.');
+  def('ば', '#..#.#. #.###.# #..#... #..#... #.##... #.#.#.. #.##...');
+  def('ぱ', '#..#.#. #.###.# #..#.#. #..#... #.##... #.#.#.. #.##...');
+  def('び', '##.#.# .#.... .#.##. #..#.. #..#.. #..#.. .##...');
+  def('ぴ', '##...#. .#..#.# .#.#.#. #..#... #..#... #..#... .##....');
+  def('ぶ', '.##..#. ...#..# ..#.... ..#.... ...#... ##.##.. #.#.#..');
+  def('ぷ', '.##.#. ...#.# ..#.#. ..#... ...#.. ##.##. #.#.#.');
+  def('べ', '...#.# ...... .#.... #.#... #..#.. ....#. ......');
+  def('ぼ', '#.##.#. #..#..# #.###.. #..#... #.##... #.#.#.. #.##...');
+  def('ぽ', '#.##.#. #..##.# #.##.#. #..#... #.##... #.#.#.. #.##...');
+  def('ガ', '..#.#.# ####... ..#.#.. ..#.#.. .#..#.. .#..#.. #..#...');
+  def('ギ', '..#.#.# ####... ..#.... #####.. ..#.... ..#.... ..#....');
+  def('グ', '.#..#.# .###... #...#.. ....#.. ...#... ..#.... ##.....');
+  def('ゲ', '.#...#. .####.# #..#... ...#... ...#... ..#.... .#.....');
+  def('ゴ', '....#.# ####... ....#.. ....#.. ....#.. ....#.. #####..');
+  def('ザ', '.#.#.#. #####.# .#.#... .#.#... ...#... ..#.... .#.....');
+  def('ジ', '#...#.# .#..... ....#.. ##..#.. ...#... ..#.... ##.....');
+  def('ズ', '.....#. ####..# ....#.. ...#... ..#.... .#.#... #...#..');
+  def('ゼ', '.#...#. #####.# .#..#.. .#.#... .#..... .#..... ..###..');
+  def('ゾ', '#...#.# #...... .#..#.. ....#.. ...#... ..#.... ##.....');
+  def('ダ', '.#..#.# .###... #...#.. .##.#.. ...#... ..#.... ##.....');
+  def('ヂ', '...#.#. ###...# ..#.... #####.. ..#.... ..#.... .#.....');
+  def('ヅ', '#.#..#. #.#.#.# #.#.#.. ....#.. ...#... ..#.... ##.....');
+  def('デ', '.###.#. ......# #####.. ..#.... ..#.... ..#.... .#.....');
+  def('ド', '.#.#.# .#.... .##... .#.#.. .#.... .#.... .#....');
+  def('バ', '...#.# .#.... .#.#.. #...#. #...#. #...#. ......');
+  def('パ', '....#. .#.#.# .#..#. #...#. #...#. #...#. ......');
+  def('ビ', '#..#.# #..... #..##. ###... #..... #..... .####.');
+  def('ピ', '#...#. #..#.# #...#. ####.. #..... #..... .####.');
+  def('ブ', '....#.# ####... ...#... ...#... ..#.... .#..... #......');
+  def('プ', '.....#. #####.# ....##. ...#... ..#.... .#..... #......');
+  def('ベ', '...... ...#.# .#.... #.#... #..#.. ....#. ......');
+  def('ボ', '..#.#.# ..#.... #####.. ..#.... #.#.#.. #.#.#.. ..#....');
+  def('ポ', '..#..#. ..#.#.# ####.#. ..#.... #.#.#.. #.#.#.. ..#....');
+  def('ヴ', '....#. ..#..# #####. #...#. ....#. ...#.. .##...');
+  // </hand>
 
   // 濁点・半濁点の付いた字は、元の字に重ねて作る
   const DAKU = { が: 'か', ぎ: 'き', ぐ: 'く', げ: 'け', ご: 'こ', ざ: 'さ', じ: 'し', ず: 'す', ぜ: 'せ', ぞ: 'そ', だ: 'た', ぢ: 'ち', づ: 'つ', で: 'て', ど: 'と', ば: 'は', び: 'ひ', ぶ: 'ふ', べ: 'へ', ぼ: 'ほ',
     ガ: 'カ', ギ: 'キ', グ: 'ク', ゲ: 'ケ', ゴ: 'コ', ザ: 'サ', ジ: 'シ', ズ: 'ス', ゼ: 'セ', ゾ: 'ソ', ダ: 'タ', ヂ: 'チ', ヅ: 'ツ', デ: 'テ', ド: 'ト', バ: 'ハ', ビ: 'ヒ', ブ: 'フ', ベ: 'ヘ', ボ: 'ホ', ヴ: 'ウ' };
   const HANDAKU = { ぱ: 'は', ぴ: 'ひ', ぷ: 'ふ', ぺ: 'へ', ぽ: 'ほ', パ: 'ハ', ピ: 'ヒ', プ: 'フ', ペ: 'ヘ', ポ: 'ホ' };
 
+  // ---- kids-game で足したもの ----
+  def('×', '..... #...# .#.#. ..#.. .#.#. #...# .....');
+  def('「', '.###. .#... .#... .#... ..... ..... .....');
+  def('」', '..... ..... ..... ...#. ...#. ...#. .###.');
+  def('ァ', '..... ..... ####. ...#. ..#.. .#... .....');
+  def('ィ', '..... ..... ...#. ..#.. .##.. ..#.. .....');
+  def('ゥ', '..... ..... ..#.. ####. #..#. ..#.. .#...');
+  def('ォ', '..... ..... ..#.. ####. ..#.. .##.. .....');
   // 全角の記号は、半角の字で描く
   const NORM = { '！': '!', '？': '?', '（': '(', '）': ')', '　': ' ', '～': '〜', '：': ':', '＋': '+', '－': '-', '／': '/' };
 
@@ -767,7 +1024,47 @@ button:disabled { opacity: .45; }
     .concat(FLOOR.slice(8, 15), ['NNNNNNNNNNNNNNNN', '9999999999999999', '9999999999999999']);
   const postRows = (x) => grid().map((r, y) => (y < 6 || y > 12 ? r.slice(0, x) + 'N' + r.slice(x + 1) : r));
   const lower = (rows) => grid().slice(0, 8).concat(rows);
-  const PARTS = {
+
+  // ---- 床・壁・ドアの柄（第7弾 段階3。config.patterns の ID と同じ名前）----
+  const recolor = (rows, map) => rows.map((r) => [...r].map((c) => map[c] || c).join(''));
+  // 床: 中身の絵と、ふちの色（ふち・手前の厚み）
+  const floorSkin = (base, edge, side) => ({
+    base,
+    N: setRow(grid(), 0, edge.repeat(16)), W: setCol(grid(), 0, edge), E: setCol(grid(), 15, edge),
+    S: setRow(setRow(grid(), 14, side.repeat(16)), 15, edge.repeat(16)),
+  });
+  // 壁とドア: 上の面（top・その影 shade・もよう）と、手前の面（face）。形はふつうの壁・ドアと同じ
+  const wallSkin = (topRows, face) => Object.assign({}, PLAIN.wall, { base: topRows, S: lower(face) });
+  const doorSkin = (top, shade, face, mat, matIn) => {
+    const m = { U: mat, V: matIn };
+    const h = FLOOR.map((r, y) => { const post = y < 8 ? top.repeat(3) : face[y - 8].slice(0, 3); return post + 'N' + r.slice(4, 12) + 'N' + post; });
+    const v = [top.repeat(16), top.repeat(16), shade.repeat(16), ...face.slice(1, 3), face[7]]
+      .concat(FLOOR.slice(8, 15), ['N'.repeat(16), top.repeat(16), top.repeat(16)]);
+    const d = PLAIN.door;
+    return Object.assign({}, d, { base: stamp(h, 5, 11, recolor(MAT_H, m)),
+      vert: Object.assign({}, d.vert, { base: stamp(v, 6, 7, recolor(MAT_V, m)) }) });
+  };
+  const MAT_V = ['UUUU', 'UVVU', 'UVVU', 'UVVU', 'UUUU'];
+
+  const CHECK = grid().map((r, y) => (y % 8 === 7 ? (y < 8 ? '88888888' + '11111111' : '11111111' + '88888888')
+    : y < 8 ? '99999998' + '22222221' : '22222221' + '99999998'));
+  const STONE = [
+    '6777776677777776', '7888877678888777', '7888777678887777', '7887777678877777',
+    '7877777667777776', '6777776667777766', '6666666666666666', '7777766777766777',
+    '8887776788776788', '8877776787776787', '8777776777776777', '7777766777766777',
+    '7777666677666677', '6666666666666666', '6677777766777776', '6678887776788876',
+  ];
+  const HEART = ['VV.VV', 'VVVVV', 'VVVVV', '.VVV.', '..V..'];
+  const HEARTS = stamp(stamp(fill('%'), 2, 1, HEART), 10, 9, HEART);
+  const STARS = stamp(stamp(stamp(stamp(stamp(stamp(fill('I'), 3, 2, ['.i.', 'isi', '.i.']), 11, 9, ['.i.', 'isi', '.i.']), 12, 2, ['L']), 7, 7, ['9']), 3, 11, ['L']), 7, 14, ['Q']);
+  const BRICK_FACE = recolor(WALL_FACE, { 8: 'a', L: '@', M: 'b' });
+  const LOG_FACE = ['kkkkkkkkkkkkkkkk', 'nnnnnnnnnnnnnnnn', 'mmmmmmmmmmmmmmmm', 'kkkkkkkkkkkkkkkk', 'nnnnnnnnnnnnnnnn', 'mmmmmmmmmmmmmmmm', 'llllllllllllllll', 'NNNNNNNNNNNNNNNN'];
+  const CANDY_FACE = ['RRRRRRRRRRRRRRRR', '9999999999999999', '9999V999999V9999', '99VVVV9VVVVVV9VV', 'VVVVVVVVVVVVVVVV', 'VVHVVVViVVVVHVVV', 'UUUUUUUUUUUUUUUU', 'NNNNNNNNNNNNNNNN'];
+  const LOG_TOP = grid().map((r, y) => (['n', 'm', 'm', 'k'][y % 4]).repeat(16));
+  const BRICK_TOP = recolor(FLOOR, { n: 'l', m: 'k' });
+  const CANDY_TOP = stamp(stamp(stamp(stamp(stamp(fill('9'), 3, 3, ['YY']), 10, 5, ['i', 'i']), 6, 9, ['LL']), 12, 11, ['v', 'v']), 2, 13, ['Q', 'Q']);
+
+  const PLAIN = {
     floor: {
       base: FLOOR,
       N: setRow(grid(), 0, 'kkkkkkkkkkkkkkkk'),
@@ -789,7 +1086,7 @@ button:disabled { opacity: .45; }
       E: setCol(grid(), 15, 'N'),
       // 縦の壁の中のドア（上か下が壁で、左右は壁でないとき）
       vert: {
-        base: stamp(DOOR_V, 6, 7, ['UUUU', 'UVVU', 'UVVU', 'UVVU', 'UUUU']),
+        base: stamp(DOOR_V, 6, 7, MAT_V),
         N: setRow(grid(), 0, 'NNNNNNNNNNNNNNNN'),
         S: setRow(grid(), 15, 'NNNNNNNNNNNNNNNN'),
         W: postRows(0),
@@ -797,6 +1094,19 @@ button:disabled { opacity: .45; }
       },
     },
   };
+
+  const PARTS = Object.assign({}, PLAIN, {
+    floorCheck: floorSkin(CHECK, '1', '6'),
+    floorStone: floorSkin(STONE, '2', '6'),
+    floorHeart: floorSkin(HEARTS, 'T', 'V'),
+    floorStar: floorSkin(STARS, '0', 'J'),
+    wallBrick: wallSkin(BRICK_TOP, BRICK_FACE),
+    wallWood: wallSkin(LOG_TOP, LOG_FACE),
+    wallCandy: wallSkin(CANDY_TOP, CANDY_FACE),
+    doorBrick: doorSkin('l', 'a', BRICK_FACE, 'u', 'w'),
+    doorWood: doorSkin('m', 'k', LOG_FACE, 'K', 'L'),
+    doorCandy: doorSkin('9', 'R', CANDY_FACE, 'T', 'R'),
+  });
 
   // 店のカウンター: 上の板（木）と、前の面（店の色）に白い看板。店員は奥に立ち、上半身だけ見える
   function counter(front, dark, icon) {
@@ -1263,17 +1573,22 @@ button:disabled { opacity: .45; }
 // ルール側（residents.js）が使うのは G.looks（選べる数の表と、ランダムに決める・古い絵文字から置き換える）だけ
 (function (G) {
   // 色の組み合わせ（[明るい, 暗い]。色の文字は sprites.js の PAL）
-  const HAIR_COLORS = [['k', 'a'], ['2', '1'], ['n', 'm'], ['l', 'k'], ['S', 'N'], ['8', '7'], ['9', '8']];
+  const HAIR_COLORS = [['k', 'a'], ['2', '1'], ['n', 'm'], ['l', 'k'], ['S', 'N'], ['8', '7'], ['9', '8'],
+    ['V', 'U'], ['M', 'L'], ['v', 'u'], ['Q', 'P']]; // 7 から: かみがた やさんで売る色
   const ELDER_HAIR = [5, 6];          // お年寄りは しろ・グレー
   const YOUNG_HAIR = [0, 1, 2, 3, 4];
   const SKINS = [['%', '@'], ['@', 'm'], ['m', 'l']];
   const TOPS = [['f', 'e'], ['L', 'K'], ['v', 'u'], ['i', 'h'], ['V', 'U'], ['P', 'O'], ['M', 'L']];
   const BOTTOMS = [['J', 'I'], ['k', 'a'], ['2', '1'], ['K', 'J']];
   const HAIRS = { adult: ['short', 'long', 'plain'], elder: ['bun', 'thin'], kid: ['short', 'twin'] };
+  const SOLD = G.config.hairs.filter((k) => k.style).map((k) => k.style); // かみがた やさんで売る髪型は、どの体にもできる
   const BODIES = Object.keys(HAIRS);
   // 主人公: 住人と同じ組み立て。上の服は住人には出ない色（オレンジ）
   const PLAYER = { body: 'kid', hair: 'short', hairColor: 0, skin: 0, top: -1, bottom: 3 };
   const PLAYER_TOP = ['h', 'g'];
+  // マニー（子どもの案: 金色の髪・服に＄マーク・サングラス）。髪と服は住人には出ない色（あざやかな金・むらさき）。extra は下の EXTRA
+  const RIVAL = { body: 'adult', hair: 'short', hairColor: -1, skin: 0, top: -2, bottom: 2, extra: 'rival' };
+  const RIVAL_HAIR = ['i', 'h'], RIVAL_TOP = ['P', 'O'];
 
   // 古い保存（版 5 まで）の絵文字 → 型と髪型（設計書 5節の表）。色は住人の id から決める
   // 順に 女の人・男の人・おばあさん・おじいさん・女の子・男の子・人・金の髪の人（src に絵文字を置かないので、文字の番号で書く）
@@ -1309,7 +1624,7 @@ button:disabled { opacity: .45; }
     if (typeof look === 'string' || !look || typeof look !== 'object') return fromEmoji(look, id);
     const L = { ...look };
     if (!HAIRS[L.body]) L.body = 'adult';
-    if (!HAIRS[L.body].includes(L.hair)) L.hair = HAIRS[L.body][0];
+    if (!HAIRS[L.body].includes(L.hair) && !SOLD.includes(L.hair)) L.hair = HAIRS[L.body][0];
     const ok = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
     if (!ok(L.hairColor, HAIR_COLORS.length)) L.hairColor = 0;
     if (!ok(L.skin, SKINS.length)) L.skin = 0;
@@ -1318,14 +1633,15 @@ button:disabled { opacity: .45; }
     return L;
   }
 
-  // 置き換え用の文字 → 色の文字
-  function colorMap(look) {
-    const hc = HAIR_COLORS[look.hairColor] || HAIR_COLORS[0], sk = SKINS[look.skin] || SKINS[0];
-    const tp = look.top === -1 ? PLAYER_TOP : TOPS[look.top] || TOPS[0], bt = BOTTOMS[look.bottom] || BOTTOMS[0];
+  // 置き換え用の文字 → 色の文字。outfit: 着ている服（sprites-clothes.js）の ID
+  function colorMap(look, outfit) {
+    const o = G.people.outfits && G.people.outfits[outfit];
+    const hc = look.hairColor === -1 ? RIVAL_HAIR : HAIR_COLORS[look.hairColor] || HAIR_COLORS[0], sk = SKINS[look.skin] || SKINS[0];
+    const tp = o ? o.top : look.top === -1 ? PLAYER_TOP : look.top === -2 ? RIVAL_TOP : TOPS[look.top] || TOPS[0], bt = o ? o.bottom : BOTTOMS[look.bottom] || BOTTOMS[0];
     return { '+': sk[0], '-': sk[1], '!': hc[0], '?': hc[1], '=': tp[0], '~': tp[1], '^': bt[0], '_': bt[1] };
   }
 
-  G.looks = { random, fromEmoji, normalize, colorMap, PLAYER, HAIRS, BODIES, HAIR_COLORS, SKINS, TOPS, BOTTOMS, FROM_EMOJI };
+  G.looks = { random, fromEmoji, normalize, colorMap, PLAYER, RIVAL, HAIRS, BODIES, HAIR_COLORS, SKINS, TOPS, BOTTOMS, FROM_EMOJI };
 
   // ---- 絵 ----
   // G.people.body[型][向き] = { stand, walk: [格子, 格子], headDy, waist }（向き: down 前 / up 後ろ / side 横（右向き。左は反転））
@@ -1418,15 +1734,16 @@ button:disabled { opacity: .45; }
     for (const [d, e] of Object.entries(dirs)) out[d] = { stand: cut(e.stand, drop), walk: e.walk.map((w) => cut(w, drop)) };
     return out;
   };
-  TORSO.elder = shrink(TORSO.adult, [6]);
-  TORSO.kid = shrink(TORSO.adult, [1, 5, 6]);
+  const DROP = { adult: [], elder: [6], kid: [1, 5, 6] }; // 大人の体から抜く行
+  for (const b of ['elder', 'kid']) TORSO[b] = shrink(TORSO.adult, DROP[b]);
   const BODY_TOP = { adult: 3, elder: 4, kid: 6 };
   const WAIST = { adult: 18, elder: 18, kid: 19 };
 
   const blank = (n) => Array.from({ length: n }, () => '.'.repeat(16));
-  const body = {};
+  const body = {}, torso = {}; // torso: 服を重ねるための、体の始まりの行と、抜いた行
   for (const b of Object.keys(TORSO)) {
     body[b] = {};
+    torso[b] = { top: BODY_TOP[b] + HEAD.down.length, drop: DROP[b] };
     for (const d of ['down', 'up', 'side']) {
       const t = TORSO[b][d], top = blank(BODY_TOP[b]), head = HEAD[d];
       body[b][d] = {
@@ -1473,7 +1790,45 @@ button:disabled { opacity: .45; }
       down: ['................', '................', '................',
         '.....NNNNNN.....', '...NN!!!!!!NN...', '..N!!!!!!!!!!N..', '.N!!!!!!!!!!!?N.', 'NN!!!!!!!!!!!?NN',
         'N!N!!++!!++!!N!N', 'N!N?..........N!N'.slice(0, 16), 'N?N...........N?', '.N.............N'.slice(0, 16)],
-      up: null, side: null,
+      up: ['................', '................', '................',
+        '.....NNNNNN.....', '...NN!!!!!!NN...', '..N!!!!!!!!!!N..', '.N!!!!!!!!!!!?N.', 'NN!!!!!!!!!!!?NN',
+        'N!N!!!!!!!!!!N!N', 'N!N!!!!!!!!!?N!N', 'N?N!!!!!!!!??N?N', '.N??!!!!!!!!??N.', '..N??????????N..'],
+      side: ['................', '................', '................',
+        '.....NNNNNN.....', '...NN!!!!!!NN...', '..N!!!!!!!!!!N..', '.N!!!!!!!!!!!!N.', '.N?NNN!!!!!!!!N.',
+        '.NN!!?N!!++!!!N.', '.NN!!?N........N', '.N?N!?N.........', '.N?N??N.........', '..N?NN..........'],
+    },
+    pony: {
+      down: ['................', '................', '............NN..',
+        '.....NNNNNNN!?N.', '...NN!!!!!!N!??N', '..N!!!!!!!!!N??N', '.N!!!!!!!!!!?N?N', '.N!!!!!!!!!!!?NN',
+        '.N!!!++!!++!!?N.', '.N!?..........N.', '.N?...........N.'],
+      up: ['................', '................', '................',
+        '.....NNNNNN.....', '...NN!!!!!!NN...', '..N!!!NNNN!!!N..', '.N!!!N!!!?N!!?N.', '.N!!!N!!!?N!!?N.',
+        '.N!!!N!!!?N!!?N.', '.N!!!N!!!?N!!?N.', '.N?!!N!!??N!??N.', '.N??!N!!??N???N.', '..N??N!!??N??N..', '.....N!??N......', '......NNN.......'],
+      side: ['................', '................', '................',
+        '.....NNNNNN.....', '.NNNN!!!!!!NN...', 'N!!N!!!!!!!!!N..', 'N!?N!!!!!!!!!!N.', 'N!?N!!!!!!!!!!N.',
+        'N!??N!!!!++!!!N.', 'N!??N!.........N', 'N??N?!..........', 'N??N?...........', '.NNN?...........'],
+    },
+    curly: {
+      down: ['................', '....NNN.NNN.....', '..NN!!!N!!!NNN..',
+        '.N!!!?!!!?!!!!N.', 'N!?!!!!!!!!!?!?N', 'N!!!!?!!!!?!!!?N', 'N?!!!!!!!!!!!!?N', '.N!!?!!!!!!?!!N.',
+        'N!!!!++!!++!!!?N', 'N!!?........?!?N', 'N!?..........!?N', '.NN..........NN.'],
+      up: ['................', '....NNN.NNN.....', '..NN!!!N!!!NNN..',
+        '.N!!!?!!!?!!!!N.', 'N!?!!!!!!!!!?!?N', 'N!!!!?!!!!?!!!?N', 'N?!!!!!!!!!!!!?N', '.N!!?!!!!!!?!!N.',
+        'N!!!!!?!!?!!!!?N', 'N!?!!!!!!!!!!?!N', 'N!!!!?!!!!?!!!?N', '.N?!!!!!!!!!!?N.', '..NN??N??N??NN..'],
+      side: ['................', '....NNN.NNN.....', '..NN!!!N!!!NNN..',
+        '.N!!!?!!!?!!!!N.', 'N!?!!!!!!!!!?!?N', 'N!!!!?!!!!?!!!?N', 'N?!!!!!!!!!!!!?N', '.N!!?!!!!!!?!!N.',
+        'N!!!!?!!!++!!!N.', 'N!?!!?.........N', 'N!!!!!..........', 'N?!!?...........', '.NNNN...........'],
+    },
+    spiky: {
+      down: ['.......N........', '...N..N!N..N....', '..N!NN!!!NN!N...',
+        '..N!!!!!!!!!N.N.', '.NN!!!!!!!!!!N!N', 'N!!!!!!!!!!!!!?N', '.N!!!!!!!!!!!?N.', 'N!!!!!!!!!!!!!?N',
+        '.N!!+!!++!!+!?N.', '.N!?..........N.', '.N?...........N.'],
+      up: ['.......N........', '...N..N!N..N....', '..N!NN!!!NN!N...',
+        '..N!!!!!!!!!N.N.', '.NN!!!!!!!!!!N!N', 'N!!!!!!!!!!!!!?N', '.N!!!!!!!!!!!?N.', 'N!!!!!!!!!!!!!?N',
+        '.N!!!!!!!!!!!?N.', 'N!!!!!!!!!!!!!?N', '.N?!!!!!!!!!??N.', 'N???!!!!!!!????N', '.NN?NN??NN??NN..'],
+      side: ['.......N........', '...N..N!N..N....', '..N!NN!!!NN!N...',
+        '..N!!!!!!!!!N.N.', '.NN!!!!!!!!!!N!N', 'N!!!!!!!!!!!!!?N', '.N!!!!!!!!!!!!N.', 'N?!!!!!!!!!!!!N.',
+        'N!??!!!!!++!!!N.', '.N??!!.........N', 'N???!...........', '.N??............', '..N?............'],
     },
     bun: {
       down: ['......NNNN......', '.....N!!!?N.....', '.....N!!??N.....',
@@ -1500,9 +1855,20 @@ button:disabled { opacity: .45; }
   };
   // まだ描いていない向きは、近い髪型の同じ向きで代わりに描く
   HAIR.plain.up = HAIR.short.up; HAIR.plain.side = HAIR.short.side;
-  HAIR.twin.up = HAIR.long.up; HAIR.twin.side = HAIR.short.side;
 
-  G.people = { body, hair: HAIR };
+  // 髪型の上に重ねるもの（マニーのサングラスと＄）。face は髪といっしょにゆれ、body は体といっしょにゆれる。[上から何行目, 格子]
+  // ＄が読めるように、上着を2行ぶん長くして、7行の字を入れる
+  const DOLLAR = [14, ['.......i........', '......iiii......', '.....i.i........', '......iii.......', '.......i.i......', '.....iiii==.....', '.....~~i~~~.....']];
+  const EXTRA = {
+    rival: {
+      down: { face: [9, ['..N0000NN0000N..', '...0200..0200...', '...000....000...']], body: DOLLAR },
+      up: { body: DOLLAR },
+      side: { face: [9, ['....NNNNN00000..', '.........02000..', '..........000...']], body: [15, ['.......iii......', '......ii........', '.......ii.......', '........ii......', '......iii~......']] },
+      waist: 21, // 立ち姿のゆれでつぶす行を、上着の下にする（＄の行が消えないように）
+    },
+  };
+
+  G.people = { body, torso, hair: HAIR, extra: EXTRA };
 
   // ---- 店員: 大人の前向きに、髪と帽子を重ねて作る（立ち・ゆれの2コマ。色はここで決める）----
   const lay = (base, ...layers) => {
@@ -1525,6 +1891,8 @@ button:disabled { opacity: .45; }
   Object.assign(G.sprites.img, {
     clerkBurger: clerk('chef', { ...SKIN0, '!': 'k', '?': 'a', '=': '9', '~': '8', '^': 'J', '_': 'I' }),
     clerkPet: clerk('straw', { '+': '@', '-': 'm', '!': 'n', '?': 'm', '=': 'v', '~': 'u', '^': 'k', '_': 'a' }),
+    clerkRival: clerk('chef', { ...SKIN0, '!': 'i', '?': 'h', '=': 'P', '~': 'O', '^': 'J', '_': 'I', 9: 'P', 8: 'O' }), // マニーの店（むらさきの帽子）
+    clerkMine: clerk('chef', { ...SKIN0, '!': 'k', '?': 'a', '=': 'h', '~': 'g', '^': 'J', '_': 'I', 9: 'w', 8: 'v' }), // 買いとった店（みどりの帽子）
     clerkFurniture: clerk('cap', { ...SKIN0, '!': '2', '?': '1', '=': 'L', '~': 'K', '^': 'K', '_': 'J' }),
   });
 
@@ -1661,6 +2029,126 @@ button:disabled { opacity: .45; }
 })(window.Game = window.Game || {});
 </script>
 <script>
+// マニーの ようふくやさんの服の絵（第7弾 段階4）。人（sprites-people.js）の体に重ねるので、3つの体型 × 4方向に同じ絵で着られる
+// 1着 = { top, bottom, shoes（色の組）, paint（服のところだけ塗る柄）, over（いつも重ねる: スカート・マント・しっぽ）, hat, hood }
+//   paint・over は「大人の体の 10 行」で描く（0 えり / 1 かた / 2・3 うで / 4 すそ / 5〜7 あし / 8 くつ / 9 くつの底）。
+//   子どもは 1・5・6 行、お年寄りは 6 行がないので、だいじな柄は 0・2・3・4・7 行に置く
+//   hat は髪型と同じ「大人の頭の位置」の格子。hood: true なら髪をかくす
+(function (G) {
+  const at = (rows) => { const out = Array.from({ length: 10 }, () => '.'.repeat(16)); for (const [y, r] of Object.entries(rows)) out[y] = r; return out; };
+  const all = (rows) => ({ down: at(rows), up: at(rows), side: at(rows) });
+  const pad = (n, rows) => Array.from({ length: n }, () => '.'.repeat(16)).concat(rows);
+  const ink = (rows, a, b) => rows.map((r) => r.replace(/[AB]/g, (c) => (c === 'A' ? a : b))); // A 明るい / B 暗い を、その服の色に
+
+  // フード（顔だけ出る）。上から 3 行目に始まる
+  const HOOD = {
+    down: ['.....NNNNNN.....', '...NNAAAAAANN...', '..NAAAAAAAAAAN..', '.NAAAAAAAAAAABN.', '.NAABBBBBBBBABN.', '.NAB........BBN.', '.NAB........BBN.',
+      '.NAB........BBN.', '.NAB........BBN.', '..NAB......BBN..', '...NNBBBBBBNN...'],
+    up: ['.....NNNNNN.....', '...NNAAAAAANN...', '..NAAAAAAAAAAN..', '.NAAAAAAAAAAABN.', '.NAAAAAAAAAAABN.', '.NAAAAAAAAAAABN.', '.NAAAAAAAAAAABN.',
+      '.NAAAAAAAAAAABN.', '.NBAAAAAAAAABBN.', '..NBAAAAAAABBN..', '...NNBBBBBBNN...'],
+    side: ['.....NNNNNN.....', '...NNAAAAAANN...', '..NAAAAAAAAAAN..', '.NAAAAAAAAAAAAN.', '.NAAAAAABBBBBBN.', '.NAAAAAB........', '.NAAAAAB........',
+      '.NAAAAAB........', '.NBAAAAB........', '..NBAAAB........', '...NNBBB........'],
+  };
+  const hood = (a, b, extra = {}) => {
+    const out = {};
+    for (const d of ['down', 'up', 'side']) {
+      const rows = pad(3, ink(HOOD[d], a, b)).map((r) => r.split(''));
+      for (const [y, r] of Object.entries(extra[d] || {})) [...r].forEach((c, x) => { if (c !== '.') rows[y][x] = c; });
+      out[d] = rows.map((r) => r.join(''));
+    }
+    return out;
+  };
+  const CROWN = ['................', '...N...NN...N...', '..NiN.NiiN.NiN..', '..NiiNiiiiNiiN..', '..NiiiifYiiihN..', '...NNNNNNNNNN...'];
+  const CROWN_UP = CROWN.map((r) => r.replace('fY', 'ii'));
+
+  const outfits = {
+    // しましま シャツ
+    clothStripe: { top: ['f', 'e'], bottom: ['K', 'J'], shoes: '9', paint: all({ 0: '9'.repeat(16), 3: '9'.repeat(16) }) },
+    // ほしの シャツ
+    clothStar: {
+      top: ['K', 'J'], bottom: ['8', '7'], shoes: 'f',
+      paint: { down: at({ 1: '.......ii.......', 2: '.....iiiiii.....', 3: '......i..i......' }), up: at({ 4: 'i'.repeat(16) }), side: at({ 1: '........ii......', 4: 'i'.repeat(16) }) },
+    },
+    // はなの ワンピース
+    clothDress: {
+      top: ['Y', 'X'], bottom: ['%', '@'], shoes: 'X',
+      paint: { down: at({ 0: '.....9.99.9.....', 2: '......iYYi......' }), up: at({ 2: '.......99.......', 3: '......9..9......' }), side: at({ 0: '........999.....' }) },
+      over: {
+        down: at({ 4: '..%NYYYYYYYYN%..', 5: '..NYYYYYYYYYYN..', 6: '..NYY9YYYY9YXN..', 7: '..NRYRYRRYRYRN..' }),
+        up: at({ 4: '...NYYYYYYYYN...', 5: '..NYYYYYYYYYYN..', 6: '..NYY9YYYY9YXN..', 7: '..NRYRYRRYRYRN..' }),
+        side: at({ 4: '....NYYYYYYN....', 5: '....NYYYYYYN....', 6: '...NYY9YYY9XN...', 7: '...NRYRYRYRYN...' }),
+      },
+    },
+    // サッカーの ふく
+    clothSoccer: {
+      top: ['L', 'K'], bottom: ['0', '0'], shoes: 'g',
+      paint: {
+        down: at({ 0: '......9..9......', 1: '......9..9......', 2: '......9..9......', 3: '......9..9......', 4: '......9..9......', 7: '9'.repeat(16) }),
+        up: at({ 0: '......9..9......', 1: '......9..9......', 2: '......9..9......', 3: '......9..9......', 4: '......9..9......', 7: '9'.repeat(16) }),
+        side: at({ 1: '......9..9......', 2: '......9..9......', 3: '......9..9......', 4: '......9..9......', 7: '9'.repeat(16) }),
+      },
+    },
+    // あまがっぱ
+    clothRain: {
+      top: ['i', 'h'], bottom: ['i', 'h'], shoes: 'L', hood: true, hat: hood('i', 'h'),
+      paint: { down: at({ 0: '.......kk.......', 2: '.......kk.......', 4: '.......kk.......' }), up: at({}), side: at({}) },
+    },
+    // にんじゃ。目のところだけ出る
+    clothNinja: {
+      top: ['J', 'I'], bottom: ['J', 'I'], shoes: 'I', hood: true,
+      hat: hood('J', 'I', {
+        down: { 7: '..ffffffffffff..', 8: '...JJJJJJJJJJ...', 11: '...JJJJJJJJJJ...', 12: '....JJJJJJJJ....' },
+        up: { 7: '..ffffffffffff..', 8: '.......ff.......', 9: '......f..f......', 10: '......f..f......' },
+        side: { 7: 'f.ffffffffffff..', 8: 'ffIJJJJJJJJJJJN.', 9: '.f..............', 11: '.......JJJJJJJN.', 12: '......JJJJJJJN..', 13: '......IIIIINN...' },
+      }),
+      paint: all({ 4: 'f'.repeat(16) }),
+    },
+    // おうさま。かんむりと赤いマント
+    clothKing: {
+      top: ['9', '8'], bottom: ['P', 'O'], shoes: 'h', hat: { down: CROWN, up: CROWN_UP, side: CROWN },
+      paint: { down: at({ 2: '.......ii.......', 4: 'i'.repeat(16) }), up: at({}), side: at({ 4: 'i'.repeat(16) }) },
+      over: {
+        down: at({ 0: '....N0999999N...'.replace('0', '9'), 4: '..Nf........fN..', 5: '..NfN......NfN..', 6: '..NfN......NeN..', 7: '..N9N......N9N..' }),
+        up: at({ 0: '....N999999N....', 1: '...NffffffffN...', 2: '..NfffffffffeN..', 3: '..NfffffffffeN..', 4: '..NfffffffffeN..', 5: '..NfffffffffeN..', 6: '..NfffffffffeN..', 7: '..N9999999999N..' }),
+        side: at({ 0: '.....N99999N....', 1: '....Nff.........', 2: '...Nffe.........', 3: '...Nffe.........', 4: '..Nfffe.........', 5: '..NffeN.........', 6: '..NffeN.........', 7: '..N999N.........' }),
+      },
+    },
+    // きょうりゅうの きぐるみ。せなかのとげと しっぽ
+    clothDino: {
+      top: ['v', 'u'], bottom: ['v', 'u'], shoes: 'u', hood: true,
+      hat: hood('v', 'u', {
+        down: { 1: '.......NN.......', 2: '......NiiN......', 3: '.....NNiiNN.....', 5: '....90....09....', 6: '....00....00....', 8: '....9.9..9.9....' },
+        up: { 1: '.......NN.......', 2: '......NiiN......', 3: '.....NNiiNN.....', 6: '.......ii.......', 7: '......iiii......', 10: '.......ii.......', 11: '......iiii......' },
+        side: { 1: '....NN..........', 2: '...NiiNN........', 3: '...NiiNNNNN.....', 5: '.Nii.....90.....', 6: 'Nii......00.....', 8: '........9.9.9...', 9: 'Nii.............', 10: '.Nii............' },
+      }),
+      paint: { down: at({ 1: '......xxxx......', 2: '......xxxx......', 3: '......xxxx......', 4: '......xxxx......' }), up: at({ 2: '.......ii.......', 4: '......iiii......' }), side: at({ 2: '........xxx.....', 4: '........xxx.....' }) },
+      over: {
+        down: at({}), up: at({ 7: '......NvuN......', 8: '......NuuN......' }),
+        side: at({ 4: '...NN...........', 7: '.NNvvv..........', 8: '.NuuNN..........' }),
+      },
+    },
+  };
+
+  // 体の格子 rows（24 行）に、服 id の柄・スカート・くつを重ねる。髪をのせる前・ゆれる前に使う
+  function wear(rows, id, body, side) {
+    const o = outfits[id], t = G.people.torso[body];
+    if (!o || !t) return rows;
+    const part = (p) => (p && p[side] ? p[side].filter((_, i) => !t.drop.includes(i)) : null), paint = part(o.paint), over = part(o.over);
+    return rows.map((r, y) => {
+      const i = y - t.top;
+      if (i < 0) return r;
+      return [...r].map((c, x) => {
+        if (over && over[i] && over[i][x] !== '.') return over[i][x];
+        if (paint && paint[i] && paint[i][x] !== '.' && '=~^_'.includes(c)) return paint[i][x];
+        return c === 'a' ? o.shoes : c;
+      }).join('');
+    });
+  }
+
+  Object.assign(G.people, { outfits, wear });
+})(window.Game = window.Game || {});
+</script>
+<script>
 // 8×8 までの小さい絵（ミニ絵）・吹き出し・印・ぷにコンの玉・UI のアイコン（設計書 2026-11-06 3節）
 // ミニ絵は G.sprites.mini、16×16 の吹き出しやアイコンは G.sprites.img に足す
 (function (G) {
@@ -1771,6 +2259,11 @@ button:disabled { opacity: .45; }
       '...N...',
     ],
   });
+  // ---- マニー（第7弾）: 顔（さいふの表示・せり）と ＄ ----
+  Object.assign(S.mini, {
+    rival: ['..NNNN..', '.NiiiiN.', 'NiiiiihN', 'N%i%%i%N', 'N000000N', 'N%0%%0%N', '.NPPPPN.', '.NNNNNN.'],
+    dollar: ['.hhhh', 'h.h..', '.hhh.', '..h.h', 'hhhh.'],
+  });
   // ---- 台のミニ絵（住人が遊んでいるときの印）----
   const machineMini = (c) => ['..NNNN..', '.NMfLMN.', '.NMiYMN.', 'NNNNNNNN', 'N' + c + c + c + c + c + c + 'N', 'N' + c + c + 'NN' + c + c + 'N', 'N' + c + c + c + c + c + c + 'N', 'NNNNNNNN'];
   Object.assign(S.mini, {
@@ -1784,7 +2277,15 @@ button:disabled { opacity: .45; }
     counter: mk.counter('h', 'g', M.burger),
     petCounter: mk.counter('M', 'L', M.paw),
     furnitureCounter: mk.counter('R', 'Q', M.sofa.slice(1, 7)),
+    rivalCounter: mk.counter('P', 'O', M.dollar.map((r) => '.' + r + '..')),
+    // マニーの店の旗（右上のかべに立てる）
+    rivalFlag: [
+      'NNN.............', 'NiNNNNNNNNNNNNN.', 'NkNPPPPPPPPPPPN.', 'NkNPPPPiiiiPPPN.', 'NkNPPPiPiPPPPN..', 'NkNPPPPiiiPPPN..',
+      'NkNPPPPPiPiPPPN.', 'NkNPPPiiiiPPPPN.', 'NkNOOOOOOOOOOON.', 'NkNNNNNNNNNNNNN.', 'NkN.............', 'NkN.............',
+      'NkN.............', 'NkN.............', 'NkN.............', 'NNN.............',
+    ],
   });
+  S.img.myFlag = S.img.rivalFlag.map((r) => r.replace(/[PO]/g, (c) => ({ P: 'v', O: 'u' }[c]))); // 買いとった店の旗
 
   // ---- ガシャ台（16×24）: 上にガラスのドームとカプセル、下に看板とハンドル ----
   const DOME = ['....NNNNNNNN....', '...N9MMMMMMMN...', '..N9MMMMMMMMMN..', '.N9MMMMMMMMMMMN.', '.NMMMMMMMMMMMMN.',
@@ -1910,6 +2411,81 @@ button:disabled { opacity: .45; }
 })(window.Game = window.Game || {});
 </script>
 <script>
+// マニーの おもちゃ やさんの品物と、えほん やさんの表紙の絵（第7弾 段階4）。G.sprites.img・mini・furniture に足す
+(function (G) {
+  const S = G.sprites;
+  const gap = (n, rows) => Array.from({ length: n }, () => '.'.repeat(16)).concat(rows); // 上をあける
+
+  Object.assign(S.img, {
+    toyBlocks: gap(1, [
+      '.......NN.......', '......NffN......', '.....NffffN.....', '....NffffeeN....', '....NNNNNNNN....', '....NLLLLLKN....', '....NLL99LKN....', '....NLL99LKN....',
+      '....NKKKKKKN....', '.NNNNNNNNNNNNNN.', '.NiiiiihNvvvvuN.', '.Nii99ihNv99vuN.', '.Nii99ihNv99vuN.', '.NhhhhhhNuuuuuN.', '.NNNNNNNNNNNNNN.']),
+    toyBone: gap(7, [
+      '..NN........NN..', '.N99N......N99N.', 'N9999NNNNNN9999N', 'N99999999999999N', '.N999999999998N.', 'N99888888888888N', 'N9988NNNNNN8988N', '.N88N......N88N.', '..NN........NN..']),
+    toyBalloon: [
+      '.....NNNNNN.....', '....NffffffN....', '...NfZZfffffN...', '..NfZ9ZffffffN..', '..NfZZfffffffN..', '..NffffffffffN..', '..NffffffffffN..', '..NefffffffffN..',
+      '...NeffffffeN...', '...NeeffffeeN...', '....NeeeeeeN....', '.....NNeeNN.....', '......NeeN......', '......NNNN......', '.......N........', '.......N........',
+      '........N.......', '........N.......', '.......N........', '.......N........', '.....NNNNNN.....', '....NiiiiihN....', '....NhhhhhhN....', '....NNNNNNNN....'],
+    toyMouse: gap(4, [
+      '......NN.NN.....', '.....NiiNiiN....', '.....NihNihN....', '......NNNNN.....', '...NN...N.......', '..NVVNNNNNNN....', '..NVVN7777777N..', '.N77N777777777N.',
+      'N707777777777NNN', 'NV7777777777N..N', '.NNNNNNNNNNN..N.', '..NiiN...NiiN...']),
+    toyTrain: gap(3, [
+      '...........NNNN.', '.NNN....NNNNNNNN', '.N1N....NffffffN', '.N1N.NN.NfMMMMfN', '.N1NNiiNNfMMMMfN', '.NNNNNNNNfMMMMfN', 'NLLLLLLLNffffffN', 'NLMMLLLLNffffffN',
+      'NLLLLLLKNeeeeeeN', 'NNNNNNNNNNNNNNNN', '.NiiN.NiiN.NiiN.', '.NihN.NihN.NihN.', '..NN...NN...NN..']),
+    toyHorse: [
+      '................', '................', '................', '................', '...NN...........', '..NnNNN.........', '..NnnaaN........', '.NnnnnaaN.......',
+      'Nn0nnnaaN.......', 'NnnnnnnaaN......', '.NNNnnnaaN...NN.', '...NnnnnNNNNNaaN', '...NnnnNffffNnaN', '...NnnnnffffnnNN', '...NmnnnnnnnnmN.', '....NmmmmmmmmN..',
+      '....NnNNNNNNnN..', '....NnN....NnN..', '...NnN......NnN.', 'NN.NnN......NnNN', 'NkNNNNNNNNNNNNkN', '.NkkkkkkkkkkkkN.', '..NNllllllllNN..', '....NNNNNNNN....'],
+    toyTunnel: gap(2, [
+      '.....NNNNNN.....', '...NNvvvvvvNN...', '..NvviiiiiivvN..', '.NvviNNNNNNivvN.', '.NviN111111NivN.', 'NvviN100001NivvN', 'NviN10000001NivN', 'NviN10000001NivN',
+      'NviN10000001NivN', 'NviN10000001NivN', 'NviN10000001NivN', 'NuhN10000001NhuN', 'NuhN10000001NhuN', 'NNNNNNNNNNNNNNNN']),
+    toySlide: [
+      '.NNNNNN.........', '.NffffN.........', '.NN..NN.........', '.N8..N8.........', '.NNNNNNN........', '.NLLLLLiN.......', '.NNNNNNiiN......', '.N8NN8NNiiN.....',
+      '.N8..8N.NiiN....', '.NNNNNN.NiiN....', '.N8..8N..NiiN...', '.N8..8N..NiiN...', '.NNNNNN...NiiN..', '.N8..8N...NiiN..', '.N8..8N....NiiN.', '.NNNNNN....NiiN.',
+      '.N8..8N....NiiN.', '.N8..8N....NiiNN', '.NNNNNN....NNiiN', '.N8..8N......NiN', '.N8..8N......NhN', '.NNNNNN......NhN', '.N8..8N......NNN', '.NN..NN.........'],
+  });
+
+  // 表紙: 本の形は同じで、地の色（a 明るい / b 暗い）と、まん中の 10 桁 の絵だけちがう
+  const cover = (a, b, art) => {
+    const plain = '.N' + b + a.repeat(11) + 'N.';
+    return ['.NNNNNNNNNNNNNN.', plain]
+      .concat(art.map((r) => '.N' + b + a + r.replace(/\./g, a) + 'N.'))
+      .concat([plain, '.N888888888888N.', '.NNNNNNNNNNNNNN.']);
+  };
+  Object.assign(S.img, {
+    bookBear: cover('n', 'm', ['.NN....NN.', 'NkkNNNNkkN', 'NkkkkkkkkN', 'Nk0kkkk0kN', 'NkkkllkkkN', 'Nkkl00lkkN', '.NkkllkkN.', '..NNNNNN..', '..NlnlnN..', '..NNNNNN..']),
+    bookCat: cover('Z', 'U', ['N........N', 'NmN....NmN', 'NmmNNNNmmN', 'NmmmmmmmmN', 'Nm0mmmm0mN', 'NmmmVVmmmN', '.NmmmmmmN.', '..NNNNNN..', '..NkNNkN..', '...NNNN...']),
+    bookSeed: cover('w', 'u', ['....99....', '..99YY99..', '..9YiiY9..', '..99YY99..', '....99....', '....u.....', '.uu.u.uu..', '..uuuuu...', 'NNNNuNNNNN', 'kkkkkkkkkk']),
+    bookTurtle: cover('M', 'L', ['..........', '...NNNN...', '..NuvvuN..', '.NuvuuvuNN', '.NvuvvuvNw', '.NuvuuvuNw', 'NNNNNNNNNN', '.Nw....wN.', '.NN....NN.', 'nnnnnnnnnn']),
+    bookRobot: cover('P', 'O', ['....ii....', '....NN....', '.NNNNNNNN.', '.N888888N.', '.N8L88L8N.', '.N888888N.', '.N8f88f8N.', '.N88ff88N.', '.NNNNNNNN.', '..N7777N..']),
+    bookStar: cover('J', 'I', ['....ii...9', '....ii....', '...iiii...', 'iiiiiiiiii', '.iiiiiiii.', '..iiiiii..', '..iiiiii..', '.iii..iii.', '.i......i.', '9....9....']),
+  });
+
+  Object.assign(S.mini, {
+    toyBlocks: ['...NN...', '..NffN..', '.NNNNNN.', '..NLLN..', 'NNNNNNNN', 'NiiNNvvN', 'NiiNNvvN', 'NNNNNNNN'],
+    toyBone: ['NN....NN', 'N9NNNN9N', 'N999999N', 'N888888N', 'N8NNNN8N', 'NN....NN'],
+    toyBalloon: ['..NNNN..', '.NZffeN.', '.N9ffeN.', '.NfffeN.', '..NfeN..', '...NN...', '...N....', '....N...'],
+    toyMouse: ['....NiN.', '....NiN.', '.NN..N..', 'NVVNNNN.', 'N077777N', 'NV77777N', 'NNNNNNNN', '.Ni..iN.'],
+    toyTrain: ['....NNNN', 'NN..NMMN', 'N1NNNffN', 'NLLLNffN', 'NLLLNeeN', 'NNNNNNNN', 'NiN.NiN.', '.N...N..'],
+    toyHorse: ['.NNN....', 'N0naN...', 'NnnaNNN.', '.NnnffnN', '..NnnnnN', '.NnNNNnN', 'NNNNNNNN', '.NkkkkN.'],
+    toyTunnel: ['..NNNN..', '.NvvvvN.', 'NvNNNNvN', 'NiN00NiN', 'NvN00NvN', 'NiN00NiN', 'NvN00NvN', 'NNNNNNNN'],
+    toySlide: ['NNNN....', 'NLLiN...', 'N88NiN..', 'NNNNiN..', 'N88NNiN.', 'NNNN.NiN', 'N88N.NiN', 'NN.N.NNN'],
+    bookBear: ['NNNNNNN.', 'NkNnNkN.', 'NkkkkkN.', 'N0kkk0N.', 'Nkk0kkN.', 'NnkkknN.', 'N88888N.', 'NNNNNNN.'],
+    bookCat: ['NNNNNNN.', 'NmZZZmN.', 'NmmmmmN.', 'N0mmm0N.', 'NmmVmmN.', 'NZmmmZN.', 'N88888N.', 'NNNNNNN.'],
+    bookSeed: ['NNNNNNN.', 'Nw9Y9wN.', 'NwYiYwN.', 'Nw9Y9wN.', 'NwwuwwN.', 'NkkkkkN.', 'N88888N.', 'NNNNNNN.'],
+    bookTurtle: ['NNNNNNN.', 'NMMMMMN.', 'NMuvuMN.', 'NuvuvwN.', 'NwMMwMN.', 'NnnnnnN.', 'N88888N.', 'NNNNNNN.'],
+    bookRobot: ['NNNNNNN.', 'NPPiPPN.', 'N88888N.', 'N8L8L8N.', 'N8fff8N.', 'NP777PN.', 'N88888N.', 'NNNNNNN.'],
+    bookStar: ['NNNNNNN.', 'NJJiJJN.', 'NiiiiiN.', 'NJiiiJN.', 'NJiJiJN.', 'N9JJJ9N.', 'N88888N.', 'NNNNNNN.'],
+  });
+
+  // ボタンを押したとき・住人が使っているときの印
+  Object.assign(S.furniture, {
+    toyBlocks: { reactMini: 'toyBlocks' }, toyBone: { reactMini: 'toyBone' }, toyBalloon: { reactMini: 'toyBalloon' }, toyMouse: { reactMini: 'toyMouse' },
+    toyTrain: { reactMini: 'toyTrain' }, toyHorse: { reactMini: 'toyHorse' }, toyTunnel: { reactMini: 'sparkle' }, toySlide: { reactMini: 'note' },
+  });
+})(window.Game = window.Game || {});
+</script>
+<script>
 // 文字の格子を、画面に出さない Canvas に焼く。色の差し替え・左右反転・重ね合わせ・ドット文字もここ
 // 写したもと: html-game の games/hoppe-dive/src/bake.js（コミット abc6a49、2026-11-06）。ハムスターの組み立てなど HOPPE DIVE だけのものは外した
 (function (G) {
@@ -1955,6 +2531,9 @@ button:disabled { opacity: .45; }
   }
 
   // ---- 文字 ----
+  // 濁点・半濁点の字は、font.js に手で直した形があればそれを使い、なければ重ねて作る（濁点は字から 1 列あけた 2 本の短い線）。
+  // どちらも幅が広いので、並べるときは字ごとの送り幅（advOf）を使う（コミット 25450f5 で写しなおした）
+  const markCache = {};
   function glyphRows(ch) {
     const f = F();
     if (f.NORM[ch]) ch = f.NORM[ch];
@@ -1962,11 +2541,24 @@ button:disabled { opacity: .45; }
     if (g) return g;
     const base = f.DAKU[ch] || f.HANDAKU[ch];
     if (!base || !f.glyphs[base]) return null;
-    const rows = f.glyphs[base].map((r) => r + '.');
-    const put = (x, y) => { const r = rows[y].split(''); r[x] = '#'; rows[y] = r.join(''); };
-    if (f.DAKU[ch]) { put(4, 0); put(5, 1); }
-    else { put(4, 0); put(3, 1); put(5, 1); put(4, 2); }
-    return rows;
+    if (markCache[ch]) return markCache[ch];
+    const src = f.glyphs[base], on = (x, y) => (src[y] || '')[x] === '#';
+    let marks;
+    if (f.DAKU[ch]) {
+      let right = -1;
+      for (let y = 0; y <= 2; y++) for (let x = 0; x < src[y].length; x++) if (on(x, y)) right = Math.max(right, x);
+      const x0 = Math.max(4, right + 2); // 右上の角（4 列め）より左には置かない
+      marks = [[x0, 0], [x0, 1], [x0 + 2, 0], [x0 + 2, 1]];
+    } else {
+      let cx = 4;
+      const ring = (c) => [[c, 0], [c - 1, 1], [c + 1, 1], [c, 2]];
+      while ([...ring(cx), [cx, 1], [cx - 1, 0], [cx - 1, 2]].some(([x, y]) => on(x, y))) cx++;
+      marks = ring(cx);
+    }
+    const w = Math.max(src[0].length, ...marks.map(([x]) => x + 1));
+    const rows = src.map((r) => r.padEnd(w, '.').split(''));
+    for (const [x, y] of marks) rows[y][x] = '#';
+    return (markCache[ch] = rows.map((r) => r.join('')));
   }
   const hasGlyph = (ch) => !!glyphRows(ch);
 
@@ -1975,39 +2567,37 @@ button:disabled { opacity: .45; }
     const k = ch + color;
     if (glyphCache[k]) return glyphCache[k];
     const rows = glyphRows(ch) || glyphRows('?');
-    const c = mk(6, 7), g = c.getContext('2d');
+    const c = mk(Math.max(6, rows[0].length), rows.length), g = c.getContext('2d');
     g.fillStyle = color;
-    for (let y = 0; y < 7; y++) for (let x = 0; x < rows[y].length; x++) if (rows[y][x] === '#') g.fillRect(x, y, 1, 1);
+    for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) if (rows[y][x] === '#') g.fillRect(x, y, 1, 1);
     return (glyphCache[k] = c);
   }
 
-  const textW = (str) => [...str].length * F().adv - 1;
+  // 送り幅: 字の幅＋1（幅 5 の字は 6、っ は 5、濁点の字は 6〜8）。空白は 6
+  function advOf(ch) {
+    if (ch === ' ' || ch === '　') return F().adv;
+    return (glyphRows(ch) || glyphRows('?'))[0].length + 1;
+  }
+  // 字ごとの x（先頭からのずれ）
+  function layout(str) {
+    let x = 0;
+    return [...str].map((ch) => { const at = x; x += advOf(ch); return { ch, at }; });
+  }
+  const textW = (str) => [...str].reduce((w, ch) => w + advOf(ch), 0) - 1;
 
   // 1行の文字。outline を渡すと1ドットの縁取り
   function text(g, str, x, y, color, outline) {
     x = Math.round(x); y = Math.round(y);
-    const chars = [...str], adv = F().adv;
+    const chars = layout(str);
     if (outline) {
       for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-        chars.forEach((ch, i) => g.drawImage(glyph(ch, outline), x + i * adv + ox, y + oy));
+        chars.forEach((c) => g.drawImage(glyph(c.ch, outline), x + c.at + ox, y + oy));
       }
     }
-    chars.forEach((ch, i) => g.drawImage(glyph(ch, color), x + i * adv, y));
+    chars.forEach((c) => g.drawImage(glyph(c.ch, color), x + c.at, y));
   }
 
-  // 幅に収まるように、空白で折り返す
-  function wrap(str, maxChars) {
-    const words = str.split(' '), lines = [];
-    let cur = '';
-    for (const w of words) {
-      const next = cur ? cur + ' ' + w : w;
-      if ([...next].length > maxChars && cur) { lines.push(cur); cur = w; } else cur = next;
-    }
-    if (cur) lines.push(cur);
-    return lines;
-  }
-
-  G.bake = { bake, overlay, text, textW, wrap, glyph, glyphRows, hasGlyph, mk };
+  G.bake = { bake, overlay, text, textW, advOf, layout, glyph, glyphRows, hasGlyph, mk };
 })(window.Game = window.Game || {});
 </script>
 <script>
@@ -2058,21 +2648,25 @@ button:disabled { opacity: .45; }
     });
   }
 
-  // 人: 体の型の格子に髪型を重ね、色を差し替える。dir: down | up | left | right、frame: 0 立ち / 1 立ち（ゆれ）/ 2・3 歩き
-  function person(look, dir = 'down', frame = 0) {
+  // 人: 体の型の格子に髪型を重ね、色を差し替える。dir: down | up | left | right、frame: 0 立ち / 1 立ち（ゆれ）/ 2・3 歩き。outfit: 着ている服の ID
+  function person(look, dir = 'down', frame = 0, outfit = null) {
     const side = dir === 'left' || dir === 'right' ? 'side' : dir;
-    const key = `p|${look.body}|${look.hair}|${look.hairColor}|${look.skin}|${look.top}|${look.bottom}|${side}|${dir === 'left' ? 1 : 0}|${frame}`;
+    const key = `p|${look.body}|${look.hair}|${look.hairColor}|${look.skin}|${look.top}|${look.bottom}|${look.extra || ''}|${outfit || ''}|${side}|${dir === 'left' ? 1 : 0}|${frame}`;
     return memo(key, () => {
       const P = G.people, body = P.body[look.body] && P.body[look.body][side];
       if (!body) { missing.add(`person:${look.body}/${side}`); return placeholder(D, 24); }
-      const hair = P.hair[look.hair] && P.hair[look.hair][side];
+      const hair = P.hair[look.hair] && P.hair[look.hair][side], o = P.outfits[outfit];
       if (!hair) missing.add(`hair:${look.hair}/${side}`);
+      const extra = P.extra[look.extra], ex = (extra && extra[side]) || {};
+      const lay = (rows, part, dy = 0) => (part ? B().overlay(rows, { rows: part[1], dy: part[0] + dy }) : rows);
+      const dress = (r) => P.wear(r, outfit, look.body, side);
       let rows, dy = body.headDy || 0;
-      if (frame >= 2 && body.walk) rows = body.walk[(frame - 2) % body.walk.length];
-      else if (frame === 1) { rows = bob(body.stand, body.waist || 14); dy += 1; }
-      else rows = body.stand;
-      const composed = hair ? B().overlay(rows, { rows: hair, dy }) : rows;
-      return B().bake(composed, { map: G.looks.colorMap(look), flip: dir === 'left' });
+      if (frame >= 2 && body.walk) rows = dress(lay(body.walk[(frame - 2) % body.walk.length], ex.body));
+      else if (frame === 1) { rows = bob(dress(lay(body.stand, ex.body)), (extra && extra.waist) || body.waist || 14); dy += 1; }
+      else rows = dress(lay(body.stand, ex.body));
+      let composed = lay(hair && !(o && o.hood) ? B().overlay(rows, { rows: hair, dy }) : rows, ex.face, dy);
+      if (o && o.hat) composed = lay(composed, [0, o.hat[side]], dy);
+      return B().bake(composed, { map: G.looks.colorMap(look, outfit), flip: dir === 'left' });
     });
   }
   // 立ち姿のゆれ: 腰（waist 行）より上を1ドット下げる
@@ -2156,7 +2750,7 @@ button:disabled { opacity: .45; }
     if (last < str.length) out.push({ s: str.slice(last) });
     return out;
   }
-  const partW = (p) => (p.mini ? mini(p.mini).width + 1 : [...p.s].length * G.font.adv);
+  const partW = (p) => (p.mini ? mini(p.mini).width + 1 : B().textW(p.s) + 1);
   const lineW = (parts) => Math.max(0, parts.reduce((a, p) => a + partW(p), 0) - 1);
 
   // 幅（ドット）に収まるように、空白で折り返す
@@ -2174,7 +2768,7 @@ button:disabled { opacity: .45; }
   }
 
   // 絵入りの文字を、画面に出さない Canvas に焼く（Canvas に描くとき用。同じものは使い回す）
-  // opt: { color, outline, wrap（1行の字数）}
+  // opt: { color, outline, wrap（1行の幅。ふつうの字で何字ぶんか。濁点の字は広いので、字数は少し減る）}
   function textCanvas(str, opt = {}) {
     const color = opt.color || INK, outline = opt.outline || null;
     return memo(`t|${str}|${color}|${outline}|${opt.wrap || 0}`, () => {
@@ -2194,6 +2788,31 @@ button:disabled { opacity: .45; }
           x += partW(p);
         }
       });
+      return c;
+    });
+  }
+
+  // 立て札（区画の看板）: 字の入った板と、下のくい。kind: 'sale'（うりもの）| 'aim'（マニーの ねらい・NEW）| 'mine'（買いとった店）
+  const BOARD = { sale: ['9', '8'], aim: ['i', 'h'], mine: ['w', 'v'] };
+  function board(str, kind) {
+    return memo(`b|${kind}|${str}`, () => {
+      const t = textCanvas(str), P = S().PAL, [c1, c2] = BOARD[kind];
+      const w = t.width + 8 + (t.width % 2), h = t.height + 7, c = B().mk(w, h + 6), g = c.getContext('2d');
+      const box = (ch, x, y, bw, bh) => { g.fillStyle = P[ch]; g.fillRect(x, y, bw, bh); };
+      box('N', (w >> 1) - 2, h - 1, 4, 7); box('k', (w >> 1) - 1, h - 1, 2, 6);
+      box('N', 1, 0, w - 2, h); box('N', 0, 1, w, h - 2);
+      box(c1, 1, 1, w - 2, h - 2); box(c2, 1, h - 2, w - 2, 1);
+      g.drawImage(t, 4, 3);
+      return c;
+    });
+  }
+
+  // 区画のさかいの点線（1区画ぶんの長さ）。owner: 'free' | 'rival'
+  function parcelEdge(owner, vertical) {
+    return memo(`e|${owner}|${vertical ? 1 : 0}`, () => {
+      const n = D * G.config.parcelSize, c = vertical ? B().mk(2, n) : B().mk(n, 2), g = c.getContext('2d');
+      g.fillStyle = S().PAL[owner === 'rival' ? 'P' : '9'];
+      for (let i = 2; i < n; i += 8) g.fillRect(vertical ? 0 : i, vertical ? i : 0, vertical ? 2 : 4, vertical ? 4 : 2);
       return c;
     });
   }
@@ -2220,8 +2839,8 @@ button:disabled { opacity: .45; }
     return toImg(`${opt.mini ? 'm' : 'i'}|${id}|${opt.frame | 0}|${opt.flip ? 1 : 0}`, c, opt.scale || 1);
   }
   function personImg(look, opt = {}) {
-    const c = person(look, 'down', 0);
-    return toImg(`p|${JSON.stringify(look)}`, c, opt.scale || 1);
+    const c = person(look, 'down', 0, opt.outfit);
+    return toImg(`p|${JSON.stringify(look)}|${opt.outfit || ''}`, c, opt.scale || 1);
   }
   // つながる地面・壁の絵（mask は joined と同じ）
   const joinedImg = (kind, mask, opt = {}) => toImg(`j|${kind}|${mask}`, joined(kind, mask), opt.scale || 1);
@@ -2257,7 +2876,7 @@ button:disabled { opacity: .45; }
   }
 
   G.art = {
-    D, sprite, mini, person, joined, grassAt, gridCell, ring, shadow, textCanvas, parse,
+    D, sprite, mini, person, joined, grassAt, gridCell, ring, shadow, textCanvas, parse, board, parcelEdge, sized,
     img, personImg, joinedImg, figure, figureImg, text, plain, setDot, setColors, has, hasMini, frames, missing, INK, PAPER,
   };
 })(window.Game = window.Game || {});
@@ -2266,16 +2885,25 @@ button:disabled { opacity: .45; }
 // まちのマス目。床（floor）と上のもの（obj: wall/door/bed/counter/petCounter/furnitureCounter/crane/ガシャ台/かざりだな/家具）を1マスに1つずつ
 (function (G) {
   const BLOCKING = { wall: true, bed: true, counter: true, petCounter: true, furnitureCounter: true, crane: true,
-    gachaPet: true, gachaTown: true, gachaFood: true, figureShelf: true };
+    gachaPet: true, gachaTown: true, gachaFood: true, figureShelf: true, rivalCounter: true };
   const OBJECTS = ['wall', 'door', 'bed', 'counter', 'petCounter', 'furnitureCounter', 'crane',
-    'gachaPet', 'gachaTown', 'gachaFood', 'figureShelf'];
+    'gachaPet', 'gachaTown', 'gachaFood', 'figureShelf', 'rivalCounter']; // rivalCounter: マニーの店（パレットにはない）
   for (const k of G.config.furnitureKinds) { BLOCKING[k.id] = true; OBJECTS.push(k.id); } // 家具は全部通れない
 
-  function create(w, h) {
-    return { w, h, floor: new Array(w * h).fill(0), obj: new Array(w * h).fill(null) };
+  // 床・壁・ドアの柄（第7弾 段階3）。床は floor に柄の ID、壁とドアは obj.skin に入れる（type は wall・door のまま）
+  const patterns = new Map(G.config.patterns.map((p) => [p.id, p]));
+  const patternOf = (id) => patterns.get(id) || null;
+  const baseOf = (kind) => (patterns.has(kind) ? patterns.get(kind).base : kind);
+
+  // x0, y0: 左上のマスの座標（原点）。広げるとマイナスになる。ない地図は 0 とみなす（第7弾 7節）
+  function create(w, h, x0 = 0, y0 = 0) {
+    return { x0, y0, w, h, floor: new Array(w * h).fill(0), obj: new Array(w * h).fill(null) };
   }
-  const inBounds = (wd, x, y) => x >= 0 && y >= 0 && x < wd.w && y < wd.h;
-  const idx = (wd, x, y) => y * wd.w + x;
+  const ox = (wd) => wd.x0 || 0, oy = (wd) => wd.y0 || 0;
+  const inBounds = (wd, x, y) => x >= ox(wd) && y >= oy(wd) && x < ox(wd) + wd.w && y < oy(wd) + wd.h;
+  const idx = (wd, x, y) => (y - oy(wd)) * wd.w + (x - ox(wd));
+  // 端のマスの座標（両はしを含む）
+  const bounds = (wd) => ({ x0: ox(wd), y0: oy(wd), x1: ox(wd) + wd.w - 1, y1: oy(wd) + wd.h - 1 });
   const key = (x, y) => x + ',' + y;
   const parseKey = (k) => { const [x, y] = k.split(',').map(Number); return { x, y }; };
 
@@ -2290,8 +2918,29 @@ button:disabled { opacity: .45; }
   const rev = (wd) => cacheOf(wd).rev;
   function touch(wd) { const c = cacheOf(wd); c.rev++; c.all.clear(); }
 
+  // 四方へ n マス広げる。座標は変わらないので、住人・店・台の記録はそのまま使える。
+  // ほかの所が持っている参照を切らないように、同じ地図の中身を入れかえる
+  function grow(wd, n) {
+    const next = create(wd.w + n * 2, wd.h + n * 2, ox(wd) - n, oy(wd) - n);
+    for (let y = 0; y < wd.h; y++) for (let x = 0; x < wd.w; x++) {
+      const from = y * wd.w + x, to = (y + n) * next.w + x + n;
+      next.floor[to] = wd.floor[from]; next.obj[to] = wd.obj[from];
+    }
+    Object.assign(wd, next);
+    touch(wd);
+  }
+
   function objAt(wd, x, y) { return inBounds(wd, x, y) ? wd.obj[idx(wd, x, y)] : null; }
-  function hasFloor(wd, x, y) { return inBounds(wd, x, y) && wd.floor[idx(wd, x, y)] === 1; }
+  function hasFloor(wd, x, y) { return inBounds(wd, x, y) && !!wd.floor[idx(wd, x, y)]; }
+  // 床の絵の名前: 'floor' か柄の ID。床がなければ null
+  function floorKind(wd, x, y) { const f = inBounds(wd, x, y) && wd.floor[idx(wd, x, y)]; return f ? (f === 1 ? 'floor' : f) : null; }
+  // 読み込んだとき: 知らない柄は、ふつうの床・壁・ドアにもどす
+  function restorePatterns(wd) {
+    const fits = (id, base) => patterns.has(id) && patterns.get(id).base === base;
+    wd.floor = wd.floor.map((f) => (f ? (fits(f, 'floor') ? f : 1) : 0));
+    for (const o of wd.obj) if (o && o.skin !== undefined && !fits(o.skin, o.type)) delete o.skin;
+    touch(wd);
+  }
 
   function isPassable(wd, x, y) {
     if (!inBounds(wd, x, y)) return false;
@@ -2301,7 +2950,8 @@ button:disabled { opacity: .45; }
 
   // occupied: 人が立っているマスの key の Set
   // 戻り値: null なら置ける。置けないときは理由
-  function canPlace(wd, x, y, kind, occupied) {
+  function canPlace(wd, x, y, what, occupied) {
+    const kind = baseOf(what);
     if (!inBounds(wd, x, y)) return 'outside';
     const o = wd.obj[idx(wd, x, y)];
     if (kind === 'floor') return null; // 床は上のものの下にしく（自分のベッドの下にも）
@@ -2315,9 +2965,10 @@ button:disabled { opacity: .45; }
     const why = canPlace(wd, x, y, kind, occupied);
     if (why) return { ok: false, why };
     touch(wd);
-    if (kind === 'floor') { wd.floor[idx(wd, x, y)] = 1; return { ok: true }; }
+    const base = baseOf(kind), skin = base !== kind;
+    if (base === 'floor') { wd.floor[idx(wd, x, y)] = skin ? kind : 1; return { ok: true }; }
     const prev = wd.obj[idx(wd, x, y)];
-    wd.obj[idx(wd, x, y)] = { type: kind };
+    wd.obj[idx(wd, x, y)] = skin ? { type: base, skin: kind } : { type: kind };
     return { ok: true, removed: prev };
   }
 
@@ -2340,7 +2991,8 @@ button:disabled { opacity: .45; }
     let out = all.get(type);
     if (out) return out;
     out = [];
-    for (let y = 0; y < wd.h; y++) for (let x = 0; x < wd.w; x++) {
+    const b = bounds(wd);
+    for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
       const o = wd.obj[idx(wd, x, y)];
       if (o && o.type === type) out.push(Object.freeze({ x, y, own: !!o.own }));
     }
@@ -2362,7 +3014,7 @@ button:disabled { opacity: .45; }
     return DIRS.map(([dx, dy]) => ({ x: x + dx, y: y + dy })).filter(p => isPassable(wd, p.x, p.y));
   }
 
-  G.world = { create, inBounds, key, parseKey, objAt, hasFloor, isPassable, canPlace, place, erase, touch, rev,
+  G.world = { baseOf, create, bounds, grow, idx, inBounds, key, parseKey, objAt, hasFloor, floorKind, patternOf, restorePatterns, isPassable, canPlace, place, erase, touch, rev,
     findAll, findAdjacent, passableNeighbors, DIRS, BLOCKING, OBJECTS };
 })(window.Game = window.Game || {});
 </script>
@@ -2397,9 +3049,9 @@ button:disabled { opacity: .45; }
 
   // まちの端のマス（住人が出入りする場所）
   function edgeKeys(wd) {
-    const s = new Set();
-    for (let x = 0; x < wd.w; x++) { s.add(G.world.key(x, 0)); s.add(G.world.key(x, wd.h - 1)); }
-    for (let y = 0; y < wd.h; y++) { s.add(G.world.key(0, y)); s.add(G.world.key(wd.w - 1, y)); }
+    const s = new Set(), b = G.world.bounds(wd);
+    for (let x = b.x0; x <= b.x1; x++) { s.add(G.world.key(x, b.y0)); s.add(G.world.key(x, b.y1)); }
+    for (let y = b.y0; y <= b.y1; y++) { s.add(G.world.key(b.x0, y)); s.add(G.world.key(b.x1, y)); }
     return s;
   }
 
@@ -2800,10 +3452,10 @@ button:disabled { opacity: .45; }
   }
   const nearbyKinds = (s, bed) => new Set(nearbyFurniture(s, bed).map(f => f.kind));
 
-  // 範囲にまだない種類から1つ（ペットのおもちゃは選ばない）。全部そろっていれば null
+  // 範囲にまだない種類から1つ（ペットのおもちゃと、マニーの店のものは選ばない）。全部そろっていれば null
   function pick(s, r, rng) {
     const have = nearbyKinds(s, r.bed);
-    const cands = C().furnitureKinds.filter(k => !k.petToy && !have.has(k.id));
+    const cands = C().furnitureKinds.filter(k => !k.petToy && !k.shop && !have.has(k.id));
     return cands.length ? cands[Math.floor(rng() * cands.length)].id : null;
   }
 
@@ -2875,12 +3527,12 @@ button:disabled { opacity: .45; }
     return { ok: true };
   }
 
-  // 読み込んだとき: 知らない家具（表から消したものなど）をマスと解放リストから取り除く
+  // 読み込んだとき: 知らない家具（表から消したものなど）をマスと解放リストから取り除く（解放リストには、柄・服・絵本も入っている）
   function restoreWorld(s) {
     const known = new Set(G.world.OBJECTS);
     s.world.obj = s.world.obj.map(o => (o && !known.has(o.type) ? null : o));
-    G.world.touch(s.world);
-    s.unlocked = s.unlocked.filter(id => kindOf(id));
+    G.world.restorePatterns(s.world);
+    s.unlocked = s.unlocked.filter(id => kindOf(id) || G.world.patternOf(id) || G.clothes.kindOf(id) || G.hair.kindOf(id) || G.books.kindOf(id));
   }
 
   G.furniture = { kindOf, isUnlocked, unlock, near, stash, takeOut, eatHand, restoreWorld };
@@ -2897,7 +3549,7 @@ button:disabled { opacity: .45; }
   // 買えないときはお金を減らさない。why: 'unknown' | 'owned' | 'money'
   function buy(s, id) {
     const kind = G.furniture.kindOf(id);
-    if (!kind || kind.prize) return { ok: false, why: 'unknown' }; // 景品はクレーンでしか取れない
+    if (!kind || kind.prize || kind.shop) return { ok: false, why: 'unknown' }; // 景品はクレーン、shop はマニーの店
     if (G.furniture.isUnlocked(s, id)) return { ok: false, why: 'owned' };
     if (s.player.money < kind.price) return { ok: false, why: 'money' };
     s.player.money -= kind.price;
@@ -2906,6 +3558,129 @@ button:disabled { opacity: .45; }
   }
 
   G.furnitureShop = { nearShop, buy };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// ようふく（第7弾 段階4）: 自分が着る・住人が買って、ときどき着がえる。見た目だけで、数字には何も効かない
+(function (G) {
+  const kinds = new Map(G.config.clothes.map((k) => [k.id, k]));
+  const kindOf = (id) => kinds.get(id) || null;
+
+  // 自分が着る。null は、いつもの服。持っていない服は着られない
+  function wear(s, id) {
+    if (id !== null && !(kindOf(id) && G.furniture.isUnlocked(s, id))) return false;
+    s.outfit = id;
+    return true;
+  }
+
+  // 住人が、いま並んでいる服から1着買って着る（前の服と入れかわり）
+  function residentBuy(s, r) {
+    const goods = G.config.clothes.slice(0, G.rivalShops.stock(s, 'clothes')).filter((k) => k.id !== r.outfit);
+    if (!goods.length) return;
+    r.outfit = goods[Math.floor(G.rng() * goods.length)].id;
+    r.dressed = true;
+  }
+  // 住人が家に帰った: 買った服と、いつもの服を、ときどき着がえる
+  function residentHome(r) { if (r.outfit && G.rng() < G.config.residentChange) r.dressed = !r.dressed; }
+  // 住人がいま着ている服の ID。いつもの服なら null
+  const worn = (r) => (r.dressed && r.outfit) || null;
+
+  // 読み込んだとき
+  function restore(s) { if (!wear(s, s.outfit === undefined ? null : s.outfit)) s.outfit = null; }
+  function restoreResident(r) {
+    if (!kindOf(r.outfit)) r.outfit = null;
+    r.dressed = !!r.outfit && r.dressed !== false;
+  }
+
+  G.clothes = { kindOf, wear, residentBuy, residentHome, worn, restore, restoreResident };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// かみがた（第7弾）: かみがた やさんで買った髪型と髪の色。見た目だけで、数字には何も効かない
+// s.hairStyle・s.hairColor は品物の ID（null は、いつもの髪）。住人は、店に寄ると look の髪がそのまま変わる
+(function (G) {
+  const kinds = new Map(G.config.hairs.map((k) => [k.id, k]));
+  const kindOf = (id) => kinds.get(id) || null;
+  const partOf = (k) => (k.style ? 'hairStyle' : 'hairColor');
+
+  // 見た目 look に、品物 k の髪型か色をかさねる
+  const apply = (look, k) => (k ? { ...look, ...(k.style ? { hair: k.style } : { hairColor: k.color }) } : look);
+  // 自分のいまの見た目
+  const look = (s) => apply(apply(G.looks.PLAYER, kindOf(s.hairStyle)), kindOf(s.hairColor));
+
+  // 自分の髪を変える。part: 'hairStyle' | 'hairColor'。id が null なら、いつもの髪。持っていないものにはできない
+  function wear(s, part, id) {
+    const k = kindOf(id);
+    if (id !== null && !(k && partOf(k) === part && G.furniture.isUnlocked(s, id))) return false;
+    s[part] = id;
+    return true;
+  }
+
+  // 住人が、いま並んでいるものから1つえらんで髪を変える（いまと同じものはえらばない）
+  function residentCut(s, r) {
+    const goods = G.config.hairs.slice(0, G.rivalShops.stock(s, 'hair')).filter((k) => (k.style ? k.style !== r.look.hair : k.color !== r.look.hairColor));
+    if (goods.length) r.look = apply(r.look, goods[Math.floor(G.rng() * goods.length)]);
+  }
+
+  // 読み込んだとき: 持っていない髪は、いつもの髪に
+  function restore(s) { for (const p of ['hairStyle', 'hairColor']) if (!wear(s, p, s[p] === undefined ? null : s[p])) s[p] = null; }
+
+  G.hair = { kindOf, partOf, apply, look, wear, residentCut, restore };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// えほん（第7弾 段階4）: お話の中身。値段と並ぶ順は config.js の books、表紙の絵は sprites.js
+// ページ = { bg: 場面の色（style.css の .scene）, pics: 絵の ID（'m:' が付くとミニ絵）, text }
+(function (G) {
+  const PAGES = {
+    bookBear: [
+      { bg: 'day', pics: ['bigBear'], text: 'くまさんは パンやさん。\nあさ いちばんに おきます。' },
+      { bg: 'room', pics: ['bigBear', 'm:bun', 'm:bun'], text: 'こねこね、ふわふわ。\nパンが ふたつ やけました。' },
+      { bg: 'day', pics: ['mouse', 'bigBear'], text: '「おなかが すいたよう」\nちいさな ネズミが きました。' },
+      { bg: 'day', pics: ['mouse', 'm:bun', 'm:bun', 'bigBear'], text: '「ひとつずつ たべよう」\nくまさんは いいました。' },
+      { bg: 'day', pics: ['mouse', 'm:heart', 'bigBear'], text: 'ふたりで たべたら、\nいつもの パンより おいしいね。' },
+    ],
+    bookCat: [
+      { bg: 'room', pics: ['cat', 'm:coin'], text: 'ねこの ミケは おつかいです。\n「パンを かってきてね」' },
+      { bg: 'day', pics: ['cat', 'flower', 'flower'], text: 'はなの においを かいでいたら\nなにを かうか わすれました。' },
+      { bg: 'day', pics: ['cat', 'dog'], text: '「まるくて ふわふわの ものさ」\nいぬが おしえてくれました。' },
+      { bg: 'room', pics: ['cat', 'm:burger'], text: 'ミケが かってきたのは\nおおきな ハンバーガー！' },
+      { bg: 'room', pics: ['cat', 'm:burger', 'm:heart', 'cat'], text: '「あら、これも おいしいわ」\nおかあさんは わらいました。' },
+    ],
+    bookSeed: [
+      { bg: 'day', pics: ['hamster', 'm:capsule'], text: 'ハムスターが まるい たねを\nひろいました。' },
+      { bg: 'day', pics: ['hamster', 'm:sparkle'], text: 'つちに うめて、まいにち\nみずを あげました。' },
+      { bg: 'rain', pics: ['hamster'], text: 'あめの ひも、かぜの ひも、\n「おおきく なあれ」' },
+      { bg: 'day', pics: ['flower', 'hamster', 'flower'], text: 'ある あさ、にわじゅうに\nはなが さいていました。' },
+      { bg: 'day', pics: ['rabbit', 'flower', 'hamster', 'flower', 'cat'], text: 'みんなが みに きました。\nたねは ともだちも つれてきたのです。' },
+    ],
+    bookTurtle: [
+      { bg: 'day', pics: ['turtle'], text: 'かめが たびに でました。\nのっそり、のっそり。' },
+      { bg: 'day', pics: ['rabbit', 'turtle'], text: '「おそいなあ」 うさぎは\nぴょんと さきに いきました。' },
+      { bg: 'day', pics: ['turtle', 'm:blossom', 'm:blossom'], text: 'かめは みちの はなを みて、\nくもの かたちを かぞえました。' },
+      { bg: 'night', pics: ['turtle', 'm:star', 'm:star'], text: 'よるは こうらの いえで\nほしを みながら ねむります。' },
+      { bg: 'sea', pics: ['turtle', 'rabbit'], text: 'うみに つくと うさぎが いいました。\n「たびの はなしを きかせて！」' },
+    ],
+    bookRobot: [
+      { bg: 'room', pics: ['robot'], text: 'ロボットは ひとりぼっち。\nわらいかたを しりません。' },
+      { bg: 'room', pics: ['robot', 'dino'], text: 'きょうりゅうが いいました。\n「がおーって いってごらん」' },
+      { bg: 'room', pics: ['robot', 'm:chat', 'dino'], text: '「ガ、ガ、ガオー」\nへんな こえに なりました。' },
+      { bg: 'room', pics: ['dino', 'm:note', 'robot'], text: 'おかしくて、きょうりゅうは\nころころ わらいました。' },
+      { bg: 'day', pics: ['robot', 'm:heart', 'dino'], text: 'ロボットの むねが ピカピカ。\n「これが わらう って こと？」' },
+    ],
+    bookStar: [
+      { bg: 'night', pics: ['parakeet', 'm:star'], text: 'よるの まちに、ほしが ひとつ\nおちてきました。' },
+      { bg: 'night', pics: ['parakeet', 'm:star', 'hedgehog'], text: '「そらに かえりたいよう」\nほしは ないていました。' },
+      { bg: 'night', pics: ['hedgehog', 'turtle', 'dog', 'bigBear'], text: 'みんなで かたぐるま。\nでも、まだ とどきません。' },
+      { bg: 'night', pics: ['parakeet', 'm:star', 'm:sparkle'], text: 'インコが ほしを くわえて\nたかく たかく とびました。' },
+      { bg: 'night', pics: ['m:star', 'm:sparkle', 'm:star', 'm:sparkle', 'm:star'], text: 'それから よるに なると、ほしは\nこの まちを てらしています。' },
+    ],
+  };
+  const kinds = new Map(G.config.books.map((k) => [k.id, k]));
+  const kindOf = (id) => kinds.get(id) || null;
+  const pagesOf = (id) => PAGES[id] || [];
+  const owned = (s) => G.config.books.filter((k) => G.furniture.isUnlocked(s, k.id));
+  G.books = { kindOf, pagesOf, owned };
 })(window.Game = window.Game || {});
 </script>
 <script>
@@ -3508,7 +4283,7 @@ button:disabled { opacity: .45; }
 // 住人: ベッドを置くと引っ越してくる。家とハンバーガー屋を行き来する
 // 状態: arriving → home → toShop → queued → returning → home … / ベッドが消えたら leaving
 //       家にいるとき、ときどき home → toFurniture → using → returning（家の近くの家具を使う）
-//       ときどき home → toMachine → playingMachine → returning（クレーン台かガシャ台で遊ぶ）
+//       ときどき home → toMachine → playingMachine → returning（クレーン台かガシャ台で遊ぶ・マニーの店に寄る）
 //       イートイン（第6弾）: 買えたときに店の席があれば toSeat → eatingIn（席で食べる）→ returning
 //       クレーン: 景品を取ると gift にして、はなすとくれる / ガシャ: フィギュアが figures に入り、カプセルを落とす
 (function (G) {
@@ -3547,6 +4322,8 @@ button:disabled { opacity: .45; }
       wish: null, wishTimer: G.wishes.firstTimer(G.rng), happiness: 0,
       useTimer: useInterval(), useKey: null, useFrom: null, useUntil: 0,
       visitTimer: visitInterval(), machineKey: null, machineUntil: 0, gift: null, figures: [],
+      outfit: null, dressed: false, // マニーの店で買った服と、いま着ているか（clothes.js）
+      book: null, // ほんだなで読んでいる絵本
     };
     const home = homeSpot(s, r);
     const out = P().find(s.world, home, P().edgeKeys(s.world));
@@ -3563,7 +4340,7 @@ button:disabled { opacity: .45; }
   // 家具の上に座っていたら、となりのマスへ戻る。使っている家具・台をはなす
   function standUp(r) {
     if (r.useFrom) { r.x = r.useFrom.x; r.y = r.useFrom.y; }
-    r.useFrom = null; r.useKey = null; r.machineKey = null;
+    r.useFrom = null; r.useKey = null; r.machineKey = null; r.book = null;
   }
 
   // useKey の家具がまだあるか
@@ -3597,6 +4374,8 @@ button:disabled { opacity: .45; }
     const kind = furnitureAt(s, r.useKey);
     r.state = 'using';
     r.useUntil = s.time + G.config.furnitureUseTime;
+    const books = kind && kind.id === 'shelf' ? G.books.owned(s) : []; // ほんだな: 自分が買った絵本から1さつ読む
+    r.book = books.length ? books[Math.floor(G.rng() * books.length)].id : null;
     if (kind && kind.sit) {
       r.useFrom = tileOf(r);
       const { x, y } = W().parseKey(r.useKey);
@@ -3604,12 +4383,13 @@ button:disabled { opacity: .45; }
     }
   }
 
-  // k のマスの台の種類: 'crane' | 'gacha' | null
+  // k のマスの台の種類: 'crane' | 'gacha' | 'rival'（マニーの店） | null
   function machineAt(s, k) {
     if (!k) return null;
     const { x, y } = W().parseKey(k), o = W().objAt(s.world, x, y);
     if (!o) return null;
     if (o.type === 'crane') return s.cranes[k] ? 'crane' : null;
+    if (o.type === 'rivalCounter') return G.rivalShops.shopAt(s, k) ? 'rival' : null;
     return G.gachaLogic.isMachine(o.type) && s.gachas[k] ? 'gacha' : null;
   }
 
@@ -3622,11 +4402,13 @@ button:disabled { opacity: .45; }
     const cands = [];
     if (!r.gift) for (const k of Object.keys(s.cranes)) if (G.crane.count(s.cranes[k])) cands.push(k);
     for (const k of Object.keys(s.gachas)) cands.push(k);
+    cands.push(...G.rivalShops.open(s));
     const free = cands.filter(k => !taken.has(k));
     while (free.length) {
       const k = free.splice(Math.floor(G.rng() * free.length), 1)[0];
       const { x, y } = W().parseKey(k);
-      const goals = new Set(W().passableNeighbors(s.world, x, y).map(p => W().key(p.x, p.y)));
+      const spots = W().passableNeighbors(s.world, x, y).filter(p => p.y >= y || machineAt(s, k) !== 'rival'); // 店員のうしろには行かない
+      const goals = new Set(spots.map(p => W().key(p.x, p.y)));
       const path = goals.size && P().find(s.world, tileOf(r), goals);
       if (!path) continue;
       r.machineKey = k;
@@ -3650,7 +4432,7 @@ button:disabled { opacity: .45; }
     const other = s.residents.some(o => o !== r && o.state === 'playingMachine' && o.machineKey === k);
     if (!type || mine || other || (type === 'crane' && !G.crane.count(s.cranes[k]))) { goHome(s, r); return; }
     r.state = 'playingMachine';
-    r.machineUntil = s.time + (type === 'crane' ? G.config.cranePlayTime : G.config.gachaPlayTime);
+    r.machineUntil = s.time + (type === 'crane' ? G.config.cranePlayTime : type === 'gacha' ? G.config.gachaPlayTime : G.config.rival.visitTime);
   }
 
   // 遊び終わり。クレーン: ときどき景品を1つ取る / ガシャ: フィギュアが1つ入り、カプセルを落とす
@@ -3669,7 +4451,7 @@ button:disabled { opacity: .45; }
       const figs = G.gachaLogic.seriesFigures(G.gacha.seriesAt(s, k));
       G.figures.residentAdd(r, figs[Math.floor(G.rng() * figs.length)]);
       G.gacha.dropCapsule(s, k);
-    }
+    } else if (type === 'rival') G.rivalShops.visit(s, k, r);
     goHome(s, r);
   }
 
@@ -3798,7 +4580,7 @@ button:disabled { opacity: .45; }
         case 'arriving':
         case 'returning': {
           const st = walk(s, r, dt);
-          if (st === 'arrived') r.state = 'home';
+          if (st === 'arrived') { r.state = 'home'; G.clothes.residentHome(r); }
           else if (st === 'blocked') warpHome(s, r);
           break;
         }
@@ -3826,11 +4608,11 @@ button:disabled { opacity: .45; }
           r.hungerTimer -= dt;
           if (r.hungerTimer <= 0) {
             // おなかがすいたら、使うのをやめてお店へ。行けなければ続ける
-            const from = r.useFrom, key = r.useKey, pos = { x: r.x, y: r.y };
+            const from = r.useFrom, key = r.useKey, book = r.book, pos = { x: r.x, y: r.y };
             standUp(r);
             if (goShop(s, r)) break;
             r.hungerTimer = G.config.retryInterval;
-            r.useFrom = from; r.useKey = key; r.x = pos.x; r.y = pos.y;
+            r.useFrom = from; r.useKey = key; r.book = book; r.x = pos.x; r.y = pos.y;
           }
           if (r.state === 'toFurniture') {
             const st = walk(s, r, dt);
@@ -3909,6 +4691,7 @@ button:disabled { opacity: .45; }
     }
     if (r.state === 'toShop' || r.state === 'queued') return { text: oneOf(LINES.hungry) };
     if (waitingHungry(r)) return { text: oneOf(LINES[r.mood]) };
+    if (r.book) return { text: `「${G.books.kindOf(r.book).label}」を よんでるよ` };
     if (r.wish) return { text: `${G.furniture.kindOf(r.wish).label}が ほしいな` };
     if (r.mood === 'normal' && !G.wishes.pick(s, r, () => 0)) return { text: oneOf(LINES.allSet) };
     if (r.mood === 'normal' && r.happiness >= 3) return { text: oneOf(LINES.happy) };
@@ -3933,14 +4716,15 @@ button:disabled { opacity: .45; }
     r.figures = Array.isArray(r.figures) ? r.figures.filter(id => G.gachaLogic.kindOf(id) && !G.gachaLogic.kindOf(id).trophy) : [];
     r.figures = r.figures.slice(-G.config.residentFigureMax);
     if (['toFurniture', 'using', 'toCrane', 'playingCrane', 'toMachine', 'playingMachine', 'toSeat', 'eatingIn'].indexOf(r.state) >= 0) warpHome(s, r);
-    r.useKey = null; r.useFrom = null; r.useUntil = 0; r.machineKey = null; r.machineUntil = 0;
+    G.clothes.restoreResident(r);
+    r.book = null; r.useKey = null; r.useFrom = null; r.useUntil = 0; r.machineKey = null; r.machineUntil = 0;
     return r;
   }
 
   // 自分のまわり1.5マス以内でいちばん近い住人
   function near(s) { return G.player.nearest(s.player, s.residents, 1.5); }
 
-  G.residents = { NAMES, LINES, create, update, served, talk, near, homeSpot, goShop, goMachine, leaveMachine, machineAt, restore, wantsBurger };
+  G.residents = { NAMES, LINES, create, update, walk, served, talk, near, homeSpot, goShop, goMachine, leaveMachine, machineAt, restore, wantsBurger };
 })(window.Game = window.Game || {});
 </script>
 <script>
@@ -4335,7 +5119,7 @@ button:disabled { opacity: .45; }
   }
 
   // 画面（app.mode）→ 曲の名前
-  const MODE_SONG = { walk: 'town', build: 'town', job: 'job', crane: 'crane', stock: 'crane', gacha: 'gacha' };
+  const MODE_SONG = { walk: 'town', build: 'town', job: 'job', crane: 'crane', stock: 'crane', gacha: 'gacha', auction: 'crane' };
   const songFor = (mode) => MODE_SONG[mode] || 'town';
 
   G.music = { SCALES, midiHz, degree, penta, inKey, picker, layerNote, voiceNote, SONGS, songFor };
@@ -4408,6 +5192,7 @@ button:disabled { opacity: .45; }
     pat:      { tier: 'done', size: 'S', pet: true },
     feed:     { tier: 'done', word: 'モグモグ', size: 'S', pet: true },
     buy:      { tier: 'done', sfx: 'coin', word: 'チャリン', size: 'S' },
+    wear:     { tier: 'done', sfx: 'pon', word: 'キラッ', size: 'S' },
     grab:     { tier: 'done', word: 'ガシッ', size: 'M' },
     capsule:  { tier: 'done', sfx: 'pon', word: 'ポン', size: 'M' },
     crack:    { tier: 'done', word: 'パカッ', size: 'M' },
@@ -4416,6 +5201,13 @@ button:disabled { opacity: .45; }
     sale:     { tier: 'done', sfx: 'coin', word: 'チャリン', size: 'S', by: 'town' },
     eatIn:    { tier: 'done', sfx: 'eat', word: 'モグモグ', size: 'S', by: 'town' },
     fryDone:  { tier: 'done', melody: true, pitch: 'melody' },
+    rivalAim: { tier: 'done', word: 'ムムッ', size: 'M', by: 'town' },
+    bid:      { tier: 'done', word: 'チャリン', size: 'S', pitch: 'bid' },
+    rivalSale: { tier: 'done', sfx: 'coin', word: 'チャリン', size: 'S', by: 'town' },
+    restock:  { tier: 'done', word: 'NEW', size: 'S', by: 'town' },
+    shopOpen: { tier: 'done', word: 'ドン', size: 'M', by: 'town' },
+    share:    { tier: 'done', sfx: 'coin', word: 'チャリン', size: 'M' },
+    rivalNervous: { tier: 'done', word: 'ドキッ', size: 'S', by: 'town' },
     // ---- 大当たり（ファンファーレ・擬音 L・長めの振動） ----
     newFigure: { tier: 'big', word: 'ジャーン' },
     trophy:    { tier: 'big', word: 'ヤッタ' },
@@ -4426,9 +5218,14 @@ button:disabled { opacity: .45; }
     friend:    { tier: 'big', word: 'ヤッタ', pet: true },
     upgrade:   { tier: 'big', word: 'ジャーン' },
     withdraw:  { tier: 'big', word: 'ジャーン' },
+    rivalArrive: { tier: 'big', sfx: 'rivalArrive', word: 'ジャジャーン' },
+    landWon:   { tier: 'big', word: 'ジャーン' },
+    ringOpen:  { tier: 'big', word: 'ジャーン' },
+    shopMine:  { tier: 'big', word: 'ヤッタ' },
     // ---- しっぱい（低い音・擬音 S・振動なし） ----
     burnt:    { tier: 'fail', word: 'プスッ', size: 'S' },
     miss:     { tier: 'fail', word: 'スカッ', size: 'S' },
+    landLost: { tier: 'fail', sfx: 'landLost' }, // 負けても、だめだった感じにしすぎない（軽い2音だけ）
   };
 
   // ペットの鳴き声（pat の擬音と、pet: true の行でいっしょに鳴る声）
@@ -4458,7 +5255,7 @@ button:disabled { opacity: .45; }
       word: row.word || (name === 'pat' && voice ? voice.word : null), size: row.size || 'S',
       color: COLOR[row.tier] || null, buzz: null, loop: !!row.loop, melody: !!row.melody, pitch: row.pitch || null, by: row.by || 'self' };
     if (name === 'deliver' && vars.fast) { r.word = 'ハヤイ！'; r.size = 'M'; }
-    if (name === 'sale' && vars.n) r.word = `+${vars.n}`; // 店員の売上は、いくら口座に入ったかを出す
+    if ((name === 'sale' || name === 'rivalSale') && vars.n) r.word = `+${vars.n}`; // 店員の売上は、いくら口座に入ったかを出す
     if (r.tier === 'quiet') { r.word = null; }
     if (r.tier === 'done') { if (r.size === 'L') r.size = 'M'; r.buzz = r.melody ? 'melody' : 'ok'; }
     if (r.tier === 'big') { r.size = 'L'; r.buzz = 'big'; }
@@ -4529,6 +5326,7 @@ button:disabled { opacity: .45; }
     function hz(r, vars) {
       const key = audio ? audio.currentKey() : M.SONGS.town.key;
       if (r.pitch === 'layer') return M.midiHz(M.layerNote(key, vars.n || 1));
+      if (r.pitch === 'bid') return M.midiHz(M.layerNote(key, 2 * String(vars.step || 10).length - 3)); // けたが大きいほど高い
       if (r.pitch === 'voice') return M.midiHz(M.voiceNote(key, vars.id || 0));
       return M.midiHz(M.degree(M.penta(key), 0));
     }
@@ -4547,6 +5345,7 @@ button:disabled { opacity: .45; }
         for (let i = 0; i < Math.max(1, vars.count || 1); i++) audio.play(r.sfx, { hz: h, delay: i * 0.18 });
         if (r.voice) audio.play(r.voice, { delay: 0.12 });
       }
+      if ((app.mode === 'auction' || app.mode === 'cutin') && at && typeof at.x === 'number') return; // せり・カットインの画面に、うしろの まちの擬音を重ねない
       if (r.word && G.fx) { const p = point(at); G.fx.word(r.word, r.color, p.x, p.y, r.size); }
       if (r.buzz) buzz(r.buzz);
     }
@@ -4606,15 +5405,483 @@ button:disabled { opacity: .45; }
 })(window.Game = window.Game || {});
 </script>
 <script>
+// 土地（第7弾 2節）: もとのまちのまわりに並ぶ 10×10 の区画と、その輪。
+// 区画の名前は "px,py"（もとのまちは 0〜3。第1の輪は -1 と 4 を含む外周、その外が第2の輪…）
+// 持ち主は s.land[名前] = 'me' | 'rival'（ないものは、だれのものでもない）。開いている輪の数は s.ring
+(function (G) {
+  const C = () => G.config, W = () => G.world;
+  const size = () => C().parcelSize;
+  const town = () => C().mapW / size(); // もとのまちの1辺の区画の数
+
+  const parcelKey = (x, y) => W().key(Math.floor(x / size()), Math.floor(y / size()));
+  function ringOf(key) {
+    const { x, y } = W().parseKey(key), last = town() - 1;
+    return Math.max(0, -x, -y, x - last, y - last);
+  }
+  // 輪 n の区画の名前（上の行から）
+  function parcels(n) {
+    const out = [];
+    for (let y = -n; y < town() + n; y++) for (let x = -n; x < town() + n; x++) {
+      const k = W().key(x, y);
+      if (ringOf(k) === n) out.push(k);
+    }
+    return out;
+  }
+  // 区画の左上のマスと、看板のマス（まん中）
+  function origin(key) { const { x, y } = W().parseKey(key); return { x: x * size(), y: y * size() }; }
+  function sign(key) { const o = origin(key), h = Math.floor(size() / 2); return { x: o.x + h, y: o.y + h }; }
+
+  const isOpen = (s, key) => { const n = ringOf(key); return n >= 1 && n <= s.ring; };
+  // 区画の持ち主: 'me' | 'rival' | null（だれのものでもない）
+  const owner = (s, key) => (ringOf(key) === 0 ? 'me' : s.land[key] || null);
+  const ownerAt = (s, x, y) => owner(s, parcelKey(x, y));
+  // まだだれのものでもない、開いている区画
+  function free(s) {
+    const out = [];
+    for (let n = 1; n <= s.ring; n++) for (const k of parcels(n)) if (!s.land[k]) out.push(k);
+    return out;
+  }
+
+  // 建てる・けすのを断るわけ: null（よい）/ 'free'（まだ自分のでない）/ 'rival'（マニーの）。地図の外は world に任せる
+  function buildBlock(s, x, y) {
+    if (!W().inBounds(s.world, x, y)) return null;
+    const o = ownerAt(s, x, y);
+    return o === 'me' ? null : o || 'free';
+  }
+
+  // せりの最低価格
+  function minPrice(key) {
+    const list = C().landPrices, n = ringOf(key);
+    return n <= list.length ? list[n - 1] : list[list.length - 1] * 3 ** (n - list.length);
+  }
+
+  // 次の輪を開く: 地図を四方へ1区画ぶん広げる
+  function openRing(s) {
+    s.ring++;
+    W().grow(s.world, size());
+  }
+
+  // 自分のとなりの看板の区画。なければ null
+  function nearSign(s) {
+    const p = s.player, k = parcelKey(Math.round(p.x), Math.round(p.y));
+    if (!isOpen(s, k) || s.land[k]) return null;
+    const g = sign(k);
+    return Math.hypot(g.x - p.x, g.y - p.y) <= 1.5 ? k : null;
+  }
+
+  // (x, y) から見た区画の方角（「みぎうえ」など）
+  function direction(x, y, key) {
+    const g = sign(key), dx = g.x - x, dy = g.y - y, a = Math.abs(dx), b = Math.abs(dy);
+    const h = a * 2 >= b ? (dx > 0 ? 'みぎ' : 'ひだり') : '', v = b * 2 >= a ? (dy > 0 ? 'した' : 'うえ') : '';
+    return h + v;
+  }
+
+  // 読み込んだとき: 輪の数と地図の広さが合うか
+  function fits(s) {
+    const c = C(), n = s.ring, wd = s.world, g = n * size();
+    return Number.isInteger(n) && n >= 0 && wd.x0 === 0 - g && wd.y0 === 0 - g && wd.w === c.mapW + g * 2 && wd.h === c.mapH + g * 2;
+  }
+  function restore(s) {
+    const old = s.land && typeof s.land === 'object' ? s.land : {};
+    s.land = {};
+    for (let n = 1; n <= s.ring; n++) for (const k of parcels(n)) if (old[k] === 'me' || old[k] === 'rival') s.land[k] = old[k];
+  }
+
+  G.land = { parcelKey, ringOf, parcels, origin, sign, isOpen, owner, ownerAt, free, buildBlock, minPrice, openRing, nearSign, direction, fits, restore };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// せり（第7弾 3節）: かわりばんこに値を上げ、おりたら終わり。勝った側だけが払う。運では決まらない
+// 途中は s.auction = { key, by, price, leader, turn, waitUntil, limit, nervous, line, winner, closeAt }（セーブしない）
+//   by: 'me'（自分がかけた）| 'rival'（マニーのねらいに くわわった） / leader: いま値を付けている人。まだなら null
+//   turn: 'me' | 'rival' | 'over'（終わって、結果を見せている）
+(function (G) {
+  const C = () => G.config, R = () => G.config.rival;
+
+  // マニーのげんど。始めたときのさいふで決めて、途中で変えない
+  const limitOf = (s, by) => Math.floor(s.rival.money * (by === 'rival' ? R().aimLimit : R().dareLimit));
+  // マニーの次の値
+  const nextBid = (price) => price + Math.max(10, Math.ceil(price * R().raiseRate / 10) * 10);
+
+  // 自分がせりに出られないわけ: null / 'aimed'（ほかの区画がねらわれている）/ 'account'（口座にはある）/ 'money' / 'none'
+  function block(s, key) {
+    if (!key || s.auction || !G.land.isOpen(s, key) || s.land[key]) return 'none';
+    if (s.rival.aim && s.rival.aim.key !== key) return 'aimed';
+    const need = G.land.minPrice(key) + C().bidSteps[0];
+    if (s.player.money >= need) return null;
+    return s.player.money + G.shopGrowth.account(s, 'burger').money >= need ? 'account' : 'money';
+  }
+
+  // 始める。マニーがねらっている区画なら、マニーが最低価格を付けたところに くわわる
+  function start(s, key) {
+    const why = block(s, key);
+    if (why) return { ok: false, why };
+    const by = s.rival.aim ? 'rival' : 'me';
+    s.auction = {
+      key, by, price: G.land.minPrice(key), leader: by === 'rival' ? 'rival' : null, turn: 'me', waitUntil: 0,
+      limit: limitOf(s, by), nervous: false, line: by === 'rival' ? 'aim' : 'open', winner: null, closeAt: 0,
+    };
+    return { ok: true, by };
+  }
+
+  const canRaise = (s, step) => !!s.auction && s.auction.turn === 'me' && s.auction.price + step <= s.player.money;
+  function raise(s, step) {
+    if (C().bidSteps.indexOf(step) < 0 || !canRaise(s, step)) return { ok: false };
+    const a = s.auction;
+    Object.assign(a, { price: a.price + step, leader: 'me', turn: 'rival', waitUntil: s.time + R().think });
+    G.state.emit({ type: 'bid', by: 'me', step });
+    return { ok: true };
+  }
+
+  // 自分がおりる。まだだれも値を付けていなければ、区画はだれのものでもないまま
+  function drop(s) {
+    const a = s.auction;
+    if (!a || a.turn !== 'me') return { ok: false };
+    finish(s, a.leader);
+    return { ok: true };
+  }
+
+  function finish(s, winner) {
+    const a = s.auction;
+    Object.assign(a, { turn: 'over', winner, closeAt: s.time + R().resultTime,
+      line: winner === 'me' ? 'drop' : winner === 'rival' ? 'won' : 'none' });
+    if (winner) G.rival.take(s, a.key, winner, a.price);
+  }
+
+  function rivalTurn(s, a) {
+    const next = nextBid(a.price);
+    if (next > a.limit) { finish(s, 'me'); return; }
+    G.state.emit({ type: 'bid', by: 'rival', step: next - a.price });
+    Object.assign(a, { price: next, leader: 'rival', turn: 'me', line: 'fine' });
+    if (next > a.limit * R().nervousAt) {
+      a.line = 'nervous';
+      if (!a.nervous) G.state.emit({ type: 'rivalNervous' });
+      a.nervous = true;
+    }
+  }
+
+  function update(s) {
+    const a = s.auction;
+    if (!a) return;
+    if (a.turn === 'rival' && s.time >= a.waitUntil) rivalTurn(s, a);
+    else if (a.turn === 'over' && s.time >= a.closeAt) s.auction = null;
+  }
+
+  G.auction = { limitOf, nextBid, block, start, canRaise, raise, drop, update };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// マニー（第7弾 1〜4節）: ハンバーガー屋を育てきると現れる、ライバルのお金持ち。まちの外を歩き、ときどき区画をねらう
+// s.rival = { here, money, shops: [{ key, type, shares（自分が持っている かぶ）, sales（その店の稼ぎ） }], earned: { 種類: 稼いだ合計 }, seen: { 種類: 見たことのある品物の数 }, x, y, path, goal, restUntil,
+//   appearAt, fundAt（しきんの知らせ）, ringAt（次の輪を開く）, nextAimAt, aim: { key, until },
+//   opening: 登場のときに建てた店の数（建て終わったら null）, openAt: つぎの店を建てる時刻 }
+(function (G) {
+  const R = () => G.config.rival, W = () => G.world, L = () => G.land;
+  const between = (a, b) => a + (b - a) * G.rng();
+  const tileOf = (r) => ({ x: Math.round(r.x), y: Math.round(r.y) });
+
+  function create() {
+    return { here: false, money: 0, shops: [], earned: {}, seen: {}, x: 0, y: 0, path: [], goal: null, restUntil: 0,
+      appearAt: null, fundAt: null, ringAt: null, nextAimAt: null, aim: null, opening: null, openAt: null };
+  }
+
+  // 自分が何かの画面を開いている（新しい知らせを出さない）
+  const busy = (s) => s.job.active || !!s.cranePlay || !!s.gachaPlay || !!s.auction || G.rival.hold;
+
+  // ---- お金と輪 ----
+  // 輪が開く: 地図を広げ、マニーのさいふを自分の持っているお金の半分まで引き上げる（多ければそのまま）
+  function openRing(s) {
+    const r = s.rival;
+    L().openRing(s);
+    const goal = Math.floor((s.player.money + G.shopGrowth.account(s, 'burger').money) * R().fundRate);
+    if (goal > r.money) { r.money = goal; r.fundAt = s.time + R().fundNoticeDelay; }
+    r.nextAimAt = s.time + between(R().aimMin, R().aimMax);
+  }
+
+  function arrive(s) {
+    const r = s.rival, p = s.player;
+    r.here = true; r.appearAt = null; r.opening = 0; r.openAt = null;
+    openRing(s);
+    // 自分にいちばん近い、地図の外側の端から歩いてくる
+    const edge = [...G.pathfind.edgeKeys(s.world)].map(W().parseKey);
+    const at = edge.reduce((a, b) => (Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a));
+    Object.assign(r, { x: at.x, y: at.y, path: [], goal: null, restUntil: 0 });
+    G.state.emit({ type: 'rivalArrive' });
+  }
+
+  // 登場のすぐあと: 買っておいた区画に、全種類の店を1軒ずつ建てる。お金は動かない
+  function updateOpening(s) {
+    const r = s.rival, lots = R().firstLots;
+    if (busy(s)) return;
+    if (r.openAt === null) { r.openAt = s.time + R().openDelay; return; }
+    if (s.time < r.openAt) return;
+    if (r.opening >= lots.length) { // 最後の店を見せおわった
+      r.opening = r.openAt = null;
+      r.nextAimAt = s.time + between(R().aimMin, R().aimMax);
+      if (r.fundAt !== null) r.fundAt = s.time + 1;
+      return;
+    }
+    const key = lots[r.opening++];
+    r.openAt = s.time + R().openEvery;
+    if (s.land[key]) return;
+    s.land[key] = 'rival';
+    build(s, key);
+    G.state.emit({ type: 'shopOpen', key });
+  }
+
+  // 区画がだれかのものになる（せりが終わった・ねらいの時間切れ）。勝った側だけが払う
+  function take(s, key, winner, price) {
+    const r = s.rival;
+    s.land[key] = winner;
+    (winner === 'me' ? s.player : r).money -= price;
+    if (r.aim && r.aim.key === key) { r.aim = null; r.nextAimAt = s.time + between(R().aimMin, R().aimMax); }
+    if (winner === 'rival') build(s, key);
+    G.state.emit({ type: winner === 'me' ? 'landWon' : 'landLost', key, price });
+  }
+
+  // ---- 店（品物は rivalShops.js） ----
+  // 区画のまわり1マスはあけて、かべ・ドア・カウンターを置く（マニーの区画が、自分の区画への道をふさがないため）
+  function build(s, key) {
+    const o = L().origin(key), n = G.config.parcelSize - 2, door = Math.floor(n / 2);
+    const count = (t) => s.rival.shops.filter((h) => h.type === t).length;
+    const type = R().shopTypes.reduce((a, b) => (count(b) < count(a) ? b : a)); // いちばん少ない種類
+    const [floor, wall, gate] = type === 'floor' ? ['floorCheck', 'wallBrick', 'doorBrick'] : ['floor', 'wall', 'door']; // ゆか・かべの やさんは、品物の柄で建てる（見本）
+    for (let y = 1; y <= n; y++) for (let x = 1; x <= n; x++) {
+      const side = x === 1 || y === 1 || x === n || y === n;
+      W().place(s.world, o.x + x, o.y + y, floor);
+      if (side) W().place(s.world, o.x + x, o.y + y, y === n && x === door ? gate : wall);
+    }
+    W().place(s.world, o.x + door, o.y + 3, 'rivalCounter');
+    s.rival.shops.push({ key, type, shares: 0, sales: 0 });
+    s.capsules = s.capsules.filter((k) => { const c = W().parseKey(k); return W().isPassable(s.world, c.x, c.y); }); // かべの下のカプセルは拾えない
+    unbury(s, s.player);
+    unbury(s, s.rival);
+  }
+
+  // 建った物に埋まったら、いちばん近い通れるマスへ
+  function unbury(s, who) {
+    if (who === s.player ? G.player.fits(s.world, who.x, who.y) : W().isPassable(s.world, Math.round(who.x), Math.round(who.y))) return;
+    const t = tileOf(who);
+    let best = null, bd = Infinity;
+    for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+      const x = t.x + dx, y = t.y + dy, d = Math.hypot(x - who.x, y - who.y);
+      if (d < bd && W().isPassable(s.world, x, y)) { bd = d; best = { x, y }; }
+    }
+    if (best) { who.x = best.x; who.y = best.y; }
+    if (who.path) who.path = [];
+  }
+
+  // ---- ねらう ----
+  function aimAt(s, key) {
+    s.rival.aim = { key, until: s.time + R().aimTime };
+    G.state.emit({ type: 'rivalAim', key });
+  }
+  function updateAim(s, dt) {
+    const r = s.rival;
+    if (r.aim) {
+      if (s.auction) r.aim.until += dt; // せりのあいだ、時間は止まる
+      else if (s.time >= r.aim.until) take(s, r.aim.key, 'rival', L().minPrice(r.aim.key));
+      return;
+    }
+    if (s.time < r.nextAimAt || busy(s)) return;
+    const can = L().free(s).filter((k) => L().minPrice(k) <= r.money * R().aimLimit);
+    if (can.length) aimAt(s, can[Math.floor(G.rng() * can.length)]);
+    else r.nextAimAt = s.time + between(R().aimMin, R().aimMax); // さいふが足りない: 今回は見送る
+  }
+
+  // ---- 歩く: 自分のまちの外（だれのものでもない区画と、マニーの区画）をぶらぶら ----
+  const outside = (s, x, y) => W().isPassable(s.world, x, y) && L().ownerAt(s, x, y) !== 'me';
+  function stroll(s) {
+    const r = s.rival, t = tileOf(r), n = R().strollRange, inside = new Set([W().key(t.x, t.y)]), cands = [];
+    for (let y = t.y - n; y <= t.y + n; y++) for (let x = t.x - n; x <= t.x + n; x++)
+      if (outside(s, x, y)) { inside.add(W().key(x, y)); cands.push({ x, y }); }
+    for (let i = 0; i < 3 && cands.length; i++) {
+      const goal = cands[Math.floor(G.rng() * cands.length)];
+      const path = G.pathfind.find(s.world, t, new Set([W().key(goal.x, goal.y)]), inside);
+      if (path) { r.goal = goal; r.path = path; return; }
+    }
+  }
+  // 立っている区画が自分のものになった: いちばん近い外の区画へ（歩いて行けなければ、ぱっと移る）
+  function leaveTown(s) {
+    const r = s.rival, goals = new Set(), b = W().bounds(s.world);
+    let near = null, bd = Infinity;
+    for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
+      if (!outside(s, x, y)) continue;
+      goals.add(W().key(x, y));
+      const d = Math.hypot(x - r.x, y - r.y);
+      if (d < bd) { bd = d; near = { x, y }; }
+    }
+    if (!near) return;
+    const path = G.pathfind.find(s.world, tileOf(r), goals);
+    if (path && path.length) { r.path = path; r.goal = path[path.length - 1]; } else Object.assign(r, { x: near.x, y: near.y });
+  }
+  function updateWalk(s, dt) {
+    const r = s.rival;
+    unbury(s, r);
+    if (r.path.length) {
+      if (G.residents.walk(s, r, dt) === 'moving') return;
+      r.path = [];
+      r.restUntil = s.time + between(R().restMin, R().restMax);
+      return;
+    }
+    if (s.time < r.restUntil) return;
+    const t = tileOf(r);
+    if (L().ownerAt(s, t.x, t.y) === 'me') leaveTown(s); else stroll(s);
+    if (!r.path.length) r.restUntil = s.time + R().restMin;
+  }
+
+  function update(s, dt) {
+    const r = s.rival;
+    if (!r.here) {
+      if (!G.shopGrowth.done(s, 'burger')) return;
+      if (r.appearAt === null && !busy(s)) r.appearAt = s.time + R().arriveDelay;
+      if (r.appearAt !== null && s.time >= r.appearAt && !busy(s)) arrive(s);
+      return;
+    }
+    if (r.opening !== null) { updateOpening(s); updateWalk(s, dt); return; }
+    if (r.fundAt !== null && s.time >= r.fundAt && !busy(s)) { r.fundAt = null; G.state.emit({ type: 'rivalFund', money: r.money }); }
+    // いまの輪が埋まったら、少し間をあけて次の輪
+    if (!L().free(s).length) {
+      if (r.ringAt === null) r.ringAt = s.time + R().ringDelay;
+      if (s.time >= r.ringAt && !busy(s)) { r.ringAt = null; openRing(s); G.state.emit({ type: 'ringOpen', ring: s.ring }); }
+    } else updateAim(s, dt);
+    updateWalk(s, dt);
+  }
+
+  const near = (s) => (s.rival.here ? G.player.nearest(s.player, [s.rival], 1.5) : null);
+  function talk() { const l = G.config.rivalLines.talk; return l[Math.floor(G.rng() * l.length)]; }
+
+  // 読み込んだとき: 足りない項目をうめ、おかしい値を直す
+  function restore(s) {
+    const o = s.rival && typeof s.rival === 'object' ? s.rival : {}, r = create(), num = Number.isFinite;
+    r.here = !!o.here || s.ring > 0;
+    r.money = num(o.money) ? Math.max(0, Math.floor(o.money)) : 0;
+    const types = R().shopTypes;
+    for (const k of ['earned', 'seen']) for (const t of types) { const n = o[k] && o[k][t]; if (num(n) && n > 0) r[k][t] = Math.floor(n); }
+    // かぶが shareWin こ以上の店は、自分の土地にある
+    r.shops = (Array.isArray(o.shops) ? o.shops : []).filter((h) => h && types.indexOf(h.type) >= 0).map((h) => ({ key: h.key, type: h.type,
+      shares: Number.isInteger(h.shares) ? Math.min(R().shareWin, Math.max(0, h.shares)) : 0, sales: num(h.sales) && h.sales > 0 ? Math.floor(h.sales) : 0 }))
+      .filter((h) => s.land[h.key] === (G.rivalShops.isMine(h) ? 'me' : 'rival'));
+    if (r.here && Number.isInteger(o.opening) && o.opening >= 0 && o.opening <= R().firstLots.length) r.opening = o.opening;
+    if (num(o.x) && num(o.y) && W().inBounds(s.world, Math.round(o.x), Math.round(o.y))) { r.x = o.x; r.y = o.y; }
+    for (const k of ['appearAt', 'fundAt', 'ringAt', 'nextAimAt', 'openAt']) r[k] = num(o[k]) ? o[k] : null;
+    if (r.here && r.nextAimAt === null) r.nextAimAt = s.time + between(R().aimMin, R().aimMax);
+    const a = o.aim;
+    if (a && L().isOpen(s, a.key) && !s.land[a.key] && num(a.until)) r.aim = { key: a.key, until: a.until };
+    s.rival = r;
+  }
+
+  G.rival = { create, busy, take, update, near, talk, restore, unbury, hold: false }; // hold: スタート画面のあいだ、知らせを出さない（main.js）
+})(window.Game = window.Game || {});
+</script>
+<script>
+// マニーの店（第7弾 4節）: 品物・買う・住人が寄る・入荷・かぶ（買収）。同じ種類の店は、品物と稼ぎを共有する
+// 品物の表は config.js（柄・服・おもちゃ・絵本）。どれも買うと unlocked に入り、ずっと使える
+// 店は、かぶを shareWin こ買うと自分のものになる。店と品物はそのままで、売上は「おみせの おかね」に入る
+(function (G) {
+  const R = () => G.config.rival, W = () => G.world;
+  const GOODS = {
+    hair: G.config.hairs,
+    floor: G.config.patterns,
+    clothes: G.config.clothes,
+    toy: G.config.furnitureKinds.filter((k) => k.shop === 'toy'),
+    book: G.config.books,
+  };
+  const goodsOf = (type) => GOODS[type];
+  const nameOf = (type) => `${R().shopLabels[type]}${type === 'floor' ? 'の' : ''} やさん`;
+
+  // k（カウンターのマス）の店 { key, type }。なければ null
+  function shopAt(s, k) {
+    if (!k) return null;
+    const { x, y } = W().parseKey(k), o = W().objAt(s.world, x, y);
+    if (!o || o.type !== 'rivalCounter') return null;
+    const p = G.land.parcelKey(x, y);
+    return s.rival.shops.find((h) => h.key === p) || null;
+  }
+  const shopOf = (s, key) => s.rival.shops.find((h) => h.key === key) || null; // 区画の名前 → 店
+  // 店のカウンターのマス
+  function counterOf(shop) { const o = G.land.origin(shop.key); return W().key(o.x + 4, o.y + 3); }
+
+  // 自分のとなりの店のカウンター。なければ null
+  function near(s) {
+    if (!s.rival.shops.length) return null;
+    const pt = G.player.tile(s.player), k = W().findAdjacent(s.world, pt.x, pt.y, 'rivalCounter');
+    return shopAt(s, k) ? k : null;
+  }
+
+  // 並んでいる品物の数: はじめの数＋稼ぎの分
+  const stock = (s, type) => Math.min(goodsOf(type).length, R().firstGoods + Math.floor((s.rival.earned[type] || 0) / R().restockEvery));
+  // まだ見ていない品物があるか（店の上の NEW）
+  const hasNew = (s, type) => stock(s, type) > (s.rival.seen[type] || 0);
+  function look(s, type) { s.rival.seen[type] = stock(s, type); }
+
+  // k の店が n 稼ぐ（自分の店なら「おみせの おかね」に入る）。入荷したら知らせる
+  function earn(s, k, type, n) {
+    const before = stock(s, type), shop = shopAt(s, k);
+    if (isMine(shop)) G.shopGrowth.addSale(s, 'burger', n); else s.rival.money += n;
+    shop.sales += n;
+    s.rival.earned[type] = (s.rival.earned[type] || 0) + n;
+    if (stock(s, type) > before) G.state.emit({ type: 'restock', key: k });
+  }
+
+  // 買う（解放）。買えないときはお金を減らさない。why: 'unknown' | 'owned' | 'money'
+  function buy(s, k, id) {
+    const shop = shopAt(s, k), i = shop ? goodsOf(shop.type).findIndex((g) => g.id === id) : -1;
+    if (i < 0 || i >= stock(s, shop.type)) return { ok: false, why: 'unknown' };
+    const item = goodsOf(shop.type)[i];
+    if (G.furniture.isUnlocked(s, id)) return { ok: false, why: 'owned' };
+    if (s.player.money < item.price) return { ok: false, why: 'money' };
+    s.player.money -= item.price;
+    G.furniture.unlock(s, id);
+    earn(s, k, shop.type, item.price);
+    return { ok: true, item };
+  }
+
+  // 住人が寄れる店のカウンター
+  const open = (s) => s.rival.shops.map(counterOf);
+  // 住人 r が1回寄った。値段は、いつも同じ。ようふく やさんなら、1着買って着る
+  function visit(s, k, r) {
+    const shop = shopAt(s, k);
+    if (!shop) return;
+    G.state.emit({ type: 'rivalSale', key: k, n: R().visitPay });
+    earn(s, k, shop.type, R().visitPay);
+    if (r && shop.type === 'clothes') G.clothes.residentBuy(s, r);
+    if (r && shop.type === 'hair') G.hair.residentCut(s, r);
+  }
+
+  // ---- かぶ（買収） ----
+  const isMine = (shop) => shop.shares >= R().shareWin;
+  // つぎの1この値段。はやっている店ほど・たくさん買うほど高い
+  const sharePrice = (shop) => Math.ceil((R().shareBase[shop.type] + shop.sales * R().shareProsper) * (1 + shop.shares * R().shareStep) / 10) * 10;
+  // 1こ買う。お金はマニーのさいふへ。shareWin こ目で、店と土地が自分のものになる。why: 'unknown' | 'owned' | 'account' | 'money'
+  function buyShare(s, k) {
+    const shop = shopAt(s, k);
+    if (!shop) return { ok: false, why: 'unknown' };
+    if (isMine(shop)) return { ok: false, why: 'owned' };
+    const price = sharePrice(shop);
+    if (s.player.money < price) return { ok: false, why: s.player.money + G.shopGrowth.account(s, 'burger').money >= price ? 'account' : 'money' };
+    s.player.money -= price;
+    s.rival.money += price;
+    shop.shares++;
+    if (isMine(shop)) s.land[shop.key] = 'me';
+    return { ok: true, price, shop, mine: isMine(shop) };
+  }
+  // つくるモードで (x, y) に tool を使うと、店のカウンターがなくなるか（自分の店になっても、カウンターだけは残す）
+  const guards = (s, x, y, tool) => !!shopAt(s, W().key(x, y)) && G.world.baseOf(tool) !== 'floor';
+
+  G.rivalShops = { goodsOf, nameOf, shopOf, isMine, sharePrice, buyShare, guards, shopAt, counterOf, near, stock, hasNew, look, buy, open, visit };
+})(window.Game = window.Game || {});
+</script>
+<script>
 // ゲーム全体の状態（セーブするのはこれ全部）と、1コマ進める処理
 (function (G) {
   G.rng = G.rng || Math.random;
-  const VERSION = 7;
+  const VERSION = 8;
 
   function create() {
     const c = G.config;
     const world = G.world.create(c.mapW, c.mapH);
-    world.obj[c.ownBed.y * c.mapW + c.ownBed.x] = { type: 'bed', own: true };
+    world.obj[G.world.idx(world, c.ownBed.x, c.ownBed.y)] = { type: 'bed', own: true };
     return {
       version: VERSION, time: 0, nextId: 1,
       world,
@@ -4622,10 +5889,13 @@ button:disabled { opacity: .45; }
       residents: [],
       pets: [],
       fridge: 0, unlocked: [],
+      hairStyle: null, hairColor: null, // かみがた やさんで買った髪型と色。null は、いつもの髪
+      outfit: null, // 着ている服（第7弾 段階4）。null は、いつもの服
       shops: {},
       cranes: {}, cranePlay: null,
       gachas: {}, gachaPlay: null, figures: {}, streak: { pet: 0, town: 0, food: 0 }, shelves: {}, capsules: [],
       accounts: { burger: { money: 0, upgrades: 0 } }, // お店の口座（第6弾）
+      land: {}, ring: 0, rival: G.rival.create(), auction: null, // 土地・マニー・せり（第7弾）
       job: { active: false, counter: null, deliveries: 0, customerId: null, order: null, orderAt: null, stack: [], kitchen: null },
     };
   }
@@ -4655,6 +5925,8 @@ button:disabled { opacity: .45; }
     G.shop.update(s, dt);
     G.crane.update(s, dt);
     G.gacha.update(s, dt);
+    G.rival.update(s, dt);
+    G.auction.update(s, dt);
   }
 
   // 画面に知らせること（クレーンの結果・ペットのなかよしなど）。セーブしない。main が毎コマ取り出す
@@ -4700,16 +5972,20 @@ button:disabled { opacity: .45; }
       s.accounts = { burger: { money: 0, upgrades: 0 } }; // お店の口座（第6弾）
       s.version = 7;
     }
+    if (s && s.version === 7 && s.world) {
+      s.world.x0 = 0; s.world.y0 = 0; // 土地が広がる（第7弾）。マニーは条件がそろっていれば、読み込んで数秒で現れる
+      Object.assign(s, { land: {}, ring: 0, rival: G.rival.create() });
+      s.version = 8;
+    }
     return s;
   }
 
   // 形がおかしければ例外
   function deserialize(text) {
     const s = migrate(JSON.parse(text));
-    const c = G.config;
-    const ok = s && s.version === G.state.VERSION && s.world && s.world.w === c.mapW && s.world.h === c.mapH
-      && Array.isArray(s.world.floor) && s.world.floor.length === c.mapW * c.mapH
-      && Array.isArray(s.world.obj) && s.world.obj.length === c.mapW * c.mapH
+    const ok = s && s.version === G.state.VERSION && s.world && G.land.fits(s)
+      && Array.isArray(s.world.floor) && s.world.floor.length === s.world.w * s.world.h
+      && Array.isArray(s.world.obj) && s.world.obj.length === s.world.w * s.world.h
       && s.player && typeof s.player.money === 'number' && Array.isArray(s.residents)
       && s.shops && typeof s.shops === 'object' && s.job && typeof s.time === 'number'
       && Array.isArray(s.pets) && typeof s.player.food === 'number'
@@ -4721,14 +5997,25 @@ button:disabled { opacity: .45; }
     if (!ok) throw new Error('bad save');
     s.pets = G.pets.restore(s.pets); // 知らない種類は取り除き、歩いている途中などは初めから
     G.furniture.restoreWorld(s); // 知らない家具は取り除く
+    G.hair.restore(s);
+    G.clothes.restore(s); // 持っていない服は、いつもの服に
     G.crane.restore(s); // 台のない記録・知らない景品を取り除く。遊んでいる途中は終わり
     G.figures.restore(s); // 知らないフィギュア・おかしい数・たなのないマスの記録を取り除く
     G.gacha.restore(s); // 台のない記録・通れないマスのカプセルを取り除く。まわしている途中は終わり
     G.shopGrowth.restore(s); // 口座の数をそろえる
+    G.land.restore(s); // 知らない区画・持ち主を取り除く
+    G.rival.restore(s);
+    s.auction = null; // 進んでいたせりは無かったことに（だれも払わない。マニーのねらいは残る）
     for (const r of s.residents) G.residents.restore(s, r);
     s.job.active = false; // 開き直したらアルバイトは終わっている
     s.job.customerId = null; s.job.order = null; s.job.orderAt = null; s.job.stack = []; s.job.kitchen = null; // 台所も初めから
     return s;
+  }
+
+  // 版 8 に上げて初めて保存する前に、元の文字列を1回だけ残す（移し替えの失敗でまちを失わないため）
+  function keepOld(storage, text) {
+    const key = G.config.saveKey + '-v7';
+    try { if (JSON.parse(text).version < 8 && !storage.getItem(key)) storage.setItem(key, text); } catch (e) { /* 残せなくても続ける */ }
   }
 
   // 戻り値 { state, status: 'new' | 'loaded' | 'recovered' }
@@ -4738,7 +6025,11 @@ button:disabled { opacity: .45; }
     let text = null;
     try { text = storage.getItem(key); } catch (e) { /* 保存が使えない */ }
     if (!text) return { state: G.state.create(), status: 'new' };
-    try { return { state: deserialize(text), status: 'loaded' }; }
+    try {
+      const state = deserialize(text);
+      keepOld(storage, text);
+      return { state, status: 'loaded' };
+    }
     catch (e) {
       try { storage.setItem(key + '-broken-' + Date.now(), text); } catch (e2) { /* 残せなくても続ける */ }
       return { state: G.state.create(), status: 'recovered' };
@@ -5131,7 +6422,7 @@ button:disabled { opacity: .45; }
     M: { scale: 3, life: 0.8, stagger: 0.04, slant: 1 },
     L: { scale: 4, life: 1.2, stagger: 0.05, slant: 1, burst: true, tremble: 0.3 },
   };
-  const ADV = 6, GH = 7; // 1 文字の送りと高さ（ドット）
+  const GH = 7; // 文字の高さ（ドット）。送りは字ごと（bake.layout）
 
   let cv = null, g = null, dot = 1, pops = [], seq = 0;
   const charCache = {}, burstCache = {};
@@ -5152,9 +6443,9 @@ button:disabled { opacity: .45; }
     const k = ch + color + sc;
     if (charCache[k]) return charCache[k];
     const src = B().glyph(ch, color), o = sc >= 3 ? 2 : 1;
-    const W = ADV * sc + 2 * o, H = GH * sc + 2 * o, fill = B().mk(W, H), fg = fill.getContext('2d');
+    const W = src.width * sc + 2 * o, H = src.height * sc + 2 * o, fill = B().mk(W, H), fg = fill.getContext('2d');
     fg.imageSmoothingEnabled = false;
-    fg.drawImage(src, o, o, ADV * sc, GH * sc);
+    fg.drawImage(src, o, o, src.width * sc, src.height * sc);
     const sil = B().mk(W, H), sg = sil.getContext('2d');
     sg.drawImage(fill, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = INK; sg.fillRect(0, 0, W, H);
     const line = B().mk(W, H), lg = line.getContext('2d');
@@ -5182,8 +6473,8 @@ button:disabled { opacity: .45; }
   function word(str, color, x, y, tier = 'S') {
     if (!cv || !str) return;
     const T = TIER[tier] || TIER.S;
-    const chars = [...str];
-    const w = chars.length * ADV * T.scale + 2 * T.scale, h = GH * T.scale + 2 + (chars.length - 1) * T.slant * T.scale;
+    const chars = B().layout(str); // [{ ch, at }]
+    const w = (B().textW(str) + 1) * T.scale + 2 * T.scale, h = GH * T.scale + 2 + (chars.length - 1) * T.slant * T.scale;
     const m = T.burst ? Math.round(w * 0.15) + 9 : 1;
     const px = x / dot, py = y / dot;
     const left = Math.max(m, Math.min(cv.width - w - m, Math.round(px - w / 2)));
@@ -5212,12 +6503,12 @@ button:disabled { opacity: .45; }
       g.globalAlpha = 1 - out; oy -= Math.round(out * 2);
       if (p.bg) g.drawImage(p.bg, p.x - p.bx + ox, p.y - p.by + oy);
       for (const layer of ['line', 'fill']) {
-        p.chars.forEach((ch, i) => {
+        p.chars.forEach(({ ch, at }, i) => {
           const local = p.t - i * T.stagger;
           if (local < 0) return;
           const sc = T.scale + (local < 0.06 ? 1 : 0);
           const n = p.chars.length - 1 - i;
-          const cx = p.x + i * ADV * T.scale + ox, cy = p.y + n * T.slant * T.scale + oy;
+          const cx = p.x + at * T.scale + ox, cy = p.y + n * T.slant * T.scale + oy;
           const d = ((sc - T.scale) * GH) / 2;
           const img = charImg(ch, p.color, sc);
           g.drawImage(img[layer], cx - d - img.o, cy - d - img.o);
@@ -5322,7 +6613,7 @@ button:disabled { opacity: .45; }
 
   function drawObject(app, g, o, x, y, sx, sy) {
     const s = app.s, art = A(), key = G.world.key(x, y), bottom = sy + 8;
-    if (SOLID(o.type)) { g.drawImage(art.joined(o.type, wallMask(s.world, x, y)), sx - 8, sy - 8); return; }
+    if (SOLID(o.type)) { g.drawImage(art.joined(o.skin || o.type, wallMask(s.world, x, y)), sx - 8, sy - 8); return; }
     if (o.type === 'crane') {
       const c = art.sprite('crane');
       put(g, c, sx, bottom);
@@ -5350,7 +6641,8 @@ button:disabled { opacity: .45; }
   }
 
   // 店員はカウンターの奥に立つ（カウンターより先に描き、下半身がかくれる）
-  const CLERK = { counter: 'clerkBurger', petCounter: 'clerkPet', furnitureCounter: 'clerkFurniture' };
+  const clerkOf = (o) => CLERK[o.type];
+  const CLERK = { counter: 'clerkBurger', petCounter: 'clerkPet', furnitureCounter: 'clerkFurniture', rivalCounter: 'clerkRival' };
 
   // ---- 頭の上の表示 ----
   function bubble(g, id, cx, bottom) {
@@ -5375,12 +6667,12 @@ button:disabled { opacity: .45; }
     let mark = null;
     if (r.state === 'using' && r.useKey) {
       const { x, y } = G.world.parseKey(r.useKey), o = G.world.objAt(s.world, x, y);
-      if (o && S().furniture[o.type]) mark = S().furniture[o.type].reactMini;
+      if (o && S().furniture[o.type]) mark = r.book || S().furniture[o.type].reactMini; // 絵本を読んでいるときは、その表紙
     }
     if (r.state === 'eatingIn') mark = 'burger'; // 店の席で食べている（第6弾）
     if (r.state === 'playingMachine') {
       const { x, y } = G.world.parseKey(r.machineKey), o = G.world.objAt(s.world, x, y);
-      if (o) mark = o.type;
+      if (o) mark = o.type === 'rivalCounter' ? 'coin' : o.type;
     }
     if (mark) put(g, art.mini(mark), px - 10, top + 6);
     if (near && r.happiness) hearts(g, r.happiness, px, top - 1);
@@ -5423,34 +6715,90 @@ button:disabled { opacity: .45; }
     });
   }
 
+  // ---- 地面: CHUNK×CHUNK マスごとに焼いておき、地図が書きかわったときだけ、見えている所を描き直す（第7弾 段階2）----
+  const CHUNK = 8;
+  let ground = { wd: null, chunks: new Map() };
+  function groundChunk(wd, cx, cy) {
+    if (ground.wd !== wd) ground = { wd, chunks: new Map() };
+    const key = G.world.key(cx, cy), rev = G.world.rev(wd);
+    let c = ground.chunks.get(key);
+    if (c && c.rev === rev) return c.canvas;
+    if (!c) ground.chunks.set(key, c = { rev, canvas: G.bake.mk(CHUNK * D, CHUNK * D) });
+    c.rev = rev;
+    const g = c.canvas.getContext('2d'), art = A();
+    g.clearRect(0, 0, CHUNK * D, CHUNK * D);
+    for (let j = 0; j < CHUNK; j++) for (let i = 0; i < CHUNK; i++) {
+      const x = cx * CHUNK + i, y = cy * CHUNK + j;
+      if (!G.world.inBounds(wd, x, y)) continue;
+      const floor = G.world.floorKind(wd, x, y);
+      g.drawImage(floor ? art.joined(floor, floorMask(wd, x, y)) : art.grassAt(x, y), i * D, j * D);
+      const o = G.world.objAt(wd, x, y);
+      if (o && o.type === 'door') g.drawImage(art.joined(o.skin || 'door', wallMask(wd, x, y)), i * D, j * D);
+    }
+    return c.canvas;
+  }
+  function drawGround(g, v, wd, x0, y0, x1, y1) {
+    const f = (n) => Math.floor(n / CHUNK);
+    for (let cy = f(y0); cy <= f(y1); cy++) for (let cx = f(x0); cx <= f(x1); cx++)
+      g.drawImage(groundChunk(wd, cx, cy), dotX(v, cx * CHUNK) - 8, dotY(v, cy * CHUNK) - 8);
+  }
+
+  // ---- 土地（第7弾）: 自分のでない区画のさかいの線、うりものの看板、マニーの店の旗と看板 ----
+  const clock = (sec) => { const n = Math.max(0, Math.ceil(sec)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
+  function drawLand(app, g, v, x0, y0, x1, y1, items, over) {
+    const s = app.s, art = A(), L = G.land, n = C().parcelSize, len = n * D, aim = s.rival.aim;
+    // 看板は横に長いので、1区画ぶん広く見る
+    for (let py = Math.floor(y0 / n); py <= Math.floor(y1 / n); py++) for (let px = Math.floor(x0 / n) - 1; px <= Math.floor(x1 / n) + 1; px++) {
+      const key = G.world.key(px, py);
+      if (!L.isOpen(s, key)) continue;
+      const owner = L.owner(s, key);
+      const shop = s.rival.shops.find((h) => h.key === key), mine = owner === 'me';
+      if (mine && !shop) continue;
+      if (!mine) {
+        const left = dotX(v, px * n) - 8, top = dotY(v, py * n) - 8, h = art.parcelEdge(owner || 'free', false), w = art.parcelEdge(owner || 'free', true);
+        g.drawImage(h, left, top); g.drawImage(h, left, top + len - 2);
+        g.drawImage(w, left, top); g.drawImage(w, left + len - 2, top);
+      }
+      if (owner === 'rival' || mine) {
+        const o = L.origin(key), fx = dotX(v, o.x + 8), fy = dotY(v, o.y + 1);
+        // 旗と看板は、かべに付いている。買いとった店のかべを消したら、いっしょに消える
+        if (G.world.objAt(s.world, o.x + 8, o.y + 1)) items.push({ k: o.y + 1.6, f: () => put(g, art.sprite(mine ? 'myFlag' : 'rivalFlag'), fx + 5, fy + 2) });
+        if (!shop || !G.world.objAt(s.world, o.x + 2, o.y + 8)) continue;
+        const RS = G.rivalShops, isNew = RS.hasNew(s, shop.type), label = C().rival.shopLabels[shop.type];
+        const sign = art.board(label + (isNew ? '\nNEW' : ''), isNew ? 'aim' : mine ? 'mine' : 'sale');
+        over.push(() => put(g, sign, dotX(v, o.x + 2) - 2, dotY(v, o.y + 8) + 7)); // ドアの左のかべ。入り口から見えて、カウンターを隠さない
+        continue;
+      }
+      const at = L.sign(key), sx = dotX(v, at.x), sy = dotY(v, at.y), hot = aim && aim.key === key;
+      items.push({ k: at.y + 0.4, f: () => put(g, hot ? art.board(`{rival}マニーの ねらい\nあと ${clock(aim.until - s.time)}`, 'aim')
+        : art.board(`うりもの\n{coin}${L.minPrice(key)}`, 'sale'), sx, sy + 6) });
+    }
+  }
+
   function draw(app) {
     const g = app.ctx, s = app.s, wd = s.world, art = A(), v = view(app), now = performance.now() / 1000;
     g.imageSmoothingEnabled = false;
     g.fillStyle = S().PAL.t; g.fillRect(0, 0, app.canvas.width, app.canvas.height);
 
+    const b = G.world.bounds(wd);
     // 見えるマス（背の高いものと人の頭のために、下へ1マス多く）
-    const x0 = Math.max(0, Math.floor((v.cx - v.hx) / D) - 1), x1 = Math.min(wd.w - 1, Math.ceil((v.cx + v.hx) / D) + 1);
-    const y0 = Math.max(0, Math.floor((v.cy - v.hy) / D) - 1), y1 = Math.min(wd.h - 1, Math.ceil((v.cy + v.hy) / D) + 2);
+    const x0 = Math.max(b.x0, Math.floor((v.cx - v.hx) / D) - 1), x1 = Math.min(b.x1, Math.ceil((v.cx + v.hx) / D) + 1);
+    const y0 = Math.max(b.y0, Math.floor((v.cy - v.hy) / D) - 1), y1 = Math.min(b.y1, Math.ceil((v.cy + v.hy) / D) + 2);
 
-    // 1. 地面
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const sx = dotX(v, x), sy = dotY(v, y);
-      const c = G.world.hasFloor(wd, x, y) ? art.joined('floor', floorMask(wd, x, y)) : art.grassAt(x, y);
-      g.drawImage(c, sx - 8, sy - 8);
-      // ドアは通り道（床と同じ）。人より先に描いて、ドアを通る人がかくれないようにする
-      const o = G.world.objAt(wd, x, y);
-      if (o && o.type === 'door') g.drawImage(art.joined('door', wallMask(wd, x, y)), sx - 8, sy - 8);
-    }
+    // 1. 地面（ドアも。通り道なので、人より先に描く）
+    drawGround(g, v, wd, x0, y0, x1, y1);
 
     // 2. 奥から手前へ（足もとの y の順）
     const items = [], over = [];
+    if (s.ring) drawLand(app, g, v, x0, y0, x1, y1, items, over);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const o = G.world.objAt(wd, x, y);
       if (!o || o.type === 'door') continue; // ドアは 1. で描いた
       const sx = dotX(v, x), sy = dotY(v, y);
-      if (CLERK[o.type]) {
+      const clerk = o.type === 'rivalCounter' && G.land.ownerAt(s, x, y) === 'me' ? 'clerkMine' : clerkOf(o);
+      if (clerk) {
         const working = o.type === 'counter' && s.job.active && s.job.counter === G.world.key(x, y);
-        if (!working) items.push({ k: y + 0.48, f: () => put(g, art.sprite(CLERK[o.type], { frame: Math.floor(now / C().idleBob) % 2 }), sx, sy - 2) });
+        if (!working) items.push({ k: y + 0.48, f: () => put(g, art.sprite(clerk, { frame: Math.floor(now / C().idleBob) % 2 }), sx, sy - 2) });
       }
       items.push({ k: y + 0.49, f: () => drawObject(app, g, o, x, y, sx, sy) });
       if (o.own) over.push(() => g.drawImage(art.mini('star'), sx + 1, sy - 12));
@@ -5470,21 +6818,29 @@ button:disabled { opacity: .45; }
     // 人とペット。見える範囲の外は描かない（頭の上の表示も）。となりの相手は、名前やハートが横に長いので範囲によらず描く。
     // 向きの記録（moveOf）だけは、見えたときに正しい向きになるように、見えない相手も続ける
     const inView = (e) => e.x >= x0 && e.x <= x1 && e.y >= y0 && e.y <= y1;
-    const nearPet = G.pets.near(s), nearRes = G.residents.near(s);
-    const person = (key, look, ent, extras) => {
+    const nearPet = G.pets.near(s), nearRes = G.residents.near(s), nearRival = G.rival.near(s);
+    const person = (key, look, ent, extras, outfit) => {
       const px = dotX(v, ent.x), py = dotY(v, ent.y);
       items.push({ k: ent.y + 0.5, f: () => {
-        const m = moveOf(key, ent.x, ent.y, now, false), spr = art.person(look, m.dir, m.frame);
+        const m = moveOf(key, ent.x, ent.y, now, false), spr = art.person(look, m.dir, m.frame, outfit);
         put(g, art.shadow(10), px, py + 8);
         put(g, spr, px, py + 7);
         const top = py + 7 - spr.height;
         if (extras) over.push(() => extras(px, top));
       } });
     };
-    person('me', G.looks.PLAYER, s.player, (px, top) => put(g, art.mini('playerMark'), px, top - 1));
+    person('me', G.hair.look(s), s.player, (px, top) => put(g, art.mini('playerMark'), px, top - 1), s.outfit);
     for (const r of s.residents) {
       if (r !== nearRes && !inView(r)) { moveOf('r' + r.id, r.x, r.y, now, false); continue; }
-      person('r' + r.id, r.look, r, (px, top) => residentExtras(app, g, r, px, top, r === nearRes));
+      person('r' + r.id, r.look, r, (px, top) => residentExtras(app, g, r, px, top, r === nearRes), G.clothes.worn(r));
+    }
+    if (s.rival.here) {
+      if (inView(s.rival)) person('rival', G.looks.RIVAL, s.rival, (px, top) => {
+        if (!nearRival) return;
+        const name = art.textCanvas(C().rival.name, { color: A().INK, outline: A().PAPER });
+        g.drawImage(name, px - (name.width >> 1), top - name.height - 1);
+      });
+      else moveOf('rival', s.rival.x, s.rival.y, now, false);
     }
     for (const pet of s.pets) {
       if (pet !== nearPet && !inView(pet)) { moveOf('pet' + pet.id, pet.x, pet.y, now, true); continue; }
@@ -5500,7 +6856,9 @@ button:disabled { opacity: .45; }
     // 4. 建てるモードのマス目、ぷにコン
     if (app.mode === 'build') {
       const cell = art.gridCell();
-      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g.drawImage(cell, dotX(v, x) - 8, dotY(v, y) - 8);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        if (!G.land.buildBlock(s, x, y)) g.drawImage(cell, dotX(v, x) - 8, dotY(v, y) - 8); // 建てられる所だけ
+      }
     }
     const j = G.input.joy;
     if (j && app.mode === 'walk') {
@@ -5637,7 +6995,7 @@ button:disabled { opacity: .45; }
     els.job = h('div', { class: 'job panel' },
       h('div', { class: 'col' }, h('div', { class: 'title' }, 'ちゅうもん'), els.wait,
         h('div', { class: 'orderrow' }, h('div', { class: 'paper' }, els.customer, els.sides, els.tip), els.order)),
-      h('div', { class: 'col' }, h('div', { class: 'title' }, 'つくってる ハンバーガー'), els.mine),
+      h('div', { class: 'col' }, h('div', { class: 'title' }, 'つくってる\nハンバーガー'), els.mine),
       els.kitchen,
       controls);
     K().root().append(els.job);
@@ -5668,7 +7026,7 @@ button:disabled { opacity: .45; }
     // めやすのバー: 注文が出たときから減る。なくなったら消える（チップがないだけ）
     const left = j.order && j.orderAt != null ? Math.max(0, 1 - (s.time - j.orderAt) / G.burgerJob.tipTime(j.order)) : 0;
     set('tip', Math.ceil(left * 40), (v) => { els.tip.firstChild.style.width = (v / 40 * 100) + '%'; show(els.tip, v > 0); });
-    set('cust', cust ? cust.id + cust.name : '', () => fill(els.customer, ...(cust ? [A().personImg(cust.look, { scale: 2 }), cust.name] : [])));
+    set('cust', cust ? cust.id + cust.name : '', () => fill(els.customer, ...(cust ? [A().personImg(cust.look, { scale: 2, outfit: G.clothes.worn(cust) }), cust.name] : [])));
     set('mine', j.stack.join(), () => { els.mine.replaceChildren(...stackImgs(j.stack)); });
     set('give', G.burgerJob.canDeliver(j.stack, j.order, k), (v) => { els.give.disabled = !v; });
     // 台所（買った機械だけ出す）
@@ -5729,12 +7087,94 @@ button:disabled { opacity: .45; }
 })(window.Game = window.Game || {});
 </script>
 <script>
+// せりの画面（第7弾 3節）: 左にマニー、まん中にいまの値段、右に土地の地図と自分のさいふ。
+// 「おりる」は、上げるボタンから離して置く（押しまちがい防止）
+(function (G) {
+  const K = () => G.uiKit, A = () => G.art;
+  let app, els = {}, set;
+
+  function build(a) {
+    app = a;
+    set = K().differ();
+    const { h, btn } = K();
+    els.face = h('div', { class: 'aface', 'data-t': 'rivalface' }, A().personImg(G.looks.RIVAL, { scale: 3 }));
+    els.line = h('div', { class: 'pill aline', 'data-t': 'rivalline' });
+    els.his = h('span', { class: 'pill', 'data-t': 'auctionhis' });
+    els.mine = h('span', { class: 'pill', 'data-t': 'auctionmine' });
+    els.price = h('div', { class: 'aprice', 'data-t': 'price' });
+    els.leader = h('div', { class: 'pill aleader', 'data-t': 'leader' });
+    els.map = h('div', { class: 'amap' });
+    els.turn = h('div', { class: 'aturn' });
+    els.bids = G.config.bidSteps.map((n) => btn(`+${n}`, () => app.bid(n), { class: 'bid', 'data-bid': n }));
+    els.drop = btn('おりる', () => app.auctionDrop(), { class: 'end', 'data-t': 'drop' });
+    els.root = h('div', { class: 'auction panel', style: 'display:none' },
+      h('div', { class: 'afield' },
+        h('div', { class: 'acol' }, els.line, els.face, els.his),
+        h('div', { class: 'acol amid' }, els.turn, els.price, els.leader),
+        h('div', { class: 'acol' }, els.map, els.mine)),
+      h('div', { class: 'controls' }, ...els.bids, h('span', { class: 'spacer' }), els.drop));
+    K().root().append(els.root);
+    return els.root;
+  }
+
+  // 区画の地図: みどり＝自分、むらさき＝マニー、しろ＝うりもの、きいろ＝いまの区画
+  function landMap(s, key) {
+    const n = G.config.mapW / G.config.parcelSize, W = n + s.ring * 2, d = Math.max(3, Math.floor(48 / W)), P = G.sprites.PAL;
+    const c = G.bake.mk(W * d + 1, W * d + 1), g = c.getContext('2d');
+    g.fillStyle = P.N; g.fillRect(0, 0, c.width, c.height);
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+      const k = G.world.key(x - s.ring, y - s.ring), o = G.land.owner(s, k);
+      g.fillStyle = P[k === key ? 'i' : o === 'me' ? 'v' : o === 'rival' ? 'P' : '9'];
+      const town = G.land.ringOf(k) === 0 ? 1 : 0; // もとのまちは、つなげて1つに見せる
+      g.fillRect(x * d + 1, y * d + 1, d - 1 + (town && x - s.ring < n - 1 ? 1 : 0), d - 1 + (town && y - s.ring < n - 1 ? 1 : 0));
+    }
+    return A().sized(c, c.width, c.height, 1);
+  }
+
+  function update(s) {
+    const { fill, T } = K(), a = s.auction, over = a.turn === 'over';
+    set('map', `${a.key},${s.ring},${Object.keys(s.land).length}`, () => els.map.replaceChildren(landMap(s, over ? null : a.key)));
+    set('line', a.line, (v) => fill(els.line, T(G.config.rivalLines[v], { wrap: 11 })));
+    set('his', s.rival.money, (v) => fill(els.his, `{rival} マニー {coin} ${v}`));
+    set('mine', s.player.money, (v) => fill(els.mine, `キミ {coin} ${v}`));
+    set('price', a.price, (v) => fill(els.price, T(`{coin}${v}`, { scale: 3 })));
+    const who = over ? { me: 'キミの とちに なった！', rival: 'マニーの とちに なった', null: 'だれの とちでも ないまま' }[a.winner]
+      : { me: 'いま キミが いちばん', rival: 'いま マニーが いちばん', null: 'まだ だれも つけてないよ' }[a.leader];
+    set('leader', who, (v) => { fill(els.leader, v); els.leader.dataset.who = (over ? a.winner : a.leader) || ''; });
+    set('turn', a.turn, (v) => fill(els.turn, { me: 'キミの ばん！ いくら あげる？', rival: 'マニーが かんがえてる…', over: 'おしまい' }[v]));
+    G.config.bidSteps.forEach((n, i) => set('bid' + n, G.auction.canRaise(s, n), (v) => { els.bids[i].disabled = !v; }));
+    set('drop', a.turn === 'me', (v) => { els.drop.disabled = !v; });
+  }
+
+  // マニーのカットイン（登場・店を買いとられた）。title は大きい字。動きは style.css の .cutin。出きる前（1.8 秒）は、押しても閉じない（うっかり飛ばさない）
+  function cutin(title, line, done) {
+    const { h, T } = K(), t0 = performance.now(), P = A();
+    const e = h('div', { class: 'cutin', 'data-t': 'cutin', 'aria-label': `${title} ${line}` },
+      h('div', { class: 'band' },
+        h('div', { class: 'who' }, P.personImg(G.looks.RIVAL, { scale: 5 })),
+        h('div', { class: 'words' },
+          h('div', { class: 'cname' }, T(title, { scale: 2, color: P.PAPER, outline: P.INK })),
+          h('div', { class: 'pill cline' }, T(line, { wrap: 16 })))),
+      h('div', { class: 'pill ctap' }, 'タップで つぎへ'));
+    let gone = false;
+    e.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    e.addEventListener('click', () => {
+      if (gone || performance.now() - t0 < 1800) return;
+      gone = true; e.remove(); done();
+    });
+    K().root().append(e);
+  }
+
+  G.uiAuction = { build, update, cutin };
+})(window.Game = window.Game || {});
+</script>
+<script>
 // 画面の上に重ねる表示（DOM）: 上の表示・ボタン・つくるパレット・アルバイト画面・メニュー・ペットやさん・かぐやさん
 // ・クレーンゲームの画面・ならべるの画面・ガシャの画面・かざる・あげる・ずかん
 // 絵と文字は、すべて art.img / art.text（ドット絵）で出す。DOM に普通の文字は置かない（ドット絵の設計書 4節）
 (function (G) {
   const S = () => G.sprites, A = () => G.art;
-  let root, els = {}, last = {}, app, tab = 'parts'; // tab: パレットの列 'parts' | 'furniture' | 'gacha'
+  let root, els = {}, last = {}, app, tab = 'parts'; // tab: パレットの列 'parts' | 'furniture' | 'gacha' | 'pattern'（買った柄）
   const figLabel = (id) => G.gachaLogic.kindOf(id).label;
 
   const { T, mini, sprite, fig, h, fill, btn, show, modal } = G.uiKit; // 部品は uiKit.js
@@ -5761,9 +7201,11 @@ button:disabled { opacity: .45; }
     els.hunger = h('span', { class: 'pill hunger' }, 'おなか', els.bar);
     els.food = h('span', { class: 'pill', 'data-t': 'food' });
     els.hand = h('span', { class: 'pill', 'data-t': 'hand' });
+    els.rival = h('span', { class: 'pill rivalmoney', 'data-t': 'rivalmoney', style: 'display:none' });
     els.build = btn('', () => app.toggleBuild(), { 'data-t': 'build' });
     els.menu = btn(mini('menu', 2), () => openMenu(), { 'data-t': 'menu', 'aria-label': 'メニュー' });
-    root.append(h('div', { class: 'hud' }, els.money, els.food, els.hand, els.hunger, h('span', { class: 'spacer' }), els.build, els.menu));
+    els.hud = h('div', { class: 'hud' }, els.money, els.food, els.hand, els.hunger, els.rival, h('span', { class: 'spacer' }), els.build, els.menu);
+    root.append(els.hud);
 
     els.actions = h('div', { class: 'actions' });
     els.talk = btn('{chat} はなす', () => app.talk(), { 'data-t': 'talk' });
@@ -5777,6 +7219,7 @@ button:disabled { opacity: .45; }
     els.toGo = btn('', () => app.toGo(), { 'data-t': 'togo' });
     els.eat = btn('{burger} たべる', () => app.eatHand(), { 'data-t': 'eat' });
     els.furnShop = btn('{sofa} かう', () => openFurnitureShelf(), { 'data-t': 'furnshop' });
+    els.rivalShop = btn('{rival} みせを みる', () => openRivalShelf(), { 'data-t': 'rivalshop' });
     els.furnAct = btn('', () => app.furnitureAct(), { 'data-t': 'furnact' });
     els.stash = btn('{fridge} しまう', () => app.stash(), { 'data-t': 'stash' });
     els.takeOut = btn('', () => app.takeOut(), { 'data-t': 'takeout' });
@@ -5785,8 +7228,9 @@ button:disabled { opacity: .45; }
     els.giveFig = btn('{gift} あげる', () => openGive(), { 'data-t': 'give-fig' });
     els.gachaSpin = btn('{capsule} まわす', () => app.gachaOpen(), { 'data-t': 'gachaspin' });
     els.decorate = btn('{frame} かざる', () => openDecorate(), { 'data-t': 'decorate' });
-    els.actions.append(els.talk, els.giveFig, els.buy, els.toGo, els.work, els.grow, els.eat, els.petShop, els.pat, els.feed, els.follow,
-      els.furnShop, els.furnAct, els.stash, els.takeOut, els.cranePlay, els.craneStock, els.gachaSpin, els.decorate);
+    els.auctionGo = btn('', () => app.auctionOpen(), { class: 'hot', 'data-t': 'auctiongo' });
+    els.actions.append(els.auctionGo, els.talk, els.giveFig, els.buy, els.toGo, els.work, els.grow, els.eat, els.petShop, els.pat, els.feed, els.follow,
+      els.furnShop, els.rivalShop, els.furnAct, els.stash, els.takeOut, els.cranePlay, els.craneStock, els.gachaSpin, els.decorate);
     root.append(els.actions);
 
     els.toolName = h('div', { class: 'pill toolname', 'data-t': 'toolname' });
@@ -5795,6 +7239,7 @@ button:disabled { opacity: .45; }
     root.append(els.paletteBox);
     buildPalette();
 
+    els.auction = G.uiAuction.build(app); // せりの画面は uiAuction.js
     els.job = G.uiJob.build(app); // アルバイトの画面は uiJob.js
     buildCrane();
     buildStock();
@@ -5810,6 +7255,9 @@ button:disabled { opacity: .45; }
     toolNames[id] = label + extra;
     return btn(icon, () => { app.tool = id; }, { 'data-tool': id, 'aria-label': label });
   };
+  // 床・壁・ドアの柄の絵（1マスだけのとき。壁とドアは手前の面が見える）
+  const patternPic = (p) => A().joinedImg(p.id, p.base === 'floor' ? 0 : 10);
+  const ownPatterns = () => G.config.patterns.filter((p) => G.furniture.isUnlocked(app.s, p.id));
   const costText = (n) => `　{coin} ${n}`;
 
   // パレットを今の列で作り直す。家具の列は、買った家具だけ
@@ -5818,6 +7266,9 @@ button:disabled { opacity: .45; }
     toolNames = {};
     if (tab === 'parts') {
       for (const t of TOOLS) els.palette.append(toolBtn(t.id, mini(t.icon, 2), t.label));
+      // マニーの店で買った柄（1つでも買ったら出る）
+      const own = ownPatterns();
+      if (own.length) els.palette.append(btn(patternPic(own[0]), () => { tab = 'pattern'; buildPalette(); }, { 'data-t': 'patterntab', 'aria-label': 'かった がら' }));
       // クレーン台は建てるのにお金がかかる（足りないときは薄く）
       els.craneTool = toolBtn('crane', mini('crane', 2), 'クレーン', costText(G.config.craneCost));
       els.palette.append(els.craneTool);
@@ -5834,6 +7285,9 @@ button:disabled { opacity: .45; }
       });
       last.gachaAfford = undefined;
       els.palette.append(toolBtn('figureShelf', mini('frame', 2), 'かざりだな'));
+    } else if (tab === 'pattern') {
+      els.palette.append(btn(mini('back', 2), () => { tab = 'parts'; buildPalette(); }, { 'data-t': 'partstab', 'aria-label': 'もどる' }));
+      for (const p of ownPatterns()) els.palette.append(toolBtn(p.id, patternPic(p), p.label));
     } else {
       els.palette.append(btn(mini('back', 2), () => { tab = 'parts'; buildPalette(); }, { 'data-t': 'partstab', 'aria-label': 'もどる' }));
       for (const k of G.config.furnitureKinds)
@@ -5844,7 +7298,7 @@ button:disabled { opacity: .45; }
   }
 
   function openFurnitureTab() {
-    if (!app.s.unlocked.length) { toast('かぐやさんで かうと おけるよ'); return; }
+    if (!app.s.unlocked.some((id) => G.furniture.kindOf(id))) { toast('おみせで かうと おけるよ'); return; }
     tab = 'furniture';
     buildPalette();
   }
@@ -6030,7 +7484,7 @@ button:disabled { opacity: .45; }
     const list = h('div', { class: 'figrow wrap' });
     for (const id of G.figures.giftable(app.s))
       list.append(figBtn(id, `×${G.figures.count(app.s, id) - 1}`, () => { close(); app.give(r, id); }));
-    const { close } = modal(h('div', { class: 'title who' }, A().personImg(r.look, { scale: 2 }), `${r.name}に なにを あげる？`), list,
+    const { close } = modal(h('div', { class: 'title who' }, A().personImg(r.look, { scale: 2, outfit: G.clothes.worn(r) }), `${r.name}に なにを あげる？`), list,
       btn('やめる', () => close(), { 'data-t': 'closegive' }));
   }
 
@@ -6054,6 +7508,60 @@ button:disabled { opacity: .45; }
       btn('とじる', () => close(), { 'data-t': 'closezukan' }));
   }
 
+  // きがえる（第7弾）: ふく・かみがた・かみの いろ。いつものと、買ったもの。持っていないものは「？」
+  const WEAR_TABS = [['clothes', 'ふく'], ['hairStyle', 'かみがた'], ['hairColor', 'かみの いろ']];
+  function openWardrobe(page = 'clothes') {
+    const hair = page !== 'clothes', grid = h('div', { class: 'shelf even' });
+    const list = hair ? G.config.hairs.filter((k) => G.hair.partOf(k) === page) : G.config.clothes;
+    // いつもの髪の絵は、いまのもう片方（髪型か色）のまま
+    const lookOf = (k) => (hair ? (k.id ? G.hair.apply(G.hair.look(app.s), k) : G.hair.look({ ...app.s, [page]: null })) : G.hair.look(app.s));
+    const items = [{ id: null, label: hair ? 'いつもの かみ' : 'いつもの ふく' }].concat(list).map((k) => {
+      const own = !k.id || G.furniture.isUnlocked(app.s, k.id);
+      const b = btn([], () => { if (hair) app.wearHair(page, k.id); else app.wear(k.id); refresh(); }, hair ? { 'data-hair': k.id || page } : { 'data-wear': k.id || 'none' });
+      fill(b, ...(own ? [h('span', { class: 'pic tall' }, A().personImg(lookOf(k), { outfit: hair ? null : k.id })), k.label]
+        : [h('span', { class: 'pic tall' }, T('？', { scale: 2 })), 'まだ']));
+      b.disabled = !own;
+      grid.append(b);
+      return [b, k.id];
+    });
+    const refresh = () => { for (const [b, id] of items) b.classList.toggle('on', app.s[hair ? page : 'outfit'] === id); };
+    const tabs = WEAR_TABS.map(([id, label]) => btn(label, () => { if (id !== page) { close(); openWardrobe(id); } }, { 'data-weartab': id, class: id === page ? 'on' : '' }));
+    const { close } = modal(h('div', { class: 'shead' }, ...tabs, h('span', { class: 'spacer' }), btn('とじる', () => close(), { 'data-t': 'closewardrobe' })), grid);
+    refresh();
+  }
+
+  // えほんの本だな: 買った絵本をえらんで読む
+  function openBooks() {
+    const have = G.books.owned(app.s), grid = h('div', { class: 'shelf three' });
+    for (const k of G.config.books) {
+      const own = have.includes(k), b = btn([], () => { close(); openBook(k); }, { 'data-book': k.id });
+      fill(b, ...(own ? shelfItem(sprite(k.id), k.label, `${G.books.pagesOf(k.id).length}ページ`) : shelfItem(T('？', { scale: 2 }), 'まだ', '　')));
+      b.disabled = !own;
+      grid.append(b);
+    }
+    const { close } = modal(h('div', { class: 'shead' }, h('div', { class: 'title' }, `えほん　${have.length}/${G.config.books.length}`),
+      btn('とじる', () => close(), { 'data-t': 'closebooks' })), grid);
+  }
+
+  // 絵本を読む: 表紙 → ページ → おしまい
+  function openBook(k) {
+    const pages = G.books.pagesOf(k.id), scene = h('div', {}), words = h('div', { class: 'bookwords' }), num = h('div', { class: 'title' });
+    let at = -1; // -1 は表紙
+    const back = btn('もどる', () => { at--; draw(); }, { 'data-t': 'bookback' });
+    const next = btn('つぎへ', () => { if (at === pages.length - 1) { close(); openBooks(); return; } at++; draw(); }, { 'data-t': 'booknext', class: 'hot' });
+    const draw = () => {
+      const p = pages[at] || { bg: 'room', pics: [k.id], text: k.label };
+      scene.className = 'scene ' + p.bg;
+      scene.replaceChildren(...p.pics.map((id) => (id.startsWith('m:') ? mini(id.slice(2), 2) : sprite(id, 3))));
+      words.replaceChildren(T(p.text, { scale: 2 }));
+      fill(num, at < 0 ? 'えほん' : `${at + 1}/${pages.length}`);
+      back.disabled = at < 0;
+      fill(next, at === pages.length - 1 ? 'おしまい' : 'つぎへ');
+    };
+    const { close } = modal(scene, words, h('div', { class: 'shead' }, back, num, next, btn('とじる', () => close(), { 'data-t': 'closebook' })));
+    draw();
+  }
+
   // 変わったときだけ DOM を書き換える
   function set(name, value, fn) { if (last[name] !== value) { last[name] = value; fn(value); } }
 
@@ -6070,7 +7578,8 @@ button:disabled { opacity: .45; }
       fill(els.takeOut, `{fridge} とりだす（のこり ${s.fridge}）`);
       els.takeOut.disabled = s.fridge <= 0 || p.hand >= G.config.handMax;
     });
-    set('unlocked', s.unlocked.join(), () => { if (tab === 'furniture') buildPalette(); });
+    set('rival', s.rival.here ? s.rival.money : null, (v) => { show(els.rival, v !== null); if (v !== null) fill(els.rival, `{rival} ${v}`); });
+    set('unlocked', s.unlocked.join(), () => { if (tab !== 'gacha') buildPalette(); });
     set('hunger', Math.ceil(p.hunger), (v) => {
       els.bar.firstChild.style.width = (v / G.config.hungerMax * 100) + '%';
       els.bar.classList.toggle('empty', v <= 0);
@@ -6083,6 +7592,7 @@ button:disabled { opacity: .45; }
       show(els.crane, m === 'crane');
       show(els.stock, m === 'stock');
       show(els.gacha, m === 'gacha');
+      show(els.auction, m === 'auction');
       show(els.actions, m === 'walk');
     });
     if (els.craneTool) set('craneAfford', p.money >= G.config.craneCost, (v) => els.craneTool.classList.toggle('dim', !v));
@@ -6092,9 +7602,16 @@ button:disabled { opacity: .45; }
     });
     set('toolName', toolNames[app.tool] || '', (v) => { fill(els.toolName, ...(v ? [v] : [])); show(els.toolName, !!v); });
 
+    show(els.hud, mode !== 'opening'); // 店が建つ場面は、店だけを見せる
     if (mode === 'walk') {
       const near = G.residents.near(s), counter = G.shop.nearCounter(s);
-      set('near', !!near, (v) => show(els.talk, v));
+      const land = G.land.nearSign(s), aimed = !!land && !!s.rival.aim && s.rival.aim.key === land;
+      set('land', land ? `${aimed},${G.land.minPrice(land)}` : '', (v) => {
+        show(els.auctionGo, !!v);
+        if (v) fill(els.auctionGo, aimed ? '{rival} せりに くわわる' : `{hand} せりに かける　{coin} ${G.land.minPrice(land)}`);
+      });
+      set('landDim', land ? !!G.auction.block(s, land) : false, (v) => els.auctionGo.classList.toggle('dim', v));
+      set('near', !!near || !!G.rival.near(s), (v) => show(els.talk, v));
       set('counter', !!counter, (v) => { show(els.buy, v); show(els.work, v); show(els.toGo, v); show(els.grow, v); });
       set('price', G.config.burgerPrice, (v) => {
         fill(els.buy, `{burger} かう　{coin} ${v}`);
@@ -6102,6 +7619,7 @@ button:disabled { opacity: .45; }
       });
       set('eat', p.hand > 0, (v) => show(els.eat, v));
       set('furnShop', !!G.furnitureShop.nearShop(s), (v) => show(els.furnShop, v));
+      set('rivalShop', !!G.rivalShops.near(s), (v) => show(els.rivalShop, v));
       const f = G.furniture.near(s), kind = f && G.furniture.kindOf(f.kind);
       set('furnAct', kind && kind.action ? f.kind : '', (v) => {
         show(els.furnAct, !!v);
@@ -6131,8 +7649,10 @@ button:disabled { opacity: .45; }
     if (mode === 'gacha' && s.gachaPlay) updateGacha(s);
 
     if (mode === 'job') G.uiJob.update(s);
+    if (mode === 'auction' && s.auction) G.uiAuction.update(s);
 
-    if (app.toastUntil && performance.now() > app.toastUntil) { app.toastUntil = 0; show(els.toast, false); }
+    // せりの画面では、前のお知らせを残さない（値段にかぶる）
+    if (app.toastUntil && (performance.now() > app.toastUntil || mode === 'auction')) { app.toastUntil = 0; show(els.toast, false); }
   }
 
   function toast(text, ms = 2500) {
@@ -6187,7 +7707,10 @@ button:disabled { opacity: .45; }
       : [];
     // 横持ちの低い画面に入るように、左に音の設定、右にほかのボタンを並べる
     const { close } = modal(h('div', { class: 'menucols' }, settingRows(), h('div', { class: 'menubtns' }, ...fs,
-      btn('{book} ずかん', () => { close(); openZukan(); }, { 'data-t': 'zukan' }),
+      h('div', { class: 'menurow' },
+        btn('きがえる', () => { close(); openWardrobe(); }, { 'data-t': 'wardrobe' }),
+        btn('えほん', () => { close(); openBooks(); }, { 'data-t': 'books' }),
+        btn('ずかん', () => { close(); openZukan(); }, { 'data-t': 'zukan' })),
       btn('{save} セーブを ファイルに かきだす', () => { close(); app.exportSave(); }),
       btn('{load} ファイルから よみこむ', () => file.click()),
       btn('とじる', () => close()))), file);
@@ -6229,7 +7752,7 @@ button:disabled { opacity: .45; }
     const money = h('div', { class: 'title' });
     const grid = h('div', { class: 'shelf' });
     const items = [];
-    for (const k of G.config.furnitureKinds.filter((k) => !k.prize)) { // 景品はクレーンでしか取れない
+    for (const k of G.config.furnitureKinds.filter((k) => !k.prize && !k.shop)) { // 景品はクレーン、おもちゃはマニーの店
       const b = btn([], () => { app.buyFurniture(k.id); refresh(); }, { 'data-furn': k.id });
       items.push([b, k]);
       grid.append(b);
@@ -6244,6 +7767,55 @@ button:disabled { opacity: .45; }
       }
     };
     const { close } = modal(h('div', { class: 'shead' }, money, btn('とじる', () => close(), { 'data-t': 'closefurnshelf' })), grid);
+    refresh();
+  }
+
+  // マニーの店の品物の絵
+  const goodsPic = (type, k) => (type === 'floor' ? patternPic(k) : type === 'clothes' ? A().personImg(G.hair.look(app.s), { outfit: k.id }) : type === 'hair' ? A().personImg(G.hair.apply(G.hair.look(app.s), k), {}) : sprite(k.id));
+
+  // マニーの店の棚。まだ入荷していないものは「？」
+  function openRivalShelf() {
+    const key = G.rivalShops.near(app.s);
+    if (!key) return;
+    const RS = G.rivalShops, type = RS.shopAt(app.s, key).type, tall = type === 'clothes' || type === 'toy' || type === 'hair', shop = RS.shopAt(app.s, key), mine = RS.isMine(shop);
+    const money = h('div', { class: 'title' }), grid = h('div', { class: 'shelf' });
+    const items = RS.goodsOf(type).map((k) => {
+      const b = btn([], () => { app.buyRival(key, k.id); refresh(); }, { 'data-goods': k.id });
+      grid.append(b);
+      return [b, k];
+    });
+    const refresh = () => {
+      const s = app.s, n = RS.stock(s, type);
+      RS.look(s, type);
+      fill(money, `${mine ? 'キミの ' : ''}${RS.nameOf(type)}　{coin} ${s.player.money}`);
+      items.forEach(([b, k], i) => {
+        const owned = G.furniture.isUnlocked(s, k.id), there = i < n;
+        fill(b, ...(there ? shelfItem(goodsPic(type, k), k.label, owned ? '{check} かった' : `{coin} ${k.price}`, tall) : shelfItem(T('？', { scale: 2 }), 'おたのしみ', 'もうすぐ', tall)));
+        b.disabled = !there || owned || s.player.money < k.price;
+      });
+    };
+    const share = mine ? [] : [btn(`{rival} かぶ ${shop.shares}/${G.config.rival.shareWin}`, () => { close(); openShares(key); }, { 'data-t': 'shares', class: 'hot' })];
+    const { close } = modal(h('div', { class: 'shead' }, money, ...share, btn('とじる', () => close(), { 'data-t': 'closerivalshelf' })), grid);
+    refresh();
+  }
+
+  // かぶ（買収）: 1こずつ買って、半分をこえると店が自分のものになる
+  function openShares(key) {
+    const RS = G.rivalShops, R = G.config.rival, shop = RS.shopAt(app.s, key);
+    const money = h('div', { class: 'title' }), row = h('div', { class: 'shares' }), left = h('div', {}), line = h('div', { class: 'pill' });
+    const buy = btn([], () => { if (app.buyShare(key)) close(); else refresh(); }, { 'data-t': 'sharebuy', class: 'hot' });
+    const refresh = () => {
+      const n = shop.shares, s = app.s;
+      fill(money, `${RS.nameOf(shop.type)}の かぶ　{coin} ${s.player.money}`);
+      row.replaceChildren(...Array.from({ length: R.shares }, (_, i) => h('i', { class: i < n ? 'on' : i < R.shareWin ? 'goal' : '' })));
+      fill(left, `10この うち ${R.shareWin}こ かうと、おみせと とちが キミの もの！　あと ${R.shareWin - n}こ`);
+      line.replaceChildren(T(n ? G.config.rivalLines.share[n - 1] : G.config.rivalLines.shareAsk, { wrap: 20 }));
+      const price = RS.sharePrice(shop);
+      fill(buy, `かぶを 1こ かう　{coin} ${price}`);
+      buy.disabled = s.player.money < price;
+    };
+    const { close } = modal(h('div', { class: 'shead' }, money, btn('とじる', () => close(), { 'data-t': 'closeshares' })),
+      h('div', { class: 'sharebox' }, h('div', {}, A().personImg(G.looks.RIVAL, { scale: 3 })), h('div', { class: 'sharecol' }, line, row, buy)), left);
     refresh();
   }
 
@@ -6264,13 +7836,41 @@ button:disabled { opacity: .45; }
       h('div', { class: 'sicons' }, mini('burger', 4), mini('paw', 4), mini('sofa', 4), mini('crane', 4), mini('capsule', 4)),
       h('div', { class: 'sgo panel' }, T('タップして はじめる', { scale: 2 })));
     let gone = false;
-    const go = () => { if (gone) return; gone = true; e.remove(); done(); };
+    const go = () => { if (gone) return; gone = true; G.rival.hold = false; e.remove(); done(); };
+    G.rival.hold = true; // マニーの知らせは、はじめてから
     e.addEventListener('pointerup', go);
     e.addEventListener('click', go);
     root.append(e);
   }
 
   G.ui = { init, update, toast, pop, popRow, showStart };
+})(window.Game = window.Game || {});
+</script>
+<script>
+// 速さを見る表示（開発用）。game.html#perf で開いたときだけ、画面の下の隅に出す。
+// 1こまの処理の時間・こまの間隔（直近120こまの 中央 / 95%）。歩いているときだけ出し、さわれない（ほかのボタンのじゃまをしない）
+(function (G) {
+  const N = 120;
+  let el = null, outs, app, work = [], gaps = [];
+
+  function init(a) {
+    app = a;
+    if (!/perf/.test(location.hash)) return;
+    const { h } = G.uiKit;
+    el = h('div', { class: 'perfview' }, ...(outs = [h('span', { class: 'pill' }), h('span', { class: 'pill' })]));
+    G.uiKit.root().append(el);
+  }
+  const q = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * p))].toFixed(1); };
+  function frame(ms, gap) {
+    if (!el) return;
+    G.uiKit.show(el, app.mode === 'walk');
+    work.push(ms); gaps.push(gap);
+    if (work.length < N) return;
+    G.uiKit.fill(outs[0], `しょり ${q(work, 0.5)} / ${q(work, 0.95)}`);
+    G.uiKit.fill(outs[1], `こま ${q(gaps, 0.5)} / ${q(gaps, 0.95)}`);
+    work = []; gaps = [];
+  }
+  G.perfView = { init, frame };
 })(window.Game = window.Game || {});
 </script>
 <script>
@@ -6286,6 +7886,11 @@ button:disabled { opacity: .45; }
     hand: 'もう もてないよ',
     fridgeFull: 'れいぞうこが いっぱいだよ',
     empty: 'からっぽだよ。ならべて あげよう',
+    free: 'まだ キミの とちじゃ ないよ',
+    rival: 'マニーの とちだよ',
+    account: 'おみせの おかねを さいふに うつそう',
+    shopCounter: 'おみせの カウンターは けせないよ',
+    aimed: 'いまは マニーが ほかの とちを ねらってるよ',
   };
   const coin = () => '{coin}';
   const feel = (name, at, vars) => G.feel.play(name, at, vars); // 音・擬音・振動（演出の設計書 2節の表）
@@ -6318,7 +7923,8 @@ button:disabled { opacity: .45; }
 
   app.onTap = (t) => {
     if (app.mode !== 'build') return;
-    const s = app.s;
+    const s = app.s, no = G.land.buildBlock(s, t.x, t.y) || (G.rivalShops.guards(s, t.x, t.y, app.tool) ? 'shopCounter' : null);
+    if (no) { G.ui.toast(MSG[no]); feel('nope'); return; } // 人の土地: 置く・けす・クレーン・ガシャの全部をここで断る
     const gacha = G.gachaLogic.isMachine(app.tool);
     const res = app.tool === 'erase' ? G.world.erase(s.world, t.x, t.y)
       : app.tool === 'crane' ? G.crane.build(s, t.x, t.y)
@@ -6333,8 +7939,25 @@ button:disabled { opacity: .45; }
     if (refund) setTimeout(() => G.ui.pop(`+${refund} ${coin()}`), res.ok && !res.same && (gacha || app.tool === 'crane') ? 500 : 0);
   };
 
+  const say = (text, ms = 3000) => G.ui.toast(`${G.config.rival.name}「${text}」`, ms);
+  // せり（第7弾 3節）
+  app.auctionOpen = () => {
+    const k = G.land.nearSign(app.s);
+    if (!k) return;
+    const res = G.auction.start(app.s, k);
+    if (!res.ok) { if (MSG[res.why]) { G.ui.toast(MSG[res.why]); feel('nope'); } return; }
+    setMode('auction');
+  };
+  app.bid = (step) => { if (!G.auction.raise(app.s, step).ok) feel('nope'); };
+  app.auctionDrop = () => { G.auction.drop(app.s); };
+
   app.talk = () => {
-    const r = G.residents.near(app.s);
+    const r = G.residents.near(app.s), m = G.rival.near(app.s), p = app.s.player;
+    if (m && !(r && Math.hypot(r.x - p.x, r.y - p.y) < Math.hypot(m.x - p.x, m.y - p.y))) { // マニーのほうが近い
+      feel('talk', m);
+      say(G.rival.talk());
+      return;
+    }
     if (!r) return;
     const res = G.residents.talk(app.s, r);
     feel('talk', r, { id: r.id });
@@ -6466,6 +8089,38 @@ button:disabled { opacity: .45; }
     if (res.ok) { G.ui.pop(`{${id}}`); G.ui.toast(`${res.kind.label}が おけるように なったよ！`); feel('buy', `[data-furn=${id}]`); }
     else { G.ui.toast(MSG[res.why]); feel('nope'); }
   };
+  // マニーの店（第7弾 4節）
+  app.buyRival = (key, id) => {
+    const res = G.rivalShops.buy(app.s, key, id);
+    if (res.ok) {
+      const type = G.rivalShops.shopAt(app.s, key).type, how = { hair: 'メニューの きがえるで かえられるよ', clothes: 'メニューの きがえるで きられるよ', book: 'メニューの えほんで よめるよ' }[type];
+      const text = how || `${res.item.label}が おけるように なったよ`;
+      if (G.rivalShops.isMine(G.rivalShops.shopAt(app.s, key))) G.ui.toast(text, 3000); else say(`${G.config.rivalLines.sold}」 「${text}`);
+      feel('buy', `[data-goods=${id}]`);
+    } else { G.ui.toast(MSG[res.why]); feel('nope'); }
+  };
+  // かぶを1こ買う。戻り値: 店が自分のものになったか
+  app.buyShare = (key) => {
+    const res = G.rivalShops.buyShare(app.s, key);
+    if (!res.ok) { G.ui.toast(MSG[res.why]); feel('nope'); return false; }
+    if (!res.mine) { feel('share', '[data-t=sharebuy]'); return false; }
+    setMode('cutin');
+    G.rival.hold = true;
+    G.uiAuction.cutin('おみせを かいとった！', G.config.rivalLines.mine, () => {
+      G.rival.hold = false;
+      setMode('walk');
+      G.ui.toast(`${G.rivalShops.nameOf(res.shop.type)}と とちが キミの ものに なったよ！`, 4000);
+    });
+    feel('shopMine', '.cutin');
+    return true;
+  };
+  app.wearHair = (part, id) => {
+    if (!G.hair.wear(app.s, part, id)) { feel('nope'); return; }
+    feel('wear', `[data-hair=${id || part}]`);
+    const o = G.people.outfits[app.s.outfit];
+    if (o && o.hood) G.ui.toast('いまの ふくは かみが かくれるよ');
+  };
+  app.wear = (id) => { if (G.clothes.wear(app.s, id)) feel('wear', `[data-wear=${id || 'none'}]`); else feel('nope'); };
   app.toGo = () => {
     const res = G.shop.buyToGo(app.s);
     if (res.ok) { G.ui.pop('+1 {burger}'); feel('toGo', me()); }
@@ -6563,6 +8218,39 @@ button:disabled { opacity: .45; }
     feel('give', r);
   };
 
+  // まちの (x, y) が画面に見えているか（遠くのマニーの店の音や擬音は出さない）
+  const visible = (p) => { const q = G.render.toScreen(app, p.x, p.y); return q.x >= 0 && q.y >= 0 && q.x <= app.W && q.y <= app.H; };
+  // 土地とマニーの知らせ（第7弾）。せりの途中の結果は、せりの画面にも出る
+  const LAND = {
+    // 登場のカットイン。読み終わってさわるまで、マニーのほかの知らせは待たせる
+    rivalArrive: () => {
+      const back = app.mode, r = app.s.rival;
+      setMode('cutin');
+      G.rival.hold = true;
+      G.uiAuction.cutin(`${G.config.rival.name} とうじょう！`, G.config.rivalLines.arrive, () => {
+        G.rival.hold = false;
+        if (r.fundAt !== null) r.fundAt = Math.max(r.fundAt, app.s.time + 3);
+        setMode(back);
+        say(G.config.rivalLines.lots, 2500);
+      });
+      feel('rivalArrive', '.cutin');
+    },
+    shopOpen: (e) => { const g = G.land.sign(e.key); feel('shopOpen', { x: g.x, y: g.y + 1 }); }, // 店の名前は、店の看板に出る
+    rivalFund: (e) => { G.ui.toast(`マニーが しきんを あつめて きた！ {rival} ${e.money}`, 3500); feel('rivalAim'); },
+    rivalAim: (e) => { G.ui.toast(`マニーが ${G.land.direction(me().x, me().y, e.key)}の とちを ねらってる！`, 4000); feel('rivalAim'); },
+    bid: (e) => feel('bid', '[data-t=price]', { step: e.step }),
+    rivalSale: (e) => { const p = at(e.key); if (visible(p)) feel('rivalSale', p, { n: e.n }); },
+    restock: (e) => {
+      const p = at(e.key);
+      if (visible(p)) feel('restock', p);
+      else if (app.mode === 'walk') G.ui.toast(`${G.land.ownerAt(app.s, p.x, p.y) === 'me' ? 'キミ' : 'マニー'}の おみせに あたらしい しなものが ならんだよ！`, 3000);
+    },
+    rivalNervous: () => feel('rivalNervous', '[data-t=rivalface]'),
+    landWon: () => { app.afterAuction = 'じぶんの とちだよ。じゆうに たててね！'; feel('landWon', '[data-t=price]'); },
+    landLost: (e) => { const t = `${G.land.direction(me().x, me().y, e.key)}の とちに マニーの おみせが できたよ`; if (app.mode === 'auction') app.afterAuction = t; else G.ui.toast(t, 3500); feel('landLost'); },
+    ringOpen: () => { G.ui.toast('まちの そとが もっと ひろがったよ！', 4000); feel('ringOpen'); },
+  };
+
   // 動きの中で起きたことを知らせる（クレーンの結果・ペットのなかよし・カプセル）
   function notify(e) {
     if (e.type === 'love') celebrate(e.pet, e.res);
@@ -6573,6 +8261,7 @@ button:disabled { opacity: .45; }
     // フライヤー: 揚がったらメロディ（fryWindow のあいだ）、焦げたら止める
     if (e.type === 'fryDone') { G.feel.stop('fry'); feel('fryDone', '[data-t=fryer]', { for: G.config.fryWindow }); }
     if (e.type === 'burnt') { G.feel.stop('fryDone'); feel('burnt', '[data-t=fryer]'); }
+    if (LAND[e.type]) LAND[e.type](e);
     if (e.type !== 'crane') return;
     if (!e.caught) { G.ui.toast('あとちょっと！'); feel('miss', '.crane .title'); return; }
     const label = prizeLabel(e.id);
@@ -6612,21 +8301,35 @@ button:disabled { opacity: .45; }
     if (app.pourOn && !(s.job.kitchen && s.job.kitchen.pouring)) { app.pourOn = false; G.feel.stop('pour'); } // 満タンで止まった
     if ((app.mode === 'crane' || app.mode === 'stock') && !s.cranePlay) setMode('walk'); // 遊び終わった・台が消えた
     if (app.mode === 'gacha' && !s.gachaPlay) setMode('walk'); // 台が消えた
+    if (app.mode === 'auction' && !s.auction) { // せりが終わった。結果の画面が閉じてから知らせる
+      setMode('walk');
+      if (app.afterAuction) { G.ui.toast(app.afterAuction, 4000); app.afterAuction = null; }
+    }
     for (const e of G.state.drain()) notify(e);
     // クレーンのアームが動いているあいだ、のびる音
     const cp = s.cranePlay, arm = !!(cp && cp.phase === 'moving' && cp.holding);
     if (arm !== app.armOn) { app.armOn = arm; if (arm) feel('arm'); else G.feel.stop('arm'); }
-    if (app.mode !== 'build') {
-      app.cam.x += (s.player.x - app.cam.x) * Math.min(1, dt * 8);
-      app.cam.y += (s.player.y - app.cam.y) * Math.min(1, dt * 8);
+    // マニーの店が一気に建つあいだ: 自分は止まって、カメラが店を順に見に行く
+    const rv = s.rival;
+    if (rv.opening !== null && !G.rival.hold && (app.mode === 'walk' || app.mode === 'build')) setMode('opening');
+    if (app.mode === 'opening') {
+      if (rv.opening === null) setMode('walk');
+      else {
+        const lots = G.config.rival.firstLots, next = rv.openAt === null || rv.openAt - s.time < 1 ? rv.opening : rv.opening - 1; // 建った店を少し見てから、次へ
+        const g = rv.openAt === null || (rv.opening === 0 && rv.openAt - s.time > 1) ? s.player : G.land.sign(lots[Math.max(0, Math.min(next, lots.length - 1))]);
+        const k = 1 - Math.exp(-dt * 7);
+        app.cam.x += (g.x - app.cam.x) * k; app.cam.y += (g.y - 0.3 - app.cam.y) * k;
+      }
     }
+    // カメラは自分にぴったり付ける（遅れて追うと、もっさりして見える。実機で比べて決めた）
+    if (app.mode !== 'build' && app.mode !== 'opening') { app.cam.x = s.player.x; app.cam.y = s.player.y; }
     app.saveTimer += dt;
     if (app.saveTimer >= G.config.autosaveInterval) { app.saveTimer = 0; persist(); }
   }
 
   let prev = performance.now();
   function frame(now) {
-    const dt = Math.min(0.1, (now - prev) / 1000);
+    const gap = now - prev, dt = Math.min(0.1, gap / 1000), t0 = performance.now();
     prev = now;
     update(dt);
     G.fx.update(dt);
@@ -6634,6 +8337,7 @@ button:disabled { opacity: .45; }
     G.ui.update();
     G.fx.draw();
     G.feel.tick();
+    G.perfView.frame(performance.now() - t0, gap);
     requestAnimationFrame(frame);
   }
 
@@ -6667,6 +8371,7 @@ button:disabled { opacity: .45; }
   G.feel.music(app.mode);
   G.input.init(app);
   G.ui.init(app);
+  G.perfView.init(app);
   // スタート画面。指を離したときに音の出口を開き、曲を始める
   G.ui.showStart(() => {
     G.feel.unlock();
