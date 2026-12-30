@@ -107,6 +107,9 @@ button:disabled { opacity: .45; }
 .growrow.dim { opacity: 0.5; }
 .deposit { display: flex; align-items: center; gap: calc(3 * var(--dot)); align-self: stretch; }
 .deposit > span { margin-right: auto; }
+.till { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: calc(4 * var(--dot)); }
+.tillinfo { display: flex; flex-direction: column; align-items: flex-start; gap: calc(2 * var(--dot)); }
+.tillinfo .ginfo { opacity: 0.7; }
 
 /* 浮かぶ表示 */
 .pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); white-space: nowrap;
@@ -581,6 +584,7 @@ button:disabled { opacity: .45; }
       shares: 10, shareWin: 6,
       shareBase: { hair: 2000, clothes: 3000, toy: 4000, book: 5000, floor: 6000 },
       shareProsper: 0.2, shareStep: 0.2,
+      shareToRival: 0.2,           // かぶの代金のうち、マニーのさいふに入る割合（全部入れると、買うほどマニーが強くなりすぎる）
     },
     rivalLines: {
       arrive: 'うわさを きいて きたよ。この まちの まわりの とち、ボクが いただくよ！',
@@ -5890,8 +5894,13 @@ button:disabled { opacity: .45; }
     for (const k of ['earned', 'seen']) for (const t of types) { const n = o[k] && o[k][t]; if (num(n) && n > 0) r[k][t] = Math.floor(n); }
     // かぶが shareWin こ以上の店は、自分の土地にある
     r.shops = (Array.isArray(o.shops) ? o.shops : []).filter((h) => h && types.indexOf(h.type) >= 0).map((h) => ({ key: h.key, type: h.type,
-      shares: Number.isInteger(h.shares) ? Math.min(R().shareWin, Math.max(0, h.shares)) : 0, sales: num(h.sales) && h.sales > 0 ? Math.floor(h.sales) : 0 }))
+      shares: Number.isInteger(h.shares) ? Math.min(R().shareWin, Math.max(0, h.shares)) : 0, sales: num(h.sales) && h.sales > 0 ? Math.floor(h.sales) : 0, mineFrom: h.mineFrom }))
       .filter((h) => s.land[h.key] === (G.rivalShops.isMine(h) ? 'me' : 'rival'));
+    // 自分の店の売上は、買いとったときから数える（前の版のセーブにはないので、いまから）
+    for (const h of r.shops) {
+      if (!G.rivalShops.isMine(h)) delete h.mineFrom;
+      else if (!Number.isInteger(h.mineFrom) || h.mineFrom < 0 || h.mineFrom > h.sales) h.mineFrom = h.sales;
+    }
     if (r.here && Number.isInteger(o.opening) && o.opening >= 0 && o.opening <= R().firstLots.length) r.opening = o.opening;
     if (num(o.x) && num(o.y) && W().inBounds(s.world, Math.round(o.x), Math.round(o.y))) { r.x = o.x; r.y = o.y; }
     for (const k of ['appearAt', 'fundAt', 'ringAt', 'nextAimAt', 'openAt']) r[k] = num(o[k]) ? o[k] : null;
@@ -5983,7 +5992,7 @@ button:disabled { opacity: .45; }
   const isMine = (shop) => shop.shares >= R().shareWin;
   // つぎの1この値段。はやっている店ほど・たくさん買うほど高い
   const sharePrice = (shop) => Math.ceil((R().shareBase[shop.type] + shop.sales * R().shareProsper) * (1 + shop.shares * R().shareStep) / 10) * 10;
-  // 1こ買う。お金はマニーのさいふへ。shareWin こ目で、店と土地が自分のものになる。why: 'unknown' | 'owned' | 'account' | 'money'
+  // 1こ買う。お金の一部（shareToRival）がマニーのさいふへ。shareWin こ目で、店と土地が自分のものになる。why: 'unknown' | 'owned' | 'account' | 'money'
   function buyShare(s, k) {
     const shop = shopAt(s, k);
     if (!shop) return { ok: false, why: 'unknown' };
@@ -5991,15 +6000,18 @@ button:disabled { opacity: .45; }
     const price = sharePrice(shop);
     if (s.player.money < price) return { ok: false, why: s.player.money + G.shopGrowth.account(s, 'burger').money >= price ? 'account' : 'money' };
     s.player.money -= price;
-    s.rival.money += price;
+    s.rival.money += Math.floor(price * R().shareToRival);
     shop.shares++;
-    if (isMine(shop)) s.land[shop.key] = 'me';
+    if (isMine(shop)) { s.land[shop.key] = 'me'; shop.mineFrom = shop.sales; }
     return { ok: true, price, shop, mine: isMine(shop) };
   }
+  const mine = (s) => s.rival.shops.filter(isMine);
+  // 自分のものになってからの売上（mineFrom: 買いとったときの sales）
+  const mySales = (shop) => (isMine(shop) ? shop.sales - shop.mineFrom : 0);
   // つくるモードで (x, y) に tool を使うと、店のカウンターがなくなるか（自分の店になっても、カウンターだけは残す）
   const guards = (s, x, y, tool) => !!shopAt(s, W().key(x, y)) && G.world.baseOf(tool) !== 'floor';
 
-  G.rivalShops = { goodsOf, nameOf, shopOf, isMine, sharePrice, buyShare, guards, shopAt, counterOf, near, stock, hasNew, look, buy, open, visit };
+  G.rivalShops = { goodsOf, nameOf, shopOf, isMine, mine, sharePrice, buyShare, mySales, guards, shopAt, counterOf, near, stock, hasNew, look, buy, open, visit };
 })(window.Game = window.Game || {});
 </script>
 <script>
@@ -7592,6 +7604,8 @@ button:disabled { opacity: .45; }
     const dep = h('div', { class: 'deposit', 'data-t': 'deposit' }, wallet, ...steps.map(([b]) => b), all);
     const rows = h('div', { class: 'grow' });
     const out = btn('{coin} さいふに うつす', () => { app.withdraw(); refresh(); }, { 'data-t': 'withdraw' });
+    // 買いとった店の売上も、ここに入る
+    const also = G.rivalShops.mine(app.s).length ? [h('div', { class: 'also', 'data-t': 'also' }, 'かいとった おみせの うりあげも ここに はいるよ')] : [];
     const ICON = { juice: 'juice', fries: 'fries', eatIn: 'chair' };
     function refresh() {
       const s = app.s, SG = G.shopGrowth, a = SG.account(s, 'burger'), lv = a.upgrades;
@@ -7611,7 +7625,7 @@ button:disabled { opacity: .45; }
       out.style.display = done ? '' : 'none';
       out.disabled = a.money <= 0;
     }
-    const { close } = modal(h('div', { class: 'shead' }, title, btn('とじる', () => close(), { 'data-t': 'closegrow' })), rows, dep, out);
+    const { close } = modal(h('div', { class: 'shead' }, title, btn('とじる', () => close(), { 'data-t': 'closegrow' })), ...also, rows, dep, out);
     refresh();
   }
 
@@ -8483,8 +8497,16 @@ button:disabled { opacity: .45; }
       grid.append(b);
       return [b, k];
     });
+    // 自分の店: この店の売上と、「おみせの おかね」の受け取り（ハンバーガーやさんと同じ口座）
+    const sold = h('span', {}), out = btn([], () => { app.withdraw(); refresh(); }, { 'data-t': 'shopwithdraw', class: 'hot' });
+    const till = mine ? [h('div', { class: 'till', 'data-t': 'till' }, h('div', { class: 'tillinfo' }, sold, h('span', { class: 'ginfo' }, 'ハンバーガーやさんの ぶんと いっしょ'), h('span', { class: 'ginfo' }, 'どちらの おみせでも うけとれるよ')), out)] : [];
     const refresh = () => {
-      const s = app.s, n = RS.stock(s, type);
+      const s = app.s, n = RS.stock(s, type), a = G.shopGrowth.account(s, 'burger');
+      if (mine) {
+        fill(sold, `この おみせの うりあげ　{coin} ${RS.mySales(shop)}`);
+        fill(out, `さいふに うつす　{coin} ${a.money}`);
+        out.disabled = a.money <= 0 || !G.shopGrowth.done(s, 'burger');
+      }
       RS.look(s, type);
       fill(money, `${mine ? 'キミの ' : ''}${RS.nameOf(type)}　{coin} ${s.player.money}`);
       items.forEach(([b, k], i) => {
@@ -8494,7 +8516,7 @@ button:disabled { opacity: .45; }
       });
     };
     const share = mine ? [] : [btn(`{rival} かぶ ${shop.shares}/${G.config.rival.shareWin}`, () => { close(); openShares(key); }, { 'data-t': 'shares', class: 'hot' })];
-    const { close } = modal(h('div', { class: 'shead' }, money, ...share, btn('とじる', () => close(), { 'data-t': 'closerivalshelf' })), grid);
+    const { close } = modal(h('div', { class: 'shead' }, money, ...share, btn('とじる', () => close(), { 'data-t': 'closerivalshelf' })), ...till, grid);
     refresh();
   }
 
@@ -8867,7 +8889,7 @@ button:disabled { opacity: .45; }
     G.uiAuction.cutin('おみせを かいとった！', G.config.rivalLines.mine, () => {
       G.rival.hold = false;
       setMode('walk');
-      G.ui.toast(`${G.rivalShops.nameOf(res.shop.type)}と とちが キミの ものに なったよ！`, 4000);
+      G.ui.toast(`${G.rivalShops.nameOf(res.shop.type)}と とちが キミの ものに なったよ！ うりあげは カウンターで うけとれるよ`, 5000);
     });
     feel('shopMine', '.cutin');
     return true;
